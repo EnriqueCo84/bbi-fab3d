@@ -32,6 +32,7 @@ header img{height:34px;width:auto}
 .steps{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px max(3vw,14px) 8px;color:var(--grey);font-size:14px}
 .steps i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .steps b{color:var(--ink)}
+.steps select{height:28px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;color:var(--ink);margin-right:6px}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 128px)}#list{overflow-y:auto}main.nolist{grid-template-columns:minmax(0,1fr) 0}main.nolist #list{display:none}}
 .v3{position:relative;height:62vh;min-height:320px;background:var(--off);border-block:1px solid var(--line)}
@@ -91,7 +92,7 @@ h2 select{height:30px;border:1px solid var(--line);background:var(--card);border
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v7</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v8</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
@@ -120,10 +121,14 @@ h2 select{height:30px;border:1px solid var(--line);background:var(--card);border
 <script type="module">
 {
 const C = window.FAB_CONFIG;
-const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F";
+const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#17A2B8", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
+// the office's 3 categories: Awaiting production (not started, material ordered) · Production (cut .. galv/paint done) · Sent to site
+const CAT = (s) => s <= 1 ? 0 : s < LAST ? 1 : 2, CCOL = ["#A9AEA7", "#2F6FD6", "#19D42F"];
+let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } catch (e) {}
 const T = {
-  en:{load:"Loading the model…",S:["Not started","Material ordered","Cut","Fabricated","At galv / paint","Back - ready"],
-      nx:["Material ordered","Cut","Fabricated","Sent to galv/paint","Back"],back:"back",allsec:"All sections",
+  en:{load:"Loading the model…",S:["Awaiting production","Material ordered","Cut","Fabricated","At galv / paint","Galv / paint done","Sent to site"],
+      nx:["Material ordered","Cut","Fabricated","Sent to galv/paint","Galv/paint done","Sent to site"],back:"sent to site",
+      CATS:["Awaiting production","Production","Sent to site"],bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
@@ -132,8 +137,9 @@ const T = {
       ren:"marks with Tekla numbering not up to date in this IFC (shown with (?)):",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
-  es:{load:"Cargando el modelo…",S:["Sin empezar","Material pedido","Cortada","Fabricada","En galv / pintura","Volvió - lista"],
-      nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Volvió"],back:"volvieron",allsec:"Todas las secciones",
+  es:{load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Galv / pintura lista","Enviada a obra"],
+      nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Galv/pint. lista","Enviada a obra"],back:"enviadas a obra",
+      CATS:["Esperando producción","Producción","Enviada a obra"],bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
@@ -231,19 +237,23 @@ function texts() {
 function render() {
   if (!M) return; const t = T[L];
   document.body.classList.toggle("ro", !canWrite);
-  const vis0 = LN.filter(inSec), n = [0, 0, 0, 0, 0, 0]; let tot = 0;
+  const vis0 = LN.filter(inSec), n = COL.map(() => 0); let tot = 0;
   vis0.forEach((l) => { n[stage(l)] += l.q; tot += l.q; });
   const nm = vis0.filter(mod).length;
-  $("#cnt").innerHTML = `${n[5]} <span>/ ${tot} ${esc(t.back)}</span>`;
-  $("#bar").innerHTML = [1, 2, 3, 4, 5].map((i) => `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${COL[i]}"></i>`).join("");
-  $("#steps").innerHTML = t.S.map((s, i) => `<span><i style="background:${COL[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("")
+  const c3 = [0, 0, 0]; n.forEach((v, i) => (c3[CAT(i)] += v));
+  $("#cnt").innerHTML = `${n[LAST]} <span>/ ${tot} ${esc(t.back)}</span>`;
+  $("#bar").innerHTML = BYCAT ? [1, 2].map((i) => `<i style="width:${tot ? 100 * c3[i] / tot : 0}%;background:${CCOL[i]}"></i>`).join("")
+    : COL.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
+  $("#steps").innerHTML = `<select id="by" aria-label="Colour"><option value="0"${BYCAT ? "" : " selected"}>${esc(t.bysteps)}</option><option value="1"${BYCAT ? " selected" : ""}>${esc(t.bycat)}</option></select>`
+    + (BYCAT ? t.CATS.map((s, i) => `<span><i style="background:${CCOL[i]}"></i>${esc(s)} <b>${c3[i]}</b></span>`).join("")
+             : t.S.map((s, i) => `<span><i style="background:${COL[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join(""))
     + (nm ? `<span style="color:var(--mod)"><i style="background:${MODC}"></i>${esc(t.modf)} <b>${nm}</b></span>` : "");
   const ms = (M.missing || []).filter((x) => !SEC || x.sec === SEC), rn = M.renumber || [];
   $("#miss").hidden = !ms.length && !rn.length;
   if (!$("#miss").hidden) $("#miss").innerHTML = `<summary>${ms.length ? `${ms.length} ${esc(t.miss)}` : ""}${ms.length && rn.length ? " · " : ""}${rn.length ? `${rn.length} (?)` : ""}</summary>`
     + ms.map((x) => `${esc(x.sec)} · <b>${esc(x.mark)}</b> ${esc(t.missq)} ${x.qty}, ${esc(t.missm)} ${x.model}`).join("<br>")
     + (rn.length ? `<p style="margin:6px 0 0">${esc(t.ren)} ${rn.map(esc).join(", ")}</p>` : "");
-  const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || filter === "all" || (filter === "todo" ? stage(l) < 5 : filter === "mod" ? mod(l) : stage(l) === +filter.slice(1)));
+  const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || filter === "all" || (filter === "todo" ? stage(l) < LAST : filter === "mod" ? mod(l) : stage(l) === +filter.slice(1)));
   let h = FOUND ? `<div class="found">${FOUND}</div>` : "", g = null;
   const gn = HL ? [] : gone();
   if (gn.length && (filter === "all" || filter === "mod"))
@@ -254,13 +264,13 @@ function render() {
   for (const l of vis) {
     const gk = l.sec + "|" + l.m.group;
     if (gk !== g) { g = gk; const gp = LN.filter((x) => x.sec === l.sec && x.m.group === l.m.group);
-      h += `<h2><span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(l.m.group)} · ${gp.filter((x) => stage(x) === 5).length}/${gp.length}</span>
+      h += `<h2><span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(l.m.group)} · ${gp.filter((x) => stage(x) === LAST).length}/${gp.length}</span>
         <select data-grp="${esc(gk)}" title="${esc(t.grp)}" aria-label="${esc(t.grp)}"><option value="">»</option><option value="" disabled>${esc(t.grp)}</option>${t.S.slice(1).map((s, i) => `<option value="${i + 1}">${esc(s)}</option>`).join("")}</select></h2>`; }
     const s = stage(l), m = mod(l), rec = st[l.id];
-    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${COL[s]}">
+    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[CAT(s)] : COL[s]}">
       <div class="top"><div class="info" data-a="see"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}</div>
         <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${s && rec && rec.at ? ` · ${esc(t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
-      ${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < 5 ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[4])}</button>`}</div>
+      ${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[LAST - 1])}</button>`}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
       <div class="dots">${t.S.slice(1).map((x, i) => `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : ""}" title="${esc(x)}">${esc(t.nx[i])}</button>`).join("")}</div></div>`;
   }
@@ -317,7 +327,7 @@ function note(s) { $("#note").textContent = s; $("#note").hidden = !s; }
 function act(l, a, el) {
   const t = T[L], s = stage(l), o = st[l.id] || {}, now = new Date().toISOString();
   if (a === "see") { OPEN = OPEN === l.id ? null : l.id; select(l.id, true); return; }
-  if (a === "next" && s < 5) put([[l.id, rec(l, s + 1, o, false, now)]], `${l.mark} ${t.moved} ${t.S[s + 1]}`);
+  if (a === "next" && s < LAST) put([[l.id, rec(l, s + 1, o, false, now)]], `${l.mark} ${t.moved} ${t.S[s + 1]}`);
   if (a === "set") { const v = +el.dataset.s, ns = v === s ? v - 1 : v; put([[l.id, rec(l, ns, o, false, now)]], `${l.mark} ${t.moved} ${t.S[ns]}`); }
   if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
 }
@@ -337,6 +347,7 @@ $("#rows").addEventListener("change", (e) => {
   sl.value = ""; if (ch.length) put(ch, `${ch.length} ${t.nchg} ${t.S[to]}`);
 });
 $("#flt").onchange = (e) => { filter = e.target.value; render(); };
+$("#steps").addEventListener("change", (e) => { if (e.target.id !== "by") return; BYCAT = e.target.value === "1"; try { localStorage.setItem("bbi-bycat", BYCAT ? "1" : ""); } catch (er) {} render(); });
 $("#tl").onclick = () => { $("#main").classList.toggle("nolist"); try { localStorage.setItem("bbi-nolist", $("#main").classList.contains("nolist") ? "1" : ""); } catch (e) {} };
 try { if (localStorage.getItem("bbi-nolist")) $("#main").classList.add("nolist"); } catch (e) {}
 let qt = 0; $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 150); });
@@ -353,7 +364,7 @@ function paint() {
   if (!MAT) return;
   for (const me of objs) {
     const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (HL && HL.has(l.id));
-    me.material = HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) ? MAT.far : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    me.material = HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[CAT(s)] : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 function popup() {
@@ -361,7 +372,7 @@ function popup() {
   const t = T[L], s = stage(l), m = mod(l); box.hidden = false;
   box.innerHTML = `<div class="top"><div class="info"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(M.sections.length > 1 ? l.sec + " · " : "")}${esc(l.m.prof)}</span></div>
     <div class="dt" style="${m ? "color:var(--mod);font-weight:700" : ""}">${esc(m ? t.fixq + " " + why(l) : t.S[s])}</div></div>
-    ${!canWrite ? "" : m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < 5 ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : ""}</div>`;
+    ${!canWrite ? "" : m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : ""}</div>`;
   box.querySelector("[data-a]")?.addEventListener("click", (e) => act(l, e.currentTarget.dataset.a, e.currentTarget));
 }
 function select(k, fly) {
@@ -388,7 +399,7 @@ async function start3d() {
     MAT = {s: COL.map((c) => lam(c)), sel: COL.map((c) => lam(c, GL)), mod: lam(MODC), modSel: lam(MODC, GL),
       s0: lam(0xA9AEA7, {transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide}),
       s0sel: lam(0x5d625e, {transparent: true, opacity: 0.9, emissive: 0x333333}),
-      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false}), hit: lam(0xA43BD6, {emissive: 0x3a0f55})};
+      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false}), cat: CCOL.map((c) => lam(c)), catSel: CCOL.map((c) => lam(c, GL)), hit: lam(0xA43BD6, {emissive: 0x3a0f55})};
     const size = () => { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     size(); new ResizeObserver(size).observe(wrap);
     const loop = () => { ctr.update(); if (scene) R.render(scene, cam); requestAnimationFrame(loop); }; loop();
