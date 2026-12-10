@@ -144,8 +144,8 @@ const T = {
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
       undo:"Undo",none:"Nothing here",fail:"Not saved - try again",moved:"moved to",nchg:"marks moved to",
-      miss:"in the section lists but not in this model",missq:"list",missm:"model",
-      ren:"marks with Tekla numbering not up to date in this IFC (shown with (?)):",
+      oldm:"Model out of date - ask for a new numbered IFC",miss:"In the section lists but not in the model",missq:"list",missm:"model",
+      ren:"Changed after the last numbering in Tekla:",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
@@ -155,8 +155,8 @@ const T = {
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
       undo:"Deshacer",none:"Nada acá",fail:"No se guardó - probá de nuevo",moved:"pasó a",nchg:"marcas pasaron a",
-      miss:"en las listas de sección pero no en este modelo",missq:"lista",missm:"modelo",
-      ren:"marcas con la numeración de Tekla sin actualizar en este IFC (salen con (?)):",
+      oldm:"Modelo desactualizado - pedir IFC nuevo numerado",miss:"En las listas de sección pero no en el modelo",missq:"lista",missm:"modelo",
+      ren:"Cambiadas después de la última numeración en Tekla:",
       wkg:"peso",wparts:"piezas",wlen:"largo",wmark:"marca",wgeo:"se movieron placas / agujeros",
       hint:"Izquierdo: girar · Ruedita: zoom · Ruedita apretada: mover · Doble clic en una pieza: girar alrededor de ella",setup:"Falta configurar: ",plate:"plate",goesin:"va en",notin:"no está en este modelo",nofind:"No se encontró esa marca",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
 let L = "en"; try { L = localStorage.getItem("bbi-lang") || "en"; } catch (e) {}
@@ -263,8 +263,8 @@ function render() {
   $("#tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === MODE));
   const ms = (M.missing || []).filter((x) => !SEC || x.sec === SEC), rn = M.renumber || [];
   $("#miss").hidden = MODE === "pl" || (!ms.length && !rn.length);
-  if (!$("#miss").hidden) $("#miss").innerHTML = `<summary>${ms.length ? `${ms.length} ${esc(t.miss)}` : ""}${ms.length && rn.length ? " · " : ""}${rn.length ? `${rn.length} (?)` : ""}</summary>`
-    + ms.map((x) => `${esc(x.sec)} · <b>${esc(x.mark)}</b> ${esc(t.missq)} ${x.qty}, ${esc(t.missm)} ${x.model}`).join("<br>")
+  if (!$("#miss").hidden) $("#miss").innerHTML = `<summary>${esc(t.oldm)}</summary>`
+    + (ms.length ? `<p style="margin:6px 0 0">${esc(t.miss)}: ${ms.map((x) => `<b>${esc(x.mark)}</b> (${esc(x.sec)})`).join(", ")}</p>` : "")
     + (rn.length ? `<p style="margin:6px 0 0">${esc(t.ren)} ${rn.map(esc).join(", ")}</p>` : "");
   if (MODE === "pl") renderPlates(t); else renderAsm(t);
   paint(); popup();
