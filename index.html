@@ -64,8 +64,8 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 .dots{display:flex;gap:4px;margin-top:8px}
 .dots button{flex:1;height:30px;border:0;border-radius:6px;background:var(--line);font-size:11px;color:var(--grey);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots button.on{background:var(--c);color:#fff}
-.found{margin:10px max(3vw,14px);padding:10px 12px;border-radius:10px;background:var(--lg);color:#2c4a2f;font-size:14px}
-@media (prefers-color-scheme:dark){.found{background:#3F4A3D;color:#F4F4F4}}
+.found{margin:10px max(3vw,14px);padding:10px 12px;border-radius:10px;background:#f3e6fa;color:#4d1a66;font-size:14px;border-left:6px solid #A43BD6}
+@media (prefers-color-scheme:dark){.found{background:#3b2a45;color:#F4F4F4}}
 .found b{font-family:Montserrat,sans-serif}
 .why{margin-top:8px;font-size:14px;color:var(--mod);font-weight:700}
 .note{margin:8px max(3vw,14px);padding:8px 12px;border-radius:10px;font-size:14px;background:#fdf0dc;color:#8a4b00}
@@ -85,11 +85,11 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="vendor/msal-browser.min.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><p style="font-size:12px;margin-top:18px">v5</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v6</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
@@ -147,7 +147,7 @@ const lid = (sec, mark) => (seg(sec) || "all") + "__" + seg(mark);
 
 // ---------- Microsoft login + Graph ----------
 const SCOPES = ["User.Read", "Sites.ReadWrite.All"];
-if (!window.msal) { document.getElementById("gmsg").textContent = "The Microsoft sign-in library did not load (cdn.jsdelivr.net blocked?)"; throw new Error("msal not loaded"); }
+if (!window.msal) { document.getElementById("gmsg").textContent = "The Microsoft sign-in library did not load "; throw new Error("msal not loaded"); }
 const msalApp = new msal.PublicClientApplication({auth: {clientId: C.clientId, authority: `https://login.microsoftonline.com/${C.tenantId}`,
   redirectUri: location.origin + location.pathname}, cache: {cacheLocation: "localStorage"}});
 let account = null;
@@ -170,7 +170,7 @@ async function setup() {
 const fileUrl = (name) => `/sites/${SITE}/drive/root:/${encodeURIComponent(C.folder)}/${encodeURIComponent(name)}:/content`;
 
 // ---------- state ----------
-let Q = "", HL = null, FOUND = "";
+let Q = "", HL = null, FOUND = "", DEMO = null;   // DEMO = model loaded from a file on this PC: steps kept in this browser only
 let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all", SEC = "", sel = null, canWrite = true, polling = 0, offline = false;
 const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
@@ -259,7 +259,7 @@ function render() {
 
 // ---------- saving: one list row per mark of each section (Title = job__section__mark, Data = the step as JSON) ----------
 let last = null, tmr = 0;
-const me = () => (account && (account.name || account.username)) || "";
+const me = () => DEMO ? "test" : (account && (account.name || account.username)) || "";
 const rec = (l, s, o, fix, now) => { const keep = mod(l) && !fix;
   return {stage: s, at: now, by: me(), sec: l.sec, mark: l.mark, guids: l.guids, sig: keep ? o.sig : l.m.sig,
     was: keep ? o.was : {mark: l.mark, kg: l.m.kg, n: l.m.n, L: l.m.L}, log: [...(o.log || []), {s, at: now, by: me(), ...(fix ? {fix: 1} : {})}].slice(-20)}; };
@@ -270,7 +270,9 @@ async function put(changes, msg) {
   last = before; render(); if (msg) toast(msg);
   await write(changes, before);
 }
+const demoKey = () => "bbi-fab-demo-" + JOB.job;
 async function write(changes, before) {
+  if (DEMO) { try { localStorage.setItem(demoKey(), JSON.stringify(st)); } catch (e) {} return; }
   for (const [k, v] of changes) {
     const title = JOB.job + "__" + k;
     try {
@@ -284,6 +286,7 @@ async function write(changes, before) {
   }
 }
 async function pull() {                                   // read every row of this job
+  if (DEMO) { try { st = JSON.parse(localStorage.getItem(demoKey()) || "{}"); } catch (e) { st = {}; } return; }
   const job = JOB.job, o = {}, idx = {};
   let url = `/sites/${SITE}/lists/${LIST}/items?$expand=fields($select=Title,Data)&$top=999`;
   while (url) {
@@ -328,7 +331,7 @@ $("#q").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.target.
 $("#sec").onchange = (e) => { SEC = e.target.value; sel = null; render(); fitAll(); };
 $("#job").onchange = (e) => { location.hash = "j" + e.target.value; };
 $("#lang").onclick = () => { L = L === "en" ? "es" : "en"; try { localStorage.setItem("bbi-lang", L); } catch (e) {} texts(); render(); };
-$("#out").onclick = () => msalApp.logoutRedirect({account});
+$("#out").onclick = () => DEMO ? location.reload() : msalApp.logoutRedirect({account});
 
 // ---------- 3D: one instanced mesh per mark of each section ----------
 let THREE = null, OC = null, R = null, scene = null, cam, ctr, objs = [], fitAll = () => {}, flyTo = () => {}, flyToMany = () => {}, MAT = null, ray = null;
@@ -337,7 +340,7 @@ function paint() {
   if (!MAT) return;
   for (const me of objs) {
     const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (HL && HL.has(l.id));
-    me.material = (HL && !on) || (!HL && !inSec(l)) ? MAT.far : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    me.material = HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) ? MAT.far : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 function popup() {
@@ -354,7 +357,7 @@ function select(k, fly) {
   if (sel && !fly) { if (filter !== "all") { filter = "all"; texts(); render(); } $(`.row[data-k="${CSS.escape(sel)}"]`)?.scrollIntoView({block: "nearest", behavior: "smooth"}); }
 }
 async function start3d() {
-  if (!THREE) { THREE = await import("three"); OC = (await import("three/addons/controls/OrbitControls.js")).OrbitControls; }
+  if (!THREE) { THREE = await import("three"); OC = (await import("./vendor/OrbitControls.js")).OrbitControls; }
   const cv = $("#cv"), wrap = $("#v3");
   if (!R) {
     R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -363,7 +366,7 @@ async function start3d() {
     MAT = {s: COL.map((c) => lam(c)), sel: COL.map((c) => lam(c, GL)), mod: lam(MODC), modSel: lam(MODC, GL),
       s0: lam(0xA9AEA7, {transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide}),
       s0sel: lam(0x5d625e, {transparent: true, opacity: 0.9, emissive: 0x333333}),
-      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false})};
+      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false}), hit: lam(0xA43BD6, {emissive: 0x3a0f55})};
     const size = () => { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     size(); new ResizeObserver(size).observe(wrap);
     const loop = () => { ctr.update(); if (scene) R.render(scene, cam); requestAnimationFrame(loop); }; loop();
@@ -405,7 +408,7 @@ async function openJob(code) {
   M = null; LN = []; st = {}; ids = {}; sel = null; SEC = ""; Q = ""; HL = null; FOUND = ""; $("#q").value = "";
   if (!$("#load")) { const d = document.createElement("div"); d.className = "load"; d.id = "load"; $("#v3").appendChild(d); }
   texts(); $("#rows").innerHTML = ""; objs = []; scene = null;
-  const want = JOB.job, m = await (await G(fileUrl(JOB.file), {}, true)).json();
+  const want = JOB.job, m = DEMO || await (await G(fileUrl(JOB.file), {}, true)).json();
   if (JOB.job !== want) return;
   M = m; LN = M.lines.map((l) => ({...l, id: lid(l.sec, l.mark), m: M.marks[l.mark], q: l.guids.length}));
   $("#sec").hidden = M.sections.length < 2;
@@ -420,8 +423,18 @@ async function refresh() {                                 // other people's cha
 const fromHash = () => (location.hash.match(/^#j(\w+)/) || [])[1] || "";
 window.addEventListener("hashchange", () => { const c = fromHash(); if (JOB && c && c !== JOB.job) openJob(c); });
 
+async function startDemo(file) {
+  try { DEMO = JSON.parse(await file.text()); } catch (e) { $("#gmsg").textContent = "That file is not a job model (m1227.json)"; return; }
+  if (!DEMO.lines || !DEMO.marks) { DEMO = null; $("#gmsg").textContent = "That file is not a job model (m1227.json)"; return; }
+  $("#gate").hidden = true; $("#me").textContent = "TEST - steps saved in this browser only"; $("#out").textContent = "Exit";
+  JOBS = [{job: DEMO.job || "test", title: DEMO.title || "", file: ""}];
+  $("#job").innerHTML = JOBS.map((x) => `<option value="${esc(x.job)}">${esc(x.job)} · ${esc(x.title)}</option>`).join("");
+  await openJob(JOBS[0].job);
+}
 async function start() {
   texts();
+  $("#demo").onclick = () => $("#demofile").click();
+  $("#demofile").onchange = (e) => e.target.files[0] && startDemo(e.target.files[0]);
   $("#signin").onclick = () => msalApp.loginRedirect({scopes: SCOPES}).catch((e) => ($("#gmsg").textContent = "Sign-in error: " + (e.errorCode || e.message)));
   try { await msalApp.initialize(); }
   catch (e) { $("#gmsg").textContent = "Sign-in could not start: " + (e.errorCode || e.message); return; }
