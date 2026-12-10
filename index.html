@@ -103,7 +103,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v9</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v10</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
@@ -132,13 +132,13 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="module">
 {
 const C = window.FAB_CONFIG;
-const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#17A2B8", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
+const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
 // the office's 3 categories: Awaiting production (not started, material ordered) · Production (cut .. galv/paint done) · Sent to site
 const CAT = (s) => s <= 1 ? 0 : s < LAST ? 1 : 2, CCOL = ["#A9AEA7", "#2F6FD6", "#19D42F"];
 let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } catch (e) {}
 const T = {
-  en:{load:"Loading the model…",S:["Awaiting production","Material ordered","Cut","Fabricated","At galv / paint","Galv / paint done","Sent to site"],
-      nx:["Material ordered","Cut","Fabricated","Sent to galv/paint","Galv/paint done","Sent to site"],back:"sent to site",
+  en:{load:"Loading the model…",S:["Awaiting production","Material ordered","Cut","Fabricated","At galv / paint","Sent to site"],
+      nx:["Material ordered","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
       CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
@@ -148,8 +148,8 @@ const T = {
       ren:"marks with Tekla numbering not up to date in this IFC (shown with (?)):",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
-  es:{load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Galv / pintura lista","Enviada a obra"],
-      nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Galv/pint. lista","Enviada a obra"],back:"enviadas a obra",
+  es:{load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
+      nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
       CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
@@ -376,6 +376,7 @@ async function pull() {                                   // read every row of t
     url = r["@odata.nextLink"] || null;
   }
   if (JOB.job !== job) return;
+  for (const [k, v] of Object.entries(o)) if (v && !k.startsWith("P__") && v.stage > LAST) v.stage = LAST;
   st = o; ids = idx;
 }
 function toast(msg) { $("#tmsg").textContent = msg; $("#toast").hidden = false; clearTimeout(tmr); tmr = setTimeout(() => ($("#toast").hidden = true), 6000); }
