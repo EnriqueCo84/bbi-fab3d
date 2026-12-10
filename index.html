@@ -391,9 +391,12 @@ window.addEventListener("hashchange", () => { const c = fromHash(); if (JOB && c
 
 async function start() {
   texts();
-  const res = await msalApp.handleRedirectPromise().catch(() => null);
+  $("#signin").onclick = () => msalApp.loginRedirect({scopes: SCOPES}).catch((e) => ($("#gmsg").textContent = "Sign-in error: " + (e.errorCode || e.message)));
+  try { await msalApp.initialize(); }
+  catch (e) { $("#gmsg").textContent = "Sign-in could not start: " + (e.errorCode || e.message); return; }
+  const res = await msalApp.handleRedirectPromise().catch((e) => { $("#gmsg").textContent = "Sign-in error: " + (e.errorCode || e.message); return null; });
   account = (res && res.account) || msalApp.getAllAccounts()[0] || null;
-  if (!account) { $("#gate").hidden = false; $("#signin").onclick = () => msalApp.loginRedirect({scopes: SCOPES}); return; }
+  if (!account) { $("#gate").hidden = false; return; }
   $("#gate").hidden = true; $("#me").textContent = me();
   try {
     await setup();
