@@ -1,0 +1,145 @@
+"""Fabrication 3D for BBI Tools - the pieces the workshop makes, from a Tekla IFC (+ optionally Tekla's
+"Assembly List" per section/area as text from the PDFs).
+
+What is tracked:
+  - with section lists: every mark in the lists, per section, with the list's quantity
+  - without: every welded assembly (steel, 2+ parts besides bolts, not a hold-down set), one section
+Geometry is stored ONCE per mark (in the main part's own axes, metres) and each instance carries the 4x4 matrix
+of its main part, so a job with thousands of pieces stays small. Each mark also gets a "sig": what the piece is
+(each part's name, profile, weight and box in the main part's axes) - to see later if a new model changed it.
+"""
+import base64, collections, glob, hashlib, json, os, re, sys
+import numpy as np, ifcopenshell, ifcopenshell.geom, ifcopenshell.util.placement as UP
+
+def psets(e):
+    d = {}
+    for r in e.IsDefinedBy or []:
+        if r.is_a("IfcRelDefinesByProperties") and r.RelatingPropertyDefinition.is_a("IfcPropertySet"):
+            for p in r.RelatingPropertyDefinition.HasProperties:
+                if getattr(p, "NominalValue", None) is not None: d[p.Name] = p.NominalValue.wrappedValue
+    return d
+
+def material(e):
+    for r in e.HasAssociations or []:
+        if r.is_a("IfcRelAssociatesMaterial"): return str(getattr(r.RelatingMaterial, "Name", "") or "")
+    return ""
+
+def read_lists(folder):
+    """Tekla Assembly List PDFs (or their .txt) per section -> {section: {mark: qty}}, in file order."""
+    out = {}
+    for fn in sorted(glob.glob(os.path.join(folder, "*.pdf")) + glob.glob(os.path.join(folder, "*.txt"))):
+        if fn.endswith(".pdf"):
+            txt = fn[:-4] + ".txt"
+            if not os.path.exists(txt): os.system(f'pdftotext -layout "{fn}" "{txt}"')
+            if txt in glob.glob(os.path.join(folder, "*.txt")) and fn[:-4] + ".txt" != txt: continue
+            fn = txt
+        m = re.search(r"Section[\s_-]*(\w+)", os.path.basename(fn), re.I)
+        sec = f"Section {m.group(1)}" if m else os.path.splitext(os.path.basename(fn))[0]
+        if sec in out: continue
+        q = {}
+        for l in open(fn, errors="replace"):
+            r = re.match(r"\s*(\S+/\S+)\s+(\d+)\s+\S+\s+[\d.]+\s+[\d.]+", l)
+            if r: q[r[1]] = q.get(r[1], 0) + int(r[2])
+        out[sec] = q
+    return out
+
+def nice(name):
+    n = str(name or "").replace("_", " ").strip().lower()
+    return n[:1].upper() + n[1:] if n else "Other"
+
+def build(path, job="", title="", lists=None):
+    f = ifcopenshell.open(path)
+    S = ifcopenshell.geom.settings(); S.set(S.USE_WORLD_COORDS, True)
+    def mesh(e):
+        try: sh = ifcopenshell.geom.create_shape(S, e)
+        except Exception: return None
+        v = np.array(sh.geometry.verts, dtype=np.float64).reshape(-1, 3); fc = np.array(sh.geometry.faces, dtype=np.int64).reshape(-1, 3)
+        return (v, fc) if len(fc) else None
+    # every assembly: its mark, parts, main part and where it is
+    asm = []
+    for a in f.by_type("IfcElementAssembly"):
+        parts = [p for r in a.IsDecomposedBy or [] for p in r.RelatedObjects if not p.is_a("IfcMechanicalFastener")]
+        if not parts: continue
+        d = psets(a)
+        main = next((p for p in parts if str(p.Name) == str(a.Name)), parts[0])
+        Mm = UP.get_local_placement(main.ObjectPlacement)           # mm
+        c = np.mean([UP.get_local_placement(p.ObjectPlacement)[:3, 3] for p in parts], 0)
+        raw = str(d.get("ASSEMBLY_POS") or "")
+        asm.append(dict(e=a, guid=a.GlobalId, mark=raw.replace("(?)", "").strip(), old=raw.endswith("(?)"), name=str(a.Name or ""), parts=parts,
+                        main=main, M=Mm, c=c, kg=round(float(d.get("Assembly/Cast unit weight") or 0), 1),
+                        L=round(float(d.get("LENGTH") or 0)), steel=material(parts[0]).upper().startswith("STEEL")))
+    if lists:
+        want = {m for q in lists.values() for m in q}
+        track = [x for x in asm if x["mark"] in want]
+    else:
+        track = [x for x in asm if x["steel"] and "ANCHOR" not in x["name"].upper() and len(x["parts"]) >= 2]
+        lists = {"": collections.Counter(x["mark"] for x in track)}
+    # one mesh per mark, in the main part's axes
+    marks, by = {}, collections.defaultdict(list)
+    for x in track: by[x["mark"]].append(x)
+    for mk, xs in by.items():
+        x = xs[0]; inv = np.linalg.inv(x["M"])
+        V, F, o, sig = [], [], 0, []
+        for p in x["parts"]:
+            m = mesh(p)
+            if not m: continue
+            v = (np.c_[m[0] * 1000, np.ones(len(m[0]))] @ inv.T)[:, :3]          # world mm -> main part axes mm
+            V.append(v / 1000); F.append(m[1] + o); o += len(v)
+            sig.append((str(p.Name), str(p.Description or p.ObjectType or ""), round(float(psets(p).get("Weight") or 0), 1),
+                        tuple(int(round(t / 5)) for t in np.r_[v.min(0), v.max(0)])))
+        if not V: continue
+        V = np.vstack(V).astype(np.float32); F = np.vstack(F).astype(np.uint32)
+        main = x["main"]
+        marks[mk] = dict(name=x["name"], group=nice(x["name"]), prof=str(main.Description or main.ObjectType or ""),
+                         kg=x["kg"], L=x["L"], n=len(x["parts"]),
+                         sig=hashlib.sha1(json.dumps(sorted(sig)).encode()).hexdigest()[:12],
+                         v=base64.b64encode(V.tobytes()).decode(), f=base64.b64encode(F.tobytes()).decode())
+    track = [x for x in track if x["mark"] in marks]
+    # which section each piece is in: the area of the marks that are only in one section, then each mark's
+    # instances shared out to match the list's quantities (the nearest ones first)
+    secs = list(lists)
+    only = collections.defaultdict(list)
+    for x in track:
+        s = [s for s in secs if x["mark"] in lists[s]]
+        if len(s) == 1: only[s[0]].append(x["c"])
+    box = {s: (np.min(only[s], 0), np.max(only[s], 0)) for s in secs if only[s]}
+    def dist(c, s):
+        if s not in box: return 1e12
+        lo, hi = box[s]; return float(np.linalg.norm(np.maximum(0, np.maximum(lo - c, c - hi))[:2]))
+    lines, moved = collections.OrderedDict(), [0]
+    for mk, xs in by.items():
+        if mk not in marks: continue
+        need = {s: lists[s].get(mk, 0) for s in secs if lists[s].get(mk)}
+        pairs = sorted((dist(x["c"], s), i, s) for i, x in enumerate(xs) for s in need)
+        took = set()
+        for d_, i, s in pairs:
+            if i in took or need[s] <= 0: continue
+            took.add(i); need[s] -= 1; lines.setdefault((s, mk), []).append(xs[i])
+            if s != min(secs, key=lambda q: dist(xs[i]["c"], q)): moved[0] += 1
+        for i, x in enumerate(xs):                                   # more in the model than in the lists
+            if i not in took: lines.setdefault((min(secs, key=lambda s: dist(x["c"], s)), mk), []).append(x)
+    allc = np.array([x["M"][:3, 3] for x in track]); lo = allc.min(0) - 2000
+    out_lines = []
+    for (s, mk), xs in lines.items():
+        out_lines.append(dict(sec=s, mark=mk, qty=lists[s].get(mk, 0), guids=[x["guid"] for x in xs],
+                              inst=[[round(float(t), 4) for t in np.r_[(x["M"][:3, :3]).T.ravel(), (x["M"][:3, 3] - lo) / 1000]] for x in xs]))
+    have = {(l["sec"], l["mark"]): len(l["guids"]) for l in out_lines}
+    missing = [dict(sec=s, mark=m, qty=q, model=have.get((s, m), 0)) for s in secs for m, q in lists[s].items() if have.get((s, m), 0) < q]
+    grp_kg = collections.Counter()
+    for l in out_lines: grp_kg[marks[l["mark"]]["group"]] += marks[l["mark"]]["kg"] * len(l["guids"])
+    srt = lambda m: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", m)]
+    order = [g for g, _ in grp_kg.most_common()]
+    out_lines.sort(key=lambda l: (secs.index(l["sec"]), order.index(marks[l["mark"]]["group"]), srt(l["mark"])))
+    tracked = {x["guid"] for x in track}
+    other = collections.Counter(nice(x["name"]) for x in asm if x["steel"] and x["guid"] not in tracked)
+    return dict(job=job, title=title, sections=secs, marks=marks, lines=out_lines, missing=missing,
+                renumber=sorted({x["mark"] for x in track if x["old"]}, key=lambda m: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", m)]),
+                other=[[k, v] for k, v in sorted(other.items())] if len(secs) > 1 else [], moved=moved[0] if len(secs) > 1 else 0,
+                model=os.path.basename(path))
+
+if __name__ == "__main__":
+    ifc, out, job, title = sys.argv[1:5]
+    m = build(ifc, job, title, read_lists(sys.argv[5]) if len(sys.argv) > 5 else None)
+    json.dump(m, open(out, "w"), separators=(",", ":"))
+    print(len(m["marks"]), "marks", len(m["lines"]), "lines", sum(len(l["guids"]) for l in m["lines"]), "pieces",
+          "missing", m["missing"][:30], "renumber", m["renumber"], "moved", m["moved"], "other", m["other"], os.path.getsize(out) // 1024, "KB")

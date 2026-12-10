@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BBI Fabrication 3D</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Blackbird Industries brand (guide V3.3): white ground, charcoal text, green accent, Montserrat + Open Sans.
+   Steps: grey glass = not started > grey > light blue > blue > amber > green = back; red = to modify. */
+:root{--green:#19D42F;--char:#5C5C5B;--lg:#EAF7E3;--grey:#A5A5A5;--off:#F4F4F4;--bg:#fff;--card:#fff;--ink:#3f3f3e;--line:#e2e3e0;--mod:#D9534F;--modbg:#fbe7e6;--btn:#3f3f3e;--btnink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#2E2E2D;--card:#3A3A39;--ink:#F4F4F4;--line:#4a4a49;--off:#343433;--modbg:#4a2a29;--btn:#F4F4F4;--btnink:#2E2E2D;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Open Sans','Segoe UI',Arial,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+header{padding:10px max(3vw,14px) 8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;border-bottom:2px solid var(--green)}
+header img{height:34px;width:auto}
+@media(max-width:640px){header{grid-template-columns:auto minmax(0,1fr) auto}header .big{grid-row:2;grid-column:1/-1;text-align:left}header .who{display:none}}
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick select{height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
+#job{font:700 17px Montserrat,'Segoe UI',sans-serif;max-width:100%}
+.big{font:800 clamp(26px,4vw,38px)/1 Montserrat,'Segoe UI',sans-serif;white-space:nowrap;text-align:right}
+.big span{font:600 14px 'Open Sans',sans-serif;color:var(--grey)}
+.who{font-size:13px;color:var(--grey);text-align:right;line-height:1.3}
+.who button{border:0;background:none;color:var(--green);font-weight:700;padding:0;font-size:13px}
+.ib{width:36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;display:inline-grid;place-items:center;padding:0}
+.ib svg{width:18px;height:18px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px max(3vw,14px) 0;background:#C9CCC6}
+.bar i{display:block;height:100%;transition:width .4s}
+.steps{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px max(3vw,14px) 8px;color:var(--grey);font-size:14px}
+.steps i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.steps b{color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);height:calc(100vh - 140px)}#list{overflow-y:auto}}
+.v3{position:relative;height:46vh;min-height:300px;background:var(--off);border-block:1px solid var(--line)}
+@media(min-width:900px){.v3{height:100%;border:0;border-right:1px solid var(--line)}}
+.v3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.v3 .tools{position:absolute;top:10px;right:10px}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px #0002}
+.pop[hidden]{display:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--grey);font-size:15px;text-align:center;padding:20px;overflow-wrap:anywhere}
+.flt{display:flex;gap:8px;padding:10px max(3vw,14px);position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+.flt select{flex:1;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
+h2{font:700 15px Montserrat,'Segoe UI',sans-serif;margin:16px max(3vw,14px) 6px;display:flex;align-items:center;gap:8px;color:var(--char)}
+@media (prefers-color-scheme:dark){h2{color:var(--off)}}
+h2 span{flex:1}
+h2 select{height:34px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;max-width:46%}
+.row{margin:0 max(3vw,14px) 6px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#C9CCC6);border-radius:12px;padding:8px 8px 8px 10px}
+.row.sel{box-shadow:0 0 0 2px var(--ink) inset}
+.row.mod{background:var(--modbg);border-left-color:var(--mod)}
+.top{display:flex;align-items:center;gap:10px}
+.info{flex:1;cursor:pointer}
+.mk{font:800 20px/1.1 Montserrat,'Segoe UI',sans-serif}
+.mk span{font:600 14px 'Open Sans',sans-serif;color:var(--grey);margin-left:6px}
+.mk em{font-style:normal;font-size:15px;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.dt{font-size:13px;color:var(--grey)}
+.next{flex:none;min-width:118px;height:46px;border-radius:23px;border:0;background:var(--btn);color:var(--btnink);font:700 14px/1.1 Montserrat,'Segoe UI',sans-serif;padding:0 14px}
+.next.fix{background:var(--mod);color:#fff}
+.next[disabled]{background:var(--green);color:#fff;cursor:default}
+.ro .next:not(.fix),.ro .dots button,.ro h2 select{pointer-events:none;opacity:.55}
+.dots{display:flex;gap:4px;margin-top:8px}
+.dots button{flex:1;height:30px;border:0;border-radius:6px;background:var(--line);font-size:11px;color:var(--grey);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots button.on{background:var(--c);color:#fff}
+.why{margin-top:8px;font-size:14px;color:var(--mod);font-weight:700}
+.note{margin:8px max(3vw,14px);padding:8px 12px;border-radius:10px;font-size:14px;background:#fdf0dc;color:#8a4b00}
+.note summary{cursor:pointer;font-weight:700}
+.note[hidden],.toast[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:24px;display:flex;gap:12px;align-items:center;z-index:9;font-size:15px;box-shadow:0 6px 20px #0004;max-width:94vw}
+.toast button{background:transparent;border:1px solid currentColor;border-radius:16px;height:32px;padding:0 12px;flex:none}
+.empty{color:var(--grey);text-align:center;padding:30px}
+#gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:20px}
+#gate[hidden]{display:none}
+#gate .box{max-width:420px;text-align:center}
+#gate img{width:180px;height:auto;margin-bottom:18px}
+#gate h1{font:700 24px Montserrat,'Segoe UI',sans-serif;margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid var(--green)}
+#gate p{color:var(--grey);margin:12px 0 20px}
+#gate button{height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--green);color:#fff;font:700 15px Montserrat,'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button></div></div>
+<header>
+  <img src="logo.png" alt="Blackbird Industries">
+  <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
+  <div class="big" id="cnt">– <span></span></div>
+  <div class="who"><span id="me"></span><br><button id="lang" title="English / Español">ES</button> · <button id="out">Sign out</button></div>
+</header>
+<div class="bar" id="bar"></div>
+<div class="steps" id="steps"></div>
+<div class="note" id="note" hidden></div>
+<details class="note" id="miss" hidden></details>
+<main>
+  <div class="v3" id="v3">
+    <canvas id="cv"></canvas>
+    <div class="load" id="load">…</div>
+    <div class="tools"><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="pop" id="pop" hidden></div>
+  </div>
+  <section id="list">
+    <div class="flt"><select id="flt" aria-label="Show"></select></div>
+    <div id="rows"></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo"></button></div>
+
+<script type="module">
+{
+const C = window.FAB_CONFIG;
+const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F";
+const T = {
+  en:{load:"Loading the model…",S:["Not started","Material ordered","Cut","Fabricated","At galv / paint","Back - ready"],
+      nx:["Material ordered","Cut","Fabricated","Sent to galv/paint","Back"],back:"back",allsec:"All sections",
+      all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
+      fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
+      ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
+      undo:"Undo",none:"Nothing here",fail:"Not saved - try again",moved:"moved to",nchg:"marks moved to",
+      miss:"in the section lists but not in this model",missq:"list",missm:"model",
+      ren:"marks with Tekla numbering not up to date in this IFC (shown with (?)):",
+      wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
+      setup:"Setup not finished: ",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
+  es:{load:"Cargando el modelo…",S:["Sin empezar","Material pedido","Cortada","Fabricada","En galv / pintura","Volvió - lista"],
+      nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Volvió"],back:"volvieron",allsec:"Todas las secciones",
+      all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
+      fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
+      ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
+      undo:"Deshacer",none:"Nada acá",fail:"No se guardó - probá de nuevo",moved:"pasó a",nchg:"marcas pasaron a",
+      miss:"en las listas de sección pero no en este modelo",missq:"lista",missm:"modelo",
+      ren:"marcas con la numeración de Tekla sin actualizar en este IFC (salen con (?)):",
+      wkg:"peso",wparts:"piezas",wlen:"largo",wmark:"marca",wgeo:"se movieron placas / agujeros",
+      setup:"Falta configurar: ",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
+let L = "en"; try { L = localStorage.getItem("bbi-lang") || "en"; } catch (e) {}
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const seg = (s) => String(s).replace(/[^A-Za-z0-9_.:@+-]/g, "_");
+const lid = (sec, mark) => (seg(sec) || "all") + "__" + seg(mark);
+
+// ---------- Microsoft login + Graph ----------
+const SCOPES = ["User.Read", "Sites.ReadWrite.All"];
+const msalApp = new msal.PublicClientApplication({auth: {clientId: C.clientId, authority: `https://login.microsoftonline.com/${C.tenantId}`,
+  redirectUri: location.origin + location.pathname}, cache: {cacheLocation: "localStorage"}});
+let account = null;
+async function token() {
+  try { return (await msalApp.acquireTokenSilent({scopes: SCOPES, account})).accessToken; }
+  catch (e) { await msalApp.acquireTokenRedirect({scopes: SCOPES, account}); return null; }
+}
+async function G(path, opt = {}, raw = false) {
+  const r = await fetch(path.startsWith("http") ? path : "https://graph.microsoft.com/v1.0" + path,
+    {...opt, headers: {Authorization: "Bearer " + await token(), ...(opt.body ? {"Content-Type": "application/json"} : {}), ...(opt.headers || {})}});
+  if (!r.ok) { const e = new Error(path + " " + r.status); e.status = r.status; throw e; }
+  return raw ? r : r.status === 204 ? null : r.headers.get("content-type")?.includes("json") ? r.json() : r;
+}
+let SITE = null, LIST = null;
+async function setup() {
+  const t = T[L], f = (s, x) => s.replace("{0}", x);
+  try { SITE = (await G(`/sites/${C.site}?$select=id`)).id; } catch (e) { throw new Error(t.setup + t.nosite); }
+  try { LIST = (await G(`/sites/${SITE}/lists/${encodeURIComponent(C.list)}?$select=id`)).id; } catch (e) { throw new Error(t.setup + f(t.nolist, C.list)); }
+}
+const fileUrl = (name) => `/sites/${SITE}/drive/root:/${encodeURIComponent(C.folder)}/${encodeURIComponent(name)}:/content`;
+
+// ---------- state ----------
+let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all", SEC = "", sel = null, canWrite = true, polling = 0, offline = false;
+const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
+const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
+const inSec = (l) => !SEC || l.sec === SEC;
+const gone = () => { const have = new Set(LN.map((l) => l.id));
+  return Object.entries(st).filter(([k, s]) => !have.has(k) && s && s.stage >= 1 && (!SEC || s.sec === SEC)).map(([k, s]) => {
+    const g = new Set(s.guids || []); return {k, s, now: LN.filter((l) => l.guids.some((x) => g.has(x)))}; }); };
+function why(l) {
+  const w = (st[l.id] && st[l.id].was) || {}, t = T[L], out = [];
+  if (w.mark && w.mark !== l.mark) out.push(`${t.wmark} ${w.mark} → ${l.mark}`);
+  if (w.kg != null && Math.abs(w.kg - l.m.kg) >= 0.1) out.push(`${t.wkg} ${w.kg} → ${l.m.kg} kg`);
+  if (w.n != null && w.n !== l.m.n) out.push(`${t.wparts} ${w.n} → ${l.m.n}`);
+  if (w.L != null && Math.abs(w.L - l.m.L) >= 1) out.push(`${t.wlen} ${w.L} → ${l.m.L} mm`);
+  return out.length ? out.join(" · ") : t.wgeo;
+}
+const when = (iso) => { if (!iso) return ""; const d = new Date(iso), lc = L === "es" ? "es-AR" : "en-AU";
+  return d.toLocaleDateString(lc, {day: "numeric", month: "short"}) + " " + d.toLocaleTimeString(lc, {hour: "2-digit", minute: "2-digit"}); };
+
+function texts() {
+  const t = T[L]; $("#lang").textContent = L === "en" ? "ES" : "EN"; $("#undo").textContent = L === "en" ? "Undo" : "Deshacer";
+  if ($("#load")) $("#load").textContent = t.load;
+  $("#flt").innerHTML = [["all", t.all], ["todo", t.todo], ["mod", t.modf], ...t.S.map((s, i) => ["s" + i, s])]
+    .map(([v, l]) => `<option value="${v}"${v === filter ? " selected" : ""}>${esc(l)}</option>`).join("");
+  if (M) $("#sec").innerHTML = [["", t.allsec], ...M.sections.map((s) => [s, s])].map(([v, l]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(l)}</option>`).join("");
+}
+function render() {
+  if (!M) return; const t = T[L];
+  document.body.classList.toggle("ro", !canWrite);
+  const vis0 = LN.filter(inSec), n = [0, 0, 0, 0, 0, 0]; let tot = 0;
+  vis0.forEach((l) => { n[stage(l)] += l.q; tot += l.q; });
+  const nm = vis0.filter(mod).length;
+  $("#cnt").innerHTML = `${n[5]} <span>/ ${tot} ${esc(t.back)}</span>`;
+  $("#bar").innerHTML = [1, 2, 3, 4, 5].map((i) => `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${COL[i]}"></i>`).join("");
+  $("#steps").innerHTML = t.S.map((s, i) => `<span><i style="background:${COL[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("")
+    + (nm ? `<span style="color:var(--mod)"><i style="background:${MODC}"></i>${esc(t.modf)} <b>${nm}</b></span>` : "");
+  const ms = (M.missing || []).filter((x) => !SEC || x.sec === SEC), rn = M.renumber || [];
+  $("#miss").hidden = !ms.length && !rn.length;
+  if (!$("#miss").hidden) $("#miss").innerHTML = `<summary>${ms.length ? `${ms.length} ${esc(t.miss)}` : ""}${ms.length && rn.length ? " · " : ""}${rn.length ? `${rn.length} (?)` : ""}</summary>`
+    + ms.map((x) => `${esc(x.sec)} · <b>${esc(x.mark)}</b> ${esc(t.missq)} ${x.qty}, ${esc(t.missm)} ${x.model}`).join("<br>")
+    + (rn.length ? `<p style="margin:6px 0 0">${esc(t.ren)} ${rn.map(esc).join(", ")}</p>` : "");
+  const vis = vis0.filter((l) => filter === "all" || (filter === "todo" ? stage(l) < 5 : filter === "mod" ? mod(l) : stage(l) === +filter.slice(1)));
+  let h = "", g = null;
+  const gn = gone();
+  if (gn.length && (filter === "all" || filter === "mod"))
+    h += `<h2><span style="color:var(--mod)">${esc(t.gone)}</span></h2>` + gn.map(({k, s, now}) => `<div class="row mod" data-g="${esc(k)}"><div class="top"><div class="info">
+      <div class="mk">${esc((s.was && s.was.mark) || "?")}<span>${esc(s.sec || "")} · ${esc(t.S[s.stage])}</span></div>
+      <div class="dt">${now.length ? `${esc(t.nowis)} <b>${now.map((l) => esc(l.mark)).join(", ")}</b>` : esc(t.gonet)}</div></div>
+      ${now.length === 1 ? `<button class="next fix" data-a="mv" data-to="${esc(now[0].id)}">${esc(t.move)} ${esc(now[0].mark)}</button>` : `<button class="next fix" data-a="rm">${esc(t.remove)}</button>`}</div></div>`).join("");
+  for (const l of vis) {
+    const gk = l.sec + "|" + l.m.group;
+    if (gk !== g) { g = gk; const gp = LN.filter((x) => x.sec === l.sec && x.m.group === l.m.group);
+      h += `<h2><span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(l.m.group)} · ${gp.filter((x) => stage(x) === 5).length}/${gp.length}</span>
+        <select data-grp="${esc(gk)}" aria-label="${esc(t.grp)}"><option value="">${esc(t.grp)}</option>${t.S.slice(1).map((s, i) => `<option value="${i + 1}">${esc(s)}</option>`).join("")}</select></h2>`; }
+    const s = stage(l), m = mod(l), rec = st[l.id];
+    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}" data-k="${esc(l.id)}" style="--c:${COL[s]}">
+      <div class="top"><div class="info" data-a="see"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(l.m.prof)}</span></div>
+        <div class="dt">${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${s && rec && rec.at ? ` · ${esc(t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
+      ${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < 5 ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[4])}</button>`}</div>
+      ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
+      <div class="dots">${t.S.slice(1).map((x, i) => `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : ""}" title="${esc(x)}">${esc(t.nx[i])}</button>`).join("")}</div></div>`;
+  }
+  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;
+  paint(); popup();
+}
+
+// ---------- saving: one list row per mark of each section (Title = job__section__mark, Data = the step as JSON) ----------
+let last = null, tmr = 0;
+const me = () => (account && (account.name || account.username)) || "";
+const rec = (l, s, o, fix, now) => { const keep = mod(l) && !fix;
+  return {stage: s, at: now, by: me(), sec: l.sec, mark: l.mark, guids: l.guids, sig: keep ? o.sig : l.m.sig,
+    was: keep ? o.was : {mark: l.mark, kg: l.m.kg, n: l.m.n, L: l.m.L}, log: [...(o.log || []), {s, at: now, by: me(), ...(fix ? {fix: 1} : {})}].slice(-20)}; };
+async function put(changes, msg) {
+  if (!canWrite) { note(T[L].ro); return; }
+  const before = changes.map(([k]) => [k, st[k] ? JSON.parse(JSON.stringify(st[k])) : null]);
+  for (const [k, v] of changes) { if (v) st[k] = v; else delete st[k]; }
+  last = before; render(); if (msg) toast(msg);
+  await write(changes, before);
+}
+async function write(changes, before) {
+  for (const [k, v] of changes) {
+    const title = JOB.job + "__" + k;
+    try {
+      if (!v) { if (ids[title]) { await G(`/sites/${SITE}/lists/${LIST}/items/${ids[title]}`, {method: "DELETE"}); delete ids[title]; } }
+      else if (ids[title]) await G(`/sites/${SITE}/lists/${LIST}/items/${ids[title]}/fields`, {method: "PATCH", body: JSON.stringify({Data: JSON.stringify(v)})});
+      else ids[title] = (await G(`/sites/${SITE}/lists/${LIST}/items`, {method: "POST", body: JSON.stringify({fields: {Title: title, Data: JSON.stringify(v)}})})).id;
+    } catch (e) {
+      for (const [bk, bv] of before) { if (bv) st[bk] = bv; else delete st[bk]; } render(); toast(T[L].fail);
+      if (e.status === 403 || e.status === 401) { canWrite = false; note(T[L].ro); render(); } return;
+    }
+  }
+}
+async function pull() {                                   // read every row of this job
+  const job = JOB.job, o = {}, idx = {};
+  let url = `/sites/${SITE}/lists/${LIST}/items?$expand=fields($select=Title,Data)&$top=999`;
+  while (url) {
+    const r = await G(url, {headers: {Prefer: "HonorNonIndexedQueriesWarningMayFailRandomly"}});
+    for (const it of r.value) { const ti = it.fields.Title || ""; if (!ti.startsWith(job + "__")) continue;
+      idx[ti] = it.id; try { o[ti.slice(job.length + 2)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} }
+    url = r["@odata.nextLink"] || null;
+  }
+  if (JOB.job !== job) return;
+  st = o; ids = idx;
+}
+function toast(msg) { $("#tmsg").textContent = msg; $("#toast").hidden = false; clearTimeout(tmr); tmr = setTimeout(() => ($("#toast").hidden = true), 6000); }
+$("#undo").onclick = async () => { if (!last) return; const b = last; last = null; $("#toast").hidden = true;
+  const cur = b.map(([k]) => [k, st[k] || null]); for (const [k, v] of b) { if (v) st[k] = v; else delete st[k]; } render(); await write(b, cur); };
+function note(s) { $("#note").textContent = s; $("#note").hidden = !s; }
+
+function act(l, a, el) {
+  const t = T[L], s = stage(l), o = st[l.id] || {}, now = new Date().toISOString();
+  if (a === "see") { select(l.id, true); return; }
+  if (a === "next" && s < 5) put([[l.id, rec(l, s + 1, o, false, now)]], `${l.mark} ${t.moved} ${t.S[s + 1]}`);
+  if (a === "set") { const v = +el.dataset.s, ns = v === s ? v - 1 : v; put([[l.id, rec(l, ns, o, false, now)]], `${l.mark} ${t.moved} ${t.S[ns]}`); }
+  if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
+}
+$("#rows").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const gr = e.target.closest("[data-g]");
+  if (gr) { const k = gr.dataset.g, o = st[k];
+    if (b.dataset.a === "rm") put([[k, null]], T[L].remove);
+    if (b.dataset.a === "mv") { const to = LN.find((x) => x.id === b.dataset.to); if (!to || !o) return;
+      put([[to.id, {...o, sec: to.sec, mark: to.mark, guids: to.guids}], [k, null]], `${o.mark || ""} → ${to.mark}`); }
+    return; }
+  const r = e.target.closest(".row"), l = r && LN.find((x) => x.id === r.dataset.k); if (l) act(l, b.dataset.a, b);
+});
+$("#rows").addEventListener("change", (e) => {
+  const sl = e.target.closest("[data-grp]"); if (!sl || !sl.value) return; const to = +sl.value, t = T[L], [sc, gp] = sl.dataset.grp.split("|"), now = new Date().toISOString();
+  const ch = LN.filter((l) => l.sec === sc && l.m.group === gp && stage(l) < to && !mod(l)).map((l) => [l.id, rec(l, to, st[l.id] || {}, false, now)]);
+  sl.value = ""; if (ch.length) put(ch, `${ch.length} ${t.nchg} ${t.S[to]}`);
+});
+$("#flt").onchange = (e) => { filter = e.target.value; render(); };
+$("#sec").onchange = (e) => { SEC = e.target.value; sel = null; render(); fitAll(); };
+$("#job").onchange = (e) => { location.hash = "j" + e.target.value; };
+$("#lang").onclick = () => { L = L === "en" ? "es" : "en"; try { localStorage.setItem("bbi-lang", L); } catch (e) {} texts(); render(); };
+$("#out").onclick = () => msalApp.logoutRedirect({account});
+
+// ---------- 3D: one instanced mesh per mark of each section ----------
+let THREE = null, OC = null, R = null, scene = null, cam, ctr, objs = [], fitAll = () => {}, flyTo = () => {}, MAT = null, ray = null;
+const b64 = (s, Ty) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Ty(u.buffer); };
+function paint() {
+  if (!MAT) return;
+  for (const me of objs) {
+    const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id;
+    me.material = !inSec(l) ? MAT.far : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+  }
+}
+function popup() {
+  const box = $("#pop"), l = LN.find((x) => x.id === sel); if (!l) { box.hidden = true; return; }
+  const t = T[L], s = stage(l), m = mod(l); box.hidden = false;
+  box.innerHTML = `<div class="top"><div class="info"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(M.sections.length > 1 ? l.sec + " · " : "")}${esc(l.m.prof)}</span></div>
+    <div class="dt" style="${m ? "color:var(--mod);font-weight:700" : ""}">${esc(m ? t.fixq + " " + why(l) : t.S[s])}</div></div>
+    ${!canWrite ? "" : m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < 5 ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : ""}</div>`;
+  box.querySelector("[data-a]")?.addEventListener("click", (e) => act(l, e.currentTarget.dataset.a, e.currentTarget));
+}
+function select(k, fly) {
+  sel = sel === k && !fly ? null : k; render();
+  if (sel && fly) flyTo(sel);
+  if (sel && !fly) { if (filter !== "all") { filter = "all"; texts(); render(); } $(`.row[data-k="${CSS.escape(sel)}"]`)?.scrollIntoView({block: "nearest", behavior: "smooth"}); }
+}
+async function start3d() {
+  if (!THREE) { THREE = await import("three"); OC = (await import("three/addons/controls/OrbitControls.js")).OrbitControls; }
+  const cv = $("#cv"), wrap = $("#v3");
+  if (!R) {
+    R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    cam = new THREE.PerspectiveCamera(35, 1, 0.05, 4000); cam.up.set(0, 0, 1); ctr = new OC(cam, cv); ctr.enableDamping = true;
+    const lam = (c, x = {}) => new THREE.MeshLambertMaterial({color: c, flatShading: true, ...x}), GL = {emissive: 0x555555};
+    MAT = {s: COL.map((c) => lam(c)), sel: COL.map((c) => lam(c, GL)), mod: lam(MODC), modSel: lam(MODC, GL),
+      s0: lam(0xA9AEA7, {transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide}),
+      s0sel: lam(0x5d625e, {transparent: true, opacity: 0.9, emissive: 0x333333}),
+      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false})};
+    const size = () => { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    size(); new ResizeObserver(size).observe(wrap);
+    const loop = () => { ctr.update(); if (scene) R.render(scene, cam); requestAnimationFrame(loop); }; loop();
+    ray = new THREE.Raycaster(); let down = null;
+    cv.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
+    cv.addEventListener("pointerup", (e) => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+      const r = cv.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
+      const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
+      if (hit) select(hit.object.userData.id, false); else { sel = null; render(); }
+    });
+    $("#fit").onclick = () => { sel = null; render(); fitAll(); };
+  }
+  scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-30, -40, 60); scene.add(sun);
+  const geos = {}; objs = [];
+  const geo = (mk) => geos[mk] || (geos[mk] = (() => { const o = M.marks[mk], g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(b64(o.v, Float32Array), 3)); g.setIndex(new THREE.BufferAttribute(b64(o.f, Uint32Array), 1)); g.computeVertexNormals(); return g; })());
+  const mx = new THREE.Matrix4();
+  for (const l of LN) {
+    const im = new THREE.InstancedMesh(geo(l.mark), MAT.s0, l.inst.length);
+    l.inst.forEach((t, i) => { mx.set(t[0], t[3], t[6], t[9], t[1], t[4], t[7], t[10], t[2], t[5], t[8], t[11], 0, 0, 0, 1); im.setMatrixAt(i, mx); });
+    im.computeBoundingSphere(); im.userData = l; scene.add(im); objs.push(im);
+  }
+  const look = (box, k) => { const c = box.getCenter(new THREE.Vector3()), r = Math.max(2, box.getSize(new THREE.Vector3()).length() * k);
+    cam.position.set(c.x - r * 1.2, c.y - r * 1.35, c.z + r * 0.85); ctr.target.copy(c); cam.near = r / 300; cam.far = r * 80; cam.updateProjectionMatrix(); ctr.update(); };
+  const boxOf = (list) => { const b = new THREE.Box3(), p = new THREE.Vector3(); for (const im of list) for (const t of im.userData.inst) b.expandByPoint(p.set(t[9], t[10], t[11]));
+    return b.isEmpty() ? new THREE.Box3(new THREE.Vector3(), new THREE.Vector3(1, 1, 1)) : b; };
+  fitAll = () => look(boxOf(objs.filter((o) => inSec(o.userData))), 0.62);
+  flyTo = (k) => { const im = objs.find((x) => x.userData.id === k); if (!im) return; const b = boxOf([im]); b.expandByScalar(im.geometry.boundingSphere ? im.geometry.boundingSphere.radius : 1); look(b, 0.9); };
+  $("#load")?.remove(); paint(); fitAll();
+}
+
+// ---------- jobs ----------
+async function openJob(code) {
+  JOB = JOBS.find((j) => j.job === code) || JOBS[0]; $("#job").value = JOB.job; document.title = "Fabrication " + JOB.job;
+  M = null; LN = []; st = {}; ids = {}; sel = null; SEC = "";
+  if (!$("#load")) { const d = document.createElement("div"); d.className = "load"; d.id = "load"; $("#v3").appendChild(d); }
+  texts(); $("#rows").innerHTML = ""; objs = []; scene = null;
+  const want = JOB.job, m = await (await G(fileUrl(JOB.file), {}, true)).json();
+  if (JOB.job !== want) return;
+  M = m; LN = M.lines.map((l) => ({...l, id: lid(l.sec, l.mark), m: M.marks[l.mark], q: l.guids.length}));
+  $("#sec").hidden = M.sections.length < 2;
+  try { await pull(); } catch (e) { note(T[L].offline); }
+  texts(); render();
+  try { await start3d(); } catch (e) { const l = $("#load"); if (l) l.textContent = "The 3D could not start: " + (e && e.message || e); }
+}
+async function refresh() {                                 // other people's changes
+  if (!JOB || !M || document.hidden) return;
+  try { await pull(); if (offline) { offline = false; note(""); } render(); } catch (e) { offline = true; note(T[L].offline); }
+}
+const fromHash = () => (location.hash.match(/^#j(\w+)/) || [])[1] || "";
+window.addEventListener("hashchange", () => { const c = fromHash(); if (JOB && c && c !== JOB.job) openJob(c); });
+
+async function start() {
+  texts();
+  const res = await msalApp.handleRedirectPromise().catch(() => null);
+  account = (res && res.account) || msalApp.getAllAccounts()[0] || null;
+  if (!account) { $("#gate").hidden = false; $("#signin").onclick = () => msalApp.loginRedirect({scopes: SCOPES}); return; }
+  $("#gate").hidden = true; $("#me").textContent = me();
+  try {
+    await setup();
+    try { JOBS = await (await G(fileUrl("jobs.json"), {}, true)).json(); } catch (e) { throw new Error(T[L].setup + T[L].nofolder.replace("{0}", C.folder)); }
+    $("#job").innerHTML = JOBS.map((x) => `<option value="${esc(x.job)}">${esc(x.job)} · ${esc(x.title)}</option>`).join("");
+    await openJob(fromHash());
+    clearInterval(polling); polling = setInterval(refresh, (C.refreshSeconds || 30) * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  } catch (e) { const l = $("#load"); if (l) l.textContent = e.message; note(e.message); }
+}
+start();
+}
+</script>
+</body>
+</html>
