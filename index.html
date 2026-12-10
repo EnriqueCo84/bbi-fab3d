@@ -17,7 +17,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 header{padding:10px max(3vw,14px) 8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;border-bottom:2px solid var(--green)}
 header img{height:34px;width:auto}
-@media(max-width:640px){header{grid-template-columns:auto minmax(0,1fr) auto}header .big{grid-row:2;grid-column:1/-1;text-align:left}header .who{display:none}}
+@media(max-width:640px){header{grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px}header img{height:26px}.pick select{height:36px;font-size:14px}#job{font-size:14px}header .big{grid-row:2;grid-column:1/-1;text-align:left;font-size:22px}header .who{display:none}.steps{font-size:12px}}
 .pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pick select{height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
 #job{font:700 17px Montserrat,'Segoe UI',sans-serif;max-width:100%}
@@ -33,40 +33,42 @@ header img{height:34px;width:auto}
 .steps i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .steps b{color:var(--ink)}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);height:calc(100vh - 140px)}#list{overflow-y:auto}}
-.v3{position:relative;height:46vh;min-height:300px;background:var(--off);border-block:1px solid var(--line)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 128px)}#list{overflow-y:auto}main.nolist{grid-template-columns:minmax(0,1fr) 0}main.nolist #list{display:none}}
+.v3{position:relative;height:62vh;min-height:320px;background:var(--off);border-block:1px solid var(--line)}
 @media(min-width:900px){.v3{height:100%;border:0;border-right:1px solid var(--line)}}
 .v3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.v3 .tools{position:absolute;top:10px;right:10px}
+.v3 .tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.v3 .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--grey);pointer-events:none}
+@media(max-width:899px){.v3 .hint{display:none}#tl{display:none}}
 .pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px #0002}
 .pop[hidden]{display:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--grey);font-size:15px;text-align:center;padding:20px;overflow-wrap:anywhere}
-.flt{display:flex;gap:8px;padding:10px max(3vw,14px);position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
-.flt input{flex:1.3;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
+.flt{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+.flt input{flex:1 1 100%;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
 .flt select{flex:1;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
-h2{font:700 15px Montserrat,'Segoe UI',sans-serif;margin:16px max(3vw,14px) 6px;display:flex;align-items:center;gap:8px;color:var(--char)}
+h2{font:700 14px Montserrat,'Segoe UI',sans-serif;margin:12px 12px 5px;display:flex;align-items:center;gap:8px;color:var(--char)}
 @media (prefers-color-scheme:dark){h2{color:var(--off)}}
 h2 span{flex:1}
-h2 select{height:34px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;max-width:46%}
-.row{margin:0 max(3vw,14px) 6px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#C9CCC6);border-radius:12px;padding:8px 8px 8px 10px}
+h2 select{height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:12px;width:34px;flex:none;padding:0 2px}
+.row{margin:0 12px 5px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#C9CCC6);border-radius:12px;padding:8px 8px 8px 10px}
 .row.sel{box-shadow:0 0 0 2px var(--ink) inset}
 .row.mod{background:var(--modbg);border-left-color:var(--mod)}
 .top{display:flex;align-items:center;gap:10px}
 .info{flex:1;cursor:pointer}
-.mk{font:800 20px/1.1 Montserrat,'Segoe UI',sans-serif}
+.mk{font:800 17px/1.1 Montserrat,'Segoe UI',sans-serif}
 .mk span{font:600 14px 'Open Sans',sans-serif;color:var(--grey);margin-left:6px}
 .mk em{font-style:normal;font-size:15px;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .dt{font-size:13px;color:var(--grey)}
-.next{flex:none;min-width:118px;height:46px;border-radius:23px;border:0;background:var(--btn);color:var(--btnink);font:700 14px/1.1 Montserrat,'Segoe UI',sans-serif;padding:0 14px}
+.next{flex:none;white-space:nowrap;font-size:12.5px!important;height:36px;border-radius:18px;border:0;background:var(--btn);color:var(--btnink);font:700 14px/1.1 Montserrat,'Segoe UI',sans-serif;padding:0 12px}
 .next.fix{background:var(--mod);color:#fff}
 .next[disabled]{background:var(--green);color:#fff;cursor:default}
 .ro .next:not(.fix),.ro .dots button,.ro h2 select{pointer-events:none;opacity:.55}
-.dots{display:flex;gap:4px;margin-top:8px}
+.dots{display:none;gap:4px;margin-top:8px}.row.open .dots{display:flex}
 .dots button{flex:1;height:30px;border:0;border-radius:6px;background:var(--line);font-size:11px;color:var(--grey);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots button.on{background:var(--c);color:#fff}
-.found{margin:10px max(3vw,14px);padding:10px 12px;border-radius:10px;background:#f3e6fa;color:#4d1a66;font-size:14px;border-left:6px solid #A43BD6}
+.found{margin:8px 12px;padding:10px 12px;border-radius:10px;background:#f3e6fa;color:#4d1a66;font-size:14px;border-left:6px solid #A43BD6}
 @media (prefers-color-scheme:dark){.found{background:#3b2a45;color:#F4F4F4}}
-.found b{font-family:Montserrat,sans-serif}
+.found b{font-family:Montserrat,sans-serif}.found{line-height:1.5}
 .why{margin-top:8px;font-size:14px;color:var(--mod);font-weight:700}
 .note{margin:8px max(3vw,14px);padding:8px 12px;border-radius:10px;font-size:14px;background:#fdf0dc;color:#8a4b00}
 .note summary{cursor:pointer;font-weight:700}
@@ -89,7 +91,7 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v6</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v7</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
@@ -100,11 +102,12 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 <div class="steps" id="steps"></div>
 <div class="note" id="note" hidden></div>
 <details class="note" id="miss" hidden></details>
-<main>
+<main id="main">
   <div class="v3" id="v3">
     <canvas id="cv"></canvas>
     <div class="load" id="load">…</div>
-    <div class="tools"><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="hint" id="hint"></div>
+    <div class="tools"><button class="ib" id="tl" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
@@ -128,7 +131,7 @@ const T = {
       miss:"in the section lists but not in this model",missq:"list",missm:"model",
       ren:"marks with Tekla numbering not up to date in this IFC (shown with (?)):",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
-      setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
+      hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{load:"Cargando el modelo…",S:["Sin empezar","Material pedido","Cortada","Fabricada","En galv / pintura","Volvió - lista"],
       nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Volvió"],back:"volvieron",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
@@ -138,7 +141,7 @@ const T = {
       miss:"en las listas de sección pero no en este modelo",missq:"lista",missm:"modelo",
       ren:"marcas con la numeración de Tekla sin actualizar en este IFC (salen con (?)):",
       wkg:"peso",wparts:"piezas",wlen:"largo",wmark:"marca",wgeo:"se movieron placas / agujeros",
-      setup:"Falta configurar: ",plate:"plate",goesin:"va en",notin:"no está en este modelo",nofind:"No se encontró esa marca",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
+      hint:"Izquierdo: girar · Ruedita: zoom · Ruedita apretada: mover · Doble clic en una pieza: girar alrededor de ella",setup:"Falta configurar: ",plate:"plate",goesin:"va en",notin:"no está en este modelo",nofind:"No se encontró esa marca",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
 let L = "en"; try { L = localStorage.getItem("bbi-lang") || "en"; } catch (e) {}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -170,7 +173,7 @@ async function setup() {
 const fileUrl = (name) => `/sites/${SITE}/drive/root:/${encodeURIComponent(C.folder)}/${encodeURIComponent(name)}:/content`;
 
 // ---------- state ----------
-let Q = "", HL = null, FOUND = "", DEMO = null;   // DEMO = model loaded from a file on this PC: steps kept in this browser only
+let OPEN = null, Q = "", HL = null, FOUND = "", DEMO = null;   // DEMO = model loaded from a file on this PC: steps kept in this browser only
 let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all", SEC = "", sel = null, canWrite = true, polling = 0, offline = false;
 const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
@@ -194,24 +197,32 @@ function search(q) {
   Q = q.trim(); HL = null; FOUND = ""; sel = null;
   if (!Q || !M) { render(); fitAll(); return; }
   const t = T[L], k = nrm(Q), exact = (x) => x === Q;
+  // marks that start with what was typed ("bk" -> BK/1, BK/2); an exact mark wins (HPL/2 vs hpl/2)
   let hit = LN.filter((l) => nrm(l.mark) === k);
-  if (hit.length > 1 && hit.some((l) => exact(l.mark))) hit = hit.filter((l) => exact(l.mark));   // HPL/2 vs hpl/2
-  const parts = Object.entries(M.parts || {}).filter(([pm]) => nrm(pm) === k && !hit.some((l) => l.mark === pm));
-  const pick = parts.some(([pm]) => exact(pm)) ? parts.filter(([pm]) => exact(pm)) : parts;
+  if (hit.length > 1 && hit.some((l) => exact(l.mark))) hit = hit.filter((l) => exact(l.mark));
+  if (!hit.length) hit = LN.filter((l) => nrm(l.mark).startsWith(k));
+  const asm = new Set(LN.map((l) => l.mark));
+  let parts = Object.entries(M.parts || {}).filter(([pm]) => !asm.has(pm) && nrm(pm) === k);
+  if (parts.some(([pm]) => exact(pm))) parts = parts.filter(([pm]) => exact(pm));
+  if (!parts.length && !hit.length) parts = Object.entries(M.parts || {}).filter(([pm]) => !asm.has(pm) && nrm(pm).startsWith(k));
+  const more = parts.length > 8 ? parts.length - 8 : 0;
+  const pick = parts.slice(0, 8);
   const msg = [];
   for (const [pm, pi] of pick) {
-    const where = Object.entries(pi.ina).map(([a, q]) => { const ls = LN.filter((l) => l.mark === a); hit.push(...ls);
-      return `${esc(a)} ×${q}` + (ls.length ? (M.sections.length > 1 ? " (" + ls.map((l) => esc(l.sec.replace("Section ", "S"))).join(", ") + ")" : "") : ` - ${esc(t.notin)}`); });
-    msg.push(`<b>${esc(pm)}</b> · ${esc(t.plate)} ${esc(pi.size)} ×${pi.qty} · ${esc(t.goesin)} ${where.join(", ")}`);
+    const inm = [], out = [];
+    for (const [a, q] of Object.entries(pi.ina)) { const ls = LN.filter((l) => l.mark === a); hit.push(...ls);
+      if (ls.length) inm.push(`${esc(a)} ×${q}` + (M.sections.length > 1 ? " (" + ls.map((l) => esc(l.sec.replace("Section ", "S"))).join(" ") + ")" : ""));
+      else out.push(`${esc(a)} ×${q}`); }
+    msg.push(`<b>${esc(pm)}</b> · ${esc(pi.size)} ×${pi.qty} · ${esc(t.goesin)} ${inm.join(", ")}${out.length ? `${inm.length ? ", " : ""}<span style="opacity:.7">${out.join(", ")} (${esc(t.notin)})</span>` : ""}`);
   }
   HL = new Set(hit.map((l) => l.id));
-  FOUND = msg.join("<br>") || (hit.length ? "" : esc(t.nofind) + ": " + esc(Q));
+  FOUND = msg.join("<br>") + (more ? `<br>+${more} …` : "") || (hit.length ? "" : esc(t.nofind) + ": " + esc(Q));
   if (HL.size && SEC && !hit.some((l) => l.sec === SEC)) { SEC = ""; texts(); }
   render();
   const one = [...HL]; if (one.length === 1) flyTo(one[0]); else if (one.length) flyToMany(one);
 }
 function texts() {
-  const t = T[L]; $("#lang").textContent = L === "en" ? "ES" : "EN"; $("#undo").textContent = L === "en" ? "Undo" : "Deshacer";
+  const t = T[L]; $("#hint").textContent = t.hint; $("#lang").textContent = L === "en" ? "ES" : "EN"; $("#undo").textContent = L === "en" ? "Undo" : "Deshacer";
   if ($("#load")) $("#load").textContent = t.load;
   $("#flt").innerHTML = [["all", t.all], ["todo", t.todo], ["mod", t.modf], ...t.S.map((s, i) => ["s" + i, s])]
     .map(([v, l]) => `<option value="${v}"${v === filter ? " selected" : ""}>${esc(l)}</option>`).join("");
@@ -244,11 +255,11 @@ function render() {
     const gk = l.sec + "|" + l.m.group;
     if (gk !== g) { g = gk; const gp = LN.filter((x) => x.sec === l.sec && x.m.group === l.m.group);
       h += `<h2><span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(l.m.group)} · ${gp.filter((x) => stage(x) === 5).length}/${gp.length}</span>
-        <select data-grp="${esc(gk)}" aria-label="${esc(t.grp)}"><option value="">${esc(t.grp)}</option>${t.S.slice(1).map((s, i) => `<option value="${i + 1}">${esc(s)}</option>`).join("")}</select></h2>`; }
+        <select data-grp="${esc(gk)}" title="${esc(t.grp)}" aria-label="${esc(t.grp)}"><option value="">»</option><option value="" disabled>${esc(t.grp)}</option>${t.S.slice(1).map((s, i) => `<option value="${i + 1}">${esc(s)}</option>`).join("")}</select></h2>`; }
     const s = stage(l), m = mod(l), rec = st[l.id];
-    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}" data-k="${esc(l.id)}" style="--c:${COL[s]}">
-      <div class="top"><div class="info" data-a="see"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(l.m.prof)}</span></div>
-        <div class="dt">${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${s && rec && rec.at ? ` · ${esc(t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
+    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${COL[s]}">
+      <div class="top"><div class="info" data-a="see"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}</div>
+        <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${s && rec && rec.at ? ` · ${esc(t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < 5 ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[4])}</button>`}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
       <div class="dots">${t.S.slice(1).map((x, i) => `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : ""}" title="${esc(x)}">${esc(t.nx[i])}</button>`).join("")}</div></div>`;
@@ -305,7 +316,7 @@ function note(s) { $("#note").textContent = s; $("#note").hidden = !s; }
 
 function act(l, a, el) {
   const t = T[L], s = stage(l), o = st[l.id] || {}, now = new Date().toISOString();
-  if (a === "see") { select(l.id, true); return; }
+  if (a === "see") { OPEN = OPEN === l.id ? null : l.id; select(l.id, true); return; }
   if (a === "next" && s < 5) put([[l.id, rec(l, s + 1, o, false, now)]], `${l.mark} ${t.moved} ${t.S[s + 1]}`);
   if (a === "set") { const v = +el.dataset.s, ns = v === s ? v - 1 : v; put([[l.id, rec(l, ns, o, false, now)]], `${l.mark} ${t.moved} ${t.S[ns]}`); }
   if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
@@ -326,7 +337,9 @@ $("#rows").addEventListener("change", (e) => {
   sl.value = ""; if (ch.length) put(ch, `${ch.length} ${t.nchg} ${t.S[to]}`);
 });
 $("#flt").onchange = (e) => { filter = e.target.value; render(); };
-let qt = 0; $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 250); });
+$("#tl").onclick = () => { $("#main").classList.toggle("nolist"); try { localStorage.setItem("bbi-nolist", $("#main").classList.contains("nolist") ? "1" : ""); } catch (e) {} };
+try { if (localStorage.getItem("bbi-nolist")) $("#main").classList.add("nolist"); } catch (e) {}
+let qt = 0; $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 150); });
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.target.value = ""; search(""); } });
 $("#sec").onchange = (e) => { SEC = e.target.value; sel = null; render(); fitAll(); };
 $("#job").onchange = (e) => { location.hash = "j" + e.target.value; };
@@ -361,7 +374,16 @@ async function start3d() {
   const cv = $("#cv"), wrap = $("#v3");
   if (!R) {
     R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-    cam = new THREE.PerspectiveCamera(35, 1, 0.05, 4000); cam.up.set(0, 0, 1); ctr = new OC(cam, cv); ctr.enableDamping = true;
+    cam = new THREE.PerspectiveCamera(35, 1, 0.05, 4000); cam.up.set(0, 0, 1); ctr = new OC(cam, cv); ctr.enableDamping = true; ctr.dampingFactor = 0.15;
+    // like CAD: left = turn, wheel pressed = move, wheel = zoom towards the pointer, right = move too
+    ctr.mouseButtons = {LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN};
+    ctr.zoomToCursor = true; ctr.screenSpacePanning = true; ctr.rotateSpeed = 0.7; ctr.zoomSpeed = 1.2;
+    cv.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
+    cv.addEventListener("dblclick", (e) => {                 // double-click a piece: turn around that point
+      const r = cv.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
+      const hit = ray.intersectObjects(objs, false)[0]; if (hit) { ctr.target.copy(hit.point); ctr.update(); }
+    });
     const lam = (c, x = {}) => new THREE.MeshLambertMaterial({color: c, flatShading: true, ...x}), GL = {emissive: 0x555555};
     MAT = {s: COL.map((c) => lam(c)), sel: COL.map((c) => lam(c, GL)), mod: lam(MODC), modSel: lam(MODC, GL),
       s0: lam(0xA9AEA7, {transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide}),
