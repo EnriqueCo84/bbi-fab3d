@@ -79,12 +79,13 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 #gate button{height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--green);color:#fff;font:700 15px Montserrat,'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.03em}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
+<script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><p style="font-size:12px;margin-top:18px">v4</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
@@ -142,6 +143,7 @@ const lid = (sec, mark) => (seg(sec) || "all") + "__" + seg(mark);
 
 // ---------- Microsoft login + Graph ----------
 const SCOPES = ["User.Read", "Sites.ReadWrite.All"];
+if (!window.msal) { document.getElementById("gmsg").textContent = "The Microsoft sign-in library did not load (cdn.jsdelivr.net blocked?)"; throw new Error("msal not loaded"); }
 const msalApp = new msal.PublicClientApplication({auth: {clientId: C.clientId, authority: `https://login.microsoftonline.com/${C.tenantId}`,
   redirectUri: location.origin + location.pathname}, cache: {cacheLocation: "localStorage"}});
 let account = null;
