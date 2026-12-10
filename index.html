@@ -42,6 +42,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pop[hidden]{display:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--grey);font-size:15px;text-align:center;padding:20px;overflow-wrap:anywhere}
 .flt{display:flex;gap:8px;padding:10px max(3vw,14px);position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+.flt input{flex:1.3;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
 .flt select{flex:1;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
 h2{font:700 15px Montserrat,'Segoe UI',sans-serif;margin:16px max(3vw,14px) 6px;display:flex;align-items:center;gap:8px;color:var(--char)}
 @media (prefers-color-scheme:dark){h2{color:var(--off)}}
@@ -63,6 +64,9 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 .dots{display:flex;gap:4px;margin-top:8px}
 .dots button{flex:1;height:30px;border:0;border-radius:6px;background:var(--line);font-size:11px;color:var(--grey);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots button.on{background:var(--c);color:#fff}
+.found{margin:10px max(3vw,14px);padding:10px 12px;border-radius:10px;background:var(--lg);color:#2c4a2f;font-size:14px}
+@media (prefers-color-scheme:dark){.found{background:#3F4A3D;color:#F4F4F4}}
+.found b{font-family:Montserrat,sans-serif}
 .why{margin-top:8px;font-size:14px;color:var(--mod);font-weight:700}
 .note{margin:8px max(3vw,14px);padding:8px 12px;border-radius:10px;font-size:14px;background:#fdf0dc;color:#8a4b00}
 .note summary{cursor:pointer;font-weight:700}
@@ -85,7 +89,7 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><p style="font-size:12px;margin-top:18px">v4</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><p style="font-size:12px;margin-top:18px">v5</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
@@ -104,7 +108,7 @@ h2 select{height:34px;border:1px solid var(--line);background:var(--card);border
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
-    <div class="flt"><select id="flt" aria-label="Show"></select></div>
+    <div class="flt"><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="flt" aria-label="Show"></select></div>
     <div id="rows"></div>
   </section>
 </main>
@@ -124,7 +128,7 @@ const T = {
       miss:"in the section lists but not in this model",missq:"list",missm:"model",
       ren:"marks with Tekla numbering not up to date in this IFC (shown with (?)):",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
-      setup:"Setup not finished: ",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
+      setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{load:"Cargando el modelo…",S:["Sin empezar","Material pedido","Cortada","Fabricada","En galv / pintura","Volvió - lista"],
       nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Volvió"],back:"volvieron",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
@@ -134,7 +138,7 @@ const T = {
       miss:"en las listas de sección pero no en este modelo",missq:"lista",missm:"modelo",
       ren:"marcas con la numeración de Tekla sin actualizar en este IFC (salen con (?)):",
       wkg:"peso",wparts:"piezas",wlen:"largo",wmark:"marca",wgeo:"se movieron placas / agujeros",
-      setup:"Falta configurar: ",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
+      setup:"Falta configurar: ",plate:"plate",goesin:"va en",notin:"no está en este modelo",nofind:"No se encontró esa marca",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
 let L = "en"; try { L = localStorage.getItem("bbi-lang") || "en"; } catch (e) {}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -166,6 +170,7 @@ async function setup() {
 const fileUrl = (name) => `/sites/${SITE}/drive/root:/${encodeURIComponent(C.folder)}/${encodeURIComponent(name)}:/content`;
 
 // ---------- state ----------
+let Q = "", HL = null, FOUND = "";
 let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all", SEC = "", sel = null, canWrite = true, polling = 0, offline = false;
 const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
@@ -184,6 +189,27 @@ function why(l) {
 const when = (iso) => { if (!iso) return ""; const d = new Date(iso), lc = L === "es" ? "es-AR" : "en-AU";
   return d.toLocaleDateString(lc, {day: "numeric", month: "short"}) + " " + d.toLocaleTimeString(lc, {hour: "2-digit", minute: "2-digit"}); };
 
+const nrm = (x) => String(x || "").toLowerCase().replace(/[\s\/]/g, "");
+function search(q) {
+  Q = q.trim(); HL = null; FOUND = ""; sel = null;
+  if (!Q || !M) { render(); fitAll(); return; }
+  const t = T[L], k = nrm(Q), exact = (x) => x === Q;
+  let hit = LN.filter((l) => nrm(l.mark) === k);
+  if (hit.length > 1 && hit.some((l) => exact(l.mark))) hit = hit.filter((l) => exact(l.mark));   // HPL/2 vs hpl/2
+  const parts = Object.entries(M.parts || {}).filter(([pm]) => nrm(pm) === k && !hit.some((l) => l.mark === pm));
+  const pick = parts.some(([pm]) => exact(pm)) ? parts.filter(([pm]) => exact(pm)) : parts;
+  const msg = [];
+  for (const [pm, pi] of pick) {
+    const where = Object.entries(pi.ina).map(([a, q]) => { const ls = LN.filter((l) => l.mark === a); hit.push(...ls);
+      return `${esc(a)} ×${q}` + (ls.length ? (M.sections.length > 1 ? " (" + ls.map((l) => esc(l.sec.replace("Section ", "S"))).join(", ") + ")" : "") : ` - ${esc(t.notin)}`); });
+    msg.push(`<b>${esc(pm)}</b> · ${esc(t.plate)} ${esc(pi.size)} ×${pi.qty} · ${esc(t.goesin)} ${where.join(", ")}`);
+  }
+  HL = new Set(hit.map((l) => l.id));
+  FOUND = msg.join("<br>") || (hit.length ? "" : esc(t.nofind) + ": " + esc(Q));
+  if (HL.size && SEC && !hit.some((l) => l.sec === SEC)) { SEC = ""; texts(); }
+  render();
+  const one = [...HL]; if (one.length === 1) flyTo(one[0]); else if (one.length) flyToMany(one);
+}
 function texts() {
   const t = T[L]; $("#lang").textContent = L === "en" ? "ES" : "EN"; $("#undo").textContent = L === "en" ? "Undo" : "Deshacer";
   if ($("#load")) $("#load").textContent = t.load;
@@ -206,9 +232,9 @@ function render() {
   if (!$("#miss").hidden) $("#miss").innerHTML = `<summary>${ms.length ? `${ms.length} ${esc(t.miss)}` : ""}${ms.length && rn.length ? " · " : ""}${rn.length ? `${rn.length} (?)` : ""}</summary>`
     + ms.map((x) => `${esc(x.sec)} · <b>${esc(x.mark)}</b> ${esc(t.missq)} ${x.qty}, ${esc(t.missm)} ${x.model}`).join("<br>")
     + (rn.length ? `<p style="margin:6px 0 0">${esc(t.ren)} ${rn.map(esc).join(", ")}</p>` : "");
-  const vis = vis0.filter((l) => filter === "all" || (filter === "todo" ? stage(l) < 5 : filter === "mod" ? mod(l) : stage(l) === +filter.slice(1)));
-  let h = "", g = null;
-  const gn = gone();
+  const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || filter === "all" || (filter === "todo" ? stage(l) < 5 : filter === "mod" ? mod(l) : stage(l) === +filter.slice(1)));
+  let h = FOUND ? `<div class="found">${FOUND}</div>` : "", g = null;
+  const gn = HL ? [] : gone();
   if (gn.length && (filter === "all" || filter === "mod"))
     h += `<h2><span style="color:var(--mod)">${esc(t.gone)}</span></h2>` + gn.map(({k, s, now}) => `<div class="row mod" data-g="${esc(k)}"><div class="top"><div class="info">
       <div class="mk">${esc((s.was && s.was.mark) || "?")}<span>${esc(s.sec || "")} · ${esc(t.S[s.stage])}</span></div>
@@ -297,19 +323,21 @@ $("#rows").addEventListener("change", (e) => {
   sl.value = ""; if (ch.length) put(ch, `${ch.length} ${t.nchg} ${t.S[to]}`);
 });
 $("#flt").onchange = (e) => { filter = e.target.value; render(); };
+let qt = 0; $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 250); });
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.target.value = ""; search(""); } });
 $("#sec").onchange = (e) => { SEC = e.target.value; sel = null; render(); fitAll(); };
 $("#job").onchange = (e) => { location.hash = "j" + e.target.value; };
 $("#lang").onclick = () => { L = L === "en" ? "es" : "en"; try { localStorage.setItem("bbi-lang", L); } catch (e) {} texts(); render(); };
 $("#out").onclick = () => msalApp.logoutRedirect({account});
 
 // ---------- 3D: one instanced mesh per mark of each section ----------
-let THREE = null, OC = null, R = null, scene = null, cam, ctr, objs = [], fitAll = () => {}, flyTo = () => {}, MAT = null, ray = null;
+let THREE = null, OC = null, R = null, scene = null, cam, ctr, objs = [], fitAll = () => {}, flyTo = () => {}, flyToMany = () => {}, MAT = null, ray = null;
 const b64 = (s, Ty) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Ty(u.buffer); };
 function paint() {
   if (!MAT) return;
   for (const me of objs) {
-    const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id;
-    me.material = !inSec(l) ? MAT.far : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (HL && HL.has(l.id));
+    me.material = (HL && !on) || (!HL && !inSec(l)) ? MAT.far : m ? (on ? MAT.modSel : MAT.mod) : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 function popup() {
@@ -366,6 +394,7 @@ async function start3d() {
   const boxOf = (list) => { const b = new THREE.Box3(), p = new THREE.Vector3(); for (const im of list) for (const t of im.userData.inst) b.expandByPoint(p.set(t[9], t[10], t[11]));
     return b.isEmpty() ? new THREE.Box3(new THREE.Vector3(), new THREE.Vector3(1, 1, 1)) : b; };
   fitAll = () => look(boxOf(objs.filter((o) => inSec(o.userData))), 0.62);
+  flyToMany = (ks) => { const ims = objs.filter((x) => ks.includes(x.userData.id)); if (!ims.length) return; const b = boxOf(ims); b.expandByScalar(Math.max(...ims.map((im) => im.geometry.boundingSphere ? im.geometry.boundingSphere.radius : 1))); look(b, 0.8); };
   flyTo = (k) => { const im = objs.find((x) => x.userData.id === k); if (!im) return; const b = boxOf([im]); b.expandByScalar(im.geometry.boundingSphere ? im.geometry.boundingSphere.radius : 1); look(b, 0.9); };
   $("#load")?.remove(); paint(); fitAll();
 }
@@ -373,7 +402,7 @@ async function start3d() {
 // ---------- jobs ----------
 async function openJob(code) {
   JOB = JOBS.find((j) => j.job === code) || JOBS[0]; $("#job").value = JOB.job; document.title = "Fabrication " + JOB.job;
-  M = null; LN = []; st = {}; ids = {}; sel = null; SEC = "";
+  M = null; LN = []; st = {}; ids = {}; sel = null; SEC = ""; Q = ""; HL = null; FOUND = ""; $("#q").value = "";
   if (!$("#load")) { const d = document.createElement("div"); d.className = "load"; d.id = "load"; $("#v3").appendChild(d); }
   texts(); $("#rows").innerHTML = ""; objs = []; scene = null;
   const want = JOB.job, m = await (await G(fileUrl(JOB.file), {}, true)).json();
