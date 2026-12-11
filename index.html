@@ -114,6 +114,10 @@ h2.gh .gpi{font:700 14px "Open Sans",sans-serif;font-style:normal;background:var
 .mcuts div{font-size:14px;padding:3px 0}.mcuts em{font-style:normal;font-weight:800}.mcuts span{color:var(--grey);font-size:13px;margin-left:6px}
 .mone{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mone span{font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}.mone span.best{border:2px solid var(--green);font-weight:700}
 .mstk{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mstk button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:14px;color:var(--grey)}.mstk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.mtab{width:calc(100% - 24px);margin:8px 12px;border-collapse:collapse;background:var(--card);font-size:14.5px}
+.mtab th{background:#EAF7E3;color:var(--char);font:700 13px Montserrat,'Segoe UI',sans-serif;text-align:left;padding:8px;border:1px solid #19D42F55}
+.mtab td{padding:8px;border:1px solid var(--line);vertical-align:top}.mtab td small{display:block;color:var(--grey);font-size:12px}.mtab td b{font-weight:800}
+.mtab tr.op td{background:#F7F7F5}.mtab tr.mdet td{background:#FBFBFA;padding:4px 12px 12px}
 .mpc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13.5px;color:var(--grey)}.mpc b{color:var(--ink)}
 
 .chev{width:14px;height:14px;margin-right:4px;vertical-align:-1px;transition:transform .15s;color:var(--grey);flex:none}
@@ -151,7 +155,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v29</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v30</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -187,7 +191,7 @@ let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } ca
 const T = {
   en:{howmany:"How many",of:"of",allq:"all",cancel:"cancel",sure:"Tap again:",dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Material arrived","Cut","Fabricated","At galv / paint","Sent to site"],
       nx:["Material ordered","Material arrived","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
-      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download list",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
+      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",mpf:"Profile",mpcs:"Cut lengths",mtot:"Total",mclen:"Cut length (m)",mqty:"Qty",mbar:"Bar (m)",mcutsx:"Cuts (m)",mxs1:"Steel to order",mxs2:"Cutting",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download Excel",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
@@ -198,7 +202,7 @@ const T = {
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{howmany:"Cuántas",of:"de",allq:"todas",cancel:"cancelar",sure:"Tocá de nuevo:",dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Material llegó","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Material llegó","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
-      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar la lista",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
+      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",mpf:"Perfil",mpcs:"Largos de corte",mtot:"Total",mclen:"Largo de corte (m)",mqty:"Cant.",mbar:"Barra (m)",mcutsx:"Cortes (m)",mxs1:"Acero a pedir",mxs2:"Cortes",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar Excel",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
@@ -335,7 +339,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v29";
+const VER = "v30";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -454,14 +458,15 @@ function renderMat(t) {
         return `<button class="mrow${MATL.has(l.id) && n > 0 ? " on" : ""}" data-ml="${esc(l.id)}"${n > 0 ? "" : " disabled"}><i></i><b>${esc(l.mark)}</b>${l.q > 1 ? `<em>×${n}${n < l.q ? "/" + l.q : ""}</em>` : ""}<span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(b[0])} · ${mlen(b[1])} m${l.m.bar.length > 1 ? ` +${l.m.bar.length - 1}` : ""}</span>${n > 0 ? "" : `<span class="mdone">${esc(t.S[1])}</span>`}</button>`; }).join("") + `</div>`; }
   if (MATL.size && !out.length) h += `<div class="empty">${esc(t.mnone)}</div>`;
   if (out.length) h += `<div class="msum">${np} ${esc(t.mof)} ${nm} ${esc(t.mmk)}</div>`;
+  if (out.length) h += `<table class="mtab"><thead><tr><th>${esc(t.mpf)}</th><th>${esc(t.mpcs)}</th><th>${esc(t.mtot)}</th><th>${esc(t.mbuy)}</th><th>${esc(cap(t.mwaste))}</th><th></th></tr></thead><tbody>`;
   for (const r of out) {
     const pc = {}, op = MATOPEN.has(r.pf); r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
-    const pl = Object.entries(pc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<span>${mlen(+x)} m <b>×${q}</b></span>`).join("");
-    let buy, more = "";
+    const pl = Object.entries(pc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<div>${mlen(+x)} m <b>× ${q}</b></div>`).join("");
+    let buy, wst = "", more = "";
     if (r.n) { const bc = {}; r.n.bars.forEach((x) => (bc[x.L] = (bc[x.L] || 0) + 1));
-      buy = `<div class="mbuy"><b>${esc(t.mbuy)}:</b> ${Object.entries(bc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<em>${q} × ${mlen(+x)} m</em>`).join(" ")}`
-        + `<span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mwaste)} ${r.n.bm ? Math.round(100 * (r.n.bm - r.tot) / r.n.bm) : 0}%</span><button class="mmore" data-mo="${esc(r.pf)}">${op ? "−" : esc(t.mdet)}</button></div>`
+      buy = Object.entries(bc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<div><b>${q} × ${mlen(+x)} m</b></div>`).join("")
         + (r.n.long.length ? `<div class="mlong">${r.n.long.map((x) => mlen(x) + " m").join(", ")}: ${esc(t.mlong)}</div>` : "");
+      wst = `${r.n.bm ? Math.round(100 * (r.n.bm - r.tot) / r.n.bm) : 0}%`;
       if (op) {
         const pat = {}; r.n.bars.forEach((b) => { const k = b.L + "|" + b.cut.join("+"); pat[k] = (pat[k] || {L: b.L, cut: b.cut, q: 0}); pat[k].q++; });
         more += `<div class="msub">${esc(t.mcuts)}</div><div class="mcuts">${Object.values(pat).sort((a, b) => b.q - a.q).map((p) => { const left = p.L - p.cut.reduce((a, x) => a + x + KERF, 0);
@@ -471,9 +476,11 @@ function renderMat(t) {
         more += `<div class="msub">${esc(t.mone)}</div><div class="mone">${one.map((x) => `<span class="${x.w === bw ? "best" : ""}">${mlen(x.m * 1000)} m → <b>${x.n}</b> · ${x.w}%</span>`).join("")}</div>`
           + `<div class="msub">${esc(t.msold)}</div><div class="mstk">${stockList(r.pf).map((m) => `<button data-stk="${esc(r.pf)}" data-m="${m}" class="${stockOn(r.pf).includes(m) ? "on" : ""}">${mlen(m * 1000)} m</button>`).join("")}<button data-stkadd="${esc(r.pf)}">+</button>${MYSTK[r.pf] ? `<button data-stkreset="${esc(r.pf)}">${esc(t.mreset)}</button>` : ""}</div>`;
       } }
-    else buy = `<div class="mbuy"><span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mlen)}</span></div>`;
-    h += `<div class="mcard"><div class="mh"><b>${esc(r.pf)}</b><span>${esc(r.gr)}</span></div>${buy}<div class="mpc">${pl}</div>${more}</div>`;
+    else buy = `<div>${esc(t.mlen)}</div>`;
+    h += `<tr class="${op ? "op" : ""}"><td><b>${esc(r.pf)}</b><small>${esc(r.gr)}</small></td><td>${pl}</td><td>${(r.tot / 1000).toFixed(1)} m</td><td>${buy}</td><td>${wst}</td><td>${r.n ? `<button class="mmore" data-mo="${esc(r.pf)}">${op ? "−" : esc(t.mdet)}</button>` : ""}</td></tr>`
+      + (op ? `<tr class="mdet"><td colspan="6">${more}</td></tr>` : "");
   }
+  if (out.length) h += `</tbody></table>`;
   $("#rows").innerHTML = h;
 }
 function matClick(e) {                                      // taps in the steel tab
@@ -495,15 +502,26 @@ function matClick(e) {                                      // taps in the steel
   else return false;
   render(); return true;
 }
-function matCsv() {
-  const t = T[L], {out} = matData(), rows = [["Profile", "Grade", "Length (mm)", "Qty", "Buy"]];
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+async function matCsv() {                                   // the list as an Excel file (the supervisor works in tables)
+  const t = T[L], {out} = matData();
+  if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "vendor/xlsx.mini.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  const head = [[`${JOB.job} · ${JOB.title || ""}`], [`${t.tM}${SEC ? " · " + SEC : ""} · ${new Date().toLocaleDateString(L === "es" ? "es-AR" : "en-AU")}`], []];
+  const a = [...head, [t.mpf, "Grade", t.mclen, t.mqty, t.mtot, t.mbuy, cap(t.mwaste)]];
   for (const r of out) { const pc = {}; r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
     const bc = {}; (r.n ? r.n.bars : []).forEach((x) => (bc[x.L] = (bc[x.L] || 0) + 1));
-    const buy = r.n ? Object.entries(bc).map(([x, q]) => `${q} x ${mlen(+x)} m`).join(" + ") : t.mlen;
-    Object.entries(pc).sort((a, b) => b[0] - a[0]).forEach(([x, q], i) => rows.push([r.pf, r.gr, x, q, i ? "" : buy])); }
-  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
-  a.download = `${JOB.job} steel to order${SEC ? " - " + SEC : ""}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const buy = r.n ? Object.entries(bc).sort((x, y) => y[0] - x[0]).map(([x, q]) => `${q} x ${mlen(+x)} m`).join(" + ") : t.mlen;
+    const w = r.n && r.n.bm ? Math.round(100 * (r.n.bm - r.tot) / r.n.bm) / 100 : "";
+    Object.entries(pc).sort((x, y) => y[0] - x[0]).forEach(([x, q], i) => a.push([r.pf, r.gr, +x / 1000, q, i ? "" : +(r.tot / 1000).toFixed(2), i ? "" : buy, i ? "" : w])); }
+  const b = [...head, [t.mpf, t.mbar, t.mqty, t.mcutsx, cap(t.mleft) + " (m)"]];
+  for (const r of out) { if (!r.n) continue; const pat = {}; r.n.bars.forEach((x) => { const k = x.L + "|" + x.cut.join("+"); (pat[k] = pat[k] || {L: x.L, cut: x.cut, q: 0}).q++; });
+    Object.values(pat).sort((x, y) => y.q - x.q).forEach((p) => { const c = {}; p.cut.forEach((x) => (c[x] = (c[x] || 0) + 1));
+      b.push([r.pf, p.L / 1000, p.q, Object.entries(c).sort((x, y) => y[0] - x[0]).map(([x, q]) => `${q} x ${mlen(+x)}`).join(" + "), Math.max(0, p.L - p.cut.reduce((s, x) => s + x + KERF, 0)) / 1000]); }); }
+  const wb = XLSX.utils.book_new(), s1 = XLSX.utils.aoa_to_sheet(a), s2 = XLSX.utils.aoa_to_sheet(b);
+  s1["!cols"] = [{wch: 16}, {wch: 10}, {wch: 12}, {wch: 8}, {wch: 10}, {wch: 30}, {wch: 9}]; s2["!cols"] = [{wch: 16}, {wch: 10}, {wch: 8}, {wch: 40}, {wch: 10}];
+  for (let r = 4; r < a.length; r++) { const c = s1[XLSX.utils.encode_cell({r, c: 6})]; if (c && c.t === "n") c.z = "0%"; }
+  XLSX.utils.book_append_sheet(wb, s1, t.mxs1); XLSX.utils.book_append_sheet(wb, s2, t.mxs2);
+  XLSX.writeFile(wb, `${JOB.job} steel to order${SEC ? " - " + SEC : ""}.xlsx`);
 }
 function renderPlates(t) {
   const vis0 = PL.filter((p) => !SEC || p.sec === SEC), n = [0, 0, 0, 0]; let tot = 0;
