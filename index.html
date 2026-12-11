@@ -111,6 +111,11 @@ h2.gh .gpi{font:700 14px "Open Sans",sans-serif;font-style:normal;background:var
 .mrow b{font:700 15px Montserrat,'Segoe UI',sans-serif}.mrow em{font-style:normal;font-size:12px;background:var(--ink);color:var(--bg);border-radius:5px;padding:0 6px}.mrow span{color:var(--grey);flex:1}.mrow[disabled]{opacity:.5}.mrow .mdone{flex:none;color:#E0529C;font-weight:700}
 .mmore{margin-left:auto;height:30px;padding:0 14px;border:1px solid var(--line);border-radius:15px;background:var(--card);font-size:13px;font-weight:700}
 .msub{margin-top:10px;font-size:12.5px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+ .cuts{margin-top:6px}.cbar{display:flex;align-items:center;gap:8px;margin:6px 0}.cq{width:42px;text-align:right;font-weight:800;font-size:14px;flex:none}.cw{flex:1;min-width:0}.cl{width:56px;font-weight:700;font-size:13px;flex:none}
+.ctr{display:flex;height:40px;border:1px solid #5C5C5B;border-radius:3px;overflow:hidden;background:#fff}
+.cp{background:#19D42F;color:#fff;border-right:2px solid #fff;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;white-space:nowrap;min-width:0;line-height:1.1}.cp.c2{background:#12A824}
+.cp b{font-size:12.5px}.mtab .cp small{display:block;font-size:11px;font-weight:700;color:#073B0E}
+.cx{background:repeating-linear-gradient(135deg,#D6D8D3 0 5px,#ECEDEA 5px 10px);color:#5C5C5B;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;min-width:0}
 .mcuts div{font-size:14px;padding:3px 0}.mcuts em{font-style:normal;font-weight:800}.mcuts span{color:var(--grey);font-size:13px;margin-left:6px}
 .mone{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mone span{font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}.mone span.best{border:2px solid var(--green);font-weight:700}
 .mstk{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mstk button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:14px;color:var(--grey)}.mstk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -155,7 +160,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v30</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v31</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -339,7 +344,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v30";
+const VER = "v31";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -439,7 +444,8 @@ function matData() {
   const by = new Map(), nm = new Set(); MATSEL = new Set(); let np = 0;
   for (const l of LN) { if (!inSec(l) || !MATL.has(l.id) || !(l.m.bar || []).length) continue;
     const n = pend(l); if (n <= 0) continue; MATSEL.add(l.id); nm.add(l.mark);
-    for (const [pf, len, gr] of l.m.bar) { const k = pf + "|" + gr; if (!by.has(k)) by.set(k, {pf, gr, pcs: []}); for (let i = 0; i < n; i++) by.get(k).pcs.push(len); np += n; } }
+    for (const [pf, len, gr] of l.m.bar) { const k = pf + "|" + gr; if (!by.has(k)) by.set(k, {pf, gr, pcs: [], mk: {}}); const r = by.get(k);
+      for (let i = 0; i < n; i++) r.pcs.push(len); np += n; (r.mk[len] = r.mk[len] || new Set()).add(l.mark); } }
   const out = [...by.values()].sort((a, b) => a.pf.localeCompare(b.pf, undefined, {numeric: true}));
   for (const r of out) { r.stk = stockOn(r.pf).map((x) => Math.round(x * 1000)); r.n = stockAll(r.pf).length || MYSTK[r.pf] ? nest(r.pcs, r.stk) : null; r.tot = r.pcs.reduce((a, b) => a + b, 0); }
   return {out, np, nm: nm.size};
@@ -469,8 +475,9 @@ function renderMat(t) {
       wst = `${r.n.bm ? Math.round(100 * (r.n.bm - r.tot) / r.n.bm) : 0}%`;
       if (op) {
         const pat = {}; r.n.bars.forEach((b) => { const k = b.L + "|" + b.cut.join("+"); pat[k] = (pat[k] || {L: b.L, cut: b.cut, q: 0}); pat[k].q++; });
-        more += `<div class="msub">${esc(t.mcuts)}</div><div class="mcuts">${Object.values(pat).sort((a, b) => b.q - a.q).map((p) => { const left = p.L - p.cut.reduce((a, x) => a + x + KERF, 0);
-          return `<div><em>${p.q} ×</em> <b>${mlen(p.L)} m</b> → ${(() => { const c = {}; p.cut.forEach((x) => (c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((a, b) => b[0] - a[0]).map(([x, q]) => `${q > 1 ? q + " × " : ""}${mlen(+x)}`).join(" + "); })()} <span>${esc(t.mleft)} ${mlen(Math.max(0, left))} m</span></div>`; }).join("")}</div>`;
+        const mx = Math.max(...r.n.bars.map((b) => b.L));                                   // drawn to scale: a 9 m bar is shorter than a 12 m one
+        more += `<div class="msub">${esc(t.mcuts)}</div><div class="cuts">${Object.values(pat).sort((a, b) => b.q - a.q).map((p) => { const left = Math.max(0, p.L - p.cut.reduce((a, x) => a + x + KERF, 0));
+          return `<div class="cbar"><div class="cq">${p.q} ×</div><div class="cw"><div class="ctr" style="width:${100 * p.L / mx}%">${p.cut.map((x, i) => `<div class="cp${i % 2 ? " c2" : ""}" style="width:${100 * x / p.L}%" title="${mlen(x)} m"><b>${mlen(x)}</b><small>${esc([...(r.mk[x] || [])].slice(0, 4).join(" "))}</small></div>`).join("")}${left > 0 ? `<div class="cx" style="width:${100 * left / p.L}%" title="${esc(t.mleft)} ${mlen(left)} m">${left / p.L > 0.06 ? mlen(left) : ""}</div>` : ""}</div></div><div class="cl">${mlen(p.L)} m</div></div>`; }).join("")}</div>`;
         const one = stockList(r.pf).map((m) => { const L = Math.round(m * 1000), z = nest(r.pcs, [L]); return {m, n: z.bars.length, w: z.bm ? Math.round(100 * (z.bm - r.tot) / z.bm) : 0, bad: z.long.length}; }).filter((x) => !x.bad && x.n);
         const bw = Math.min(...one.map((x) => x.w));
         more += `<div class="msub">${esc(t.mone)}</div><div class="mone">${one.map((x) => `<span class="${x.w === bw ? "best" : ""}">${mlen(x.m * 1000)} m → <b>${x.n}</b> · ${x.w}%</span>`).join("")}</div>`
