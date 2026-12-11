@@ -89,6 +89,11 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 .gsteps button:hover{border-color:var(--green)}
 .tag{font:700 11px 'Open Sans',sans-serif;background:#fde3b8;color:#7a4a00;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}.found{line-height:1.5}
 .why{margin-top:8px;font-size:14px;color:var(--mod);font-weight:700}
+.howmany{flex:0 0 100%;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--grey)}
+.howmany b{color:var(--ink);margin-right:4px}.howmany button{min-width:38px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;font:700 14px Montserrat,'Segoe UI',sans-serif;color:var(--ink);padding:0 8px}
+.howmany button.on{background:var(--c);border-color:var(--c);color:#fff}.howmany button.x{border:0;background:none;color:var(--grey);font-weight:400}
+.part{font-weight:700;color:var(--ink)}
+.gsteps button.sure{background:#D9534F!important;color:#fff!important}
 .note{margin:8px max(3vw,14px);padding:8px 12px;border-radius:10px;font-size:14px;background:#fdf0dc;color:#8a4b00}
 .note summary{cursor:pointer;font-weight:700}
 .note[hidden],.toast[hidden]{display:none}
@@ -110,7 +115,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v13</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v14</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select><span id="mdate" class="mdate"></span></div>
@@ -144,7 +149,7 @@ const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#19D42F"], 
 const CAT = (s) => s <= 1 ? 0 : s < LAST ? 1 : 2, CCOL = ["#A9AEA7", "#2F6FD6", "#19D42F"];
 let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } catch (e) {}
 const T = {
-  en:{dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Cut","Fabricated","At galv / paint","Sent to site"],
+  en:{howmany:"How many",of:"of",allq:"all",cancel:"cancel",sure:"Tap again:",dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Cut","Fabricated","At galv / paint","Sent to site"],
       nx:["Material ordered","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
       CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
@@ -155,7 +160,7 @@ const T = {
       ren:"Changed after the last numbering in Tekla:",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
-  es:{dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
+  es:{howmany:"Cuántas",of:"de",allq:"todas",cancel:"cancelar",sure:"Tocá de nuevo:",dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
       CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
@@ -215,6 +220,11 @@ async function openDwg(mark) {
 let WIDE = false, MODE = "asm", OPENG = new Set(), PL = [], OPEN = null, Q = "", HL = null, FOUND = "", DEMO = null;   // DEMO = model loaded from a file on this PC: steps kept in this browser only
 let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all", SEC = "", sel = null, canWrite = true, polling = 0, offline = false;
 const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
+// pieces of a row (a mark x5): cnt[i] = how many reached step i or later (cnt[0] = all). Kept only while some are ahead.
+const cntOf = (l) => { const r = st[l.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === COL.length) return r.cnt;
+  const s = stage(l); return COL.map((_, i) => (i <= s ? l.q : 0)); };
+const ahead = (l) => { const c = cntOf(l); for (let i = LAST; i > 0; i--) if (c[i] > 0 && c[i] < l.q) return [i, c[i]]; return null; };
+let PICK = null, SURE = null, SURET = 0;                  // the "how many" row open; the group button waiting for a 2nd tap
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
 const inSec = (l) => !SEC || l.sec === SEC;
 const gone = () => { const have = new Set(LN.map((l) => l.id));
@@ -279,7 +289,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("");
 }
-const VER = "v13";
+const VER = "v14";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -296,7 +306,7 @@ function render() {
 }
 function renderAsm(t) {
   const vis0 = LN.filter(inSec), n = COL.map(() => 0); let tot = 0;
-  vis0.forEach((l) => { n[stage(l)] += l.q; tot += l.q; });
+  vis0.forEach((l) => { const c = cntOf(l); for (let i = 0; i <= LAST; i++) n[i] += c[i] - (c[i + 1] || 0); tot += l.q; });
   const nm = vis0.filter(mod).length;
   const c3 = [0, 0, 0]; n.forEach((v, i) => (c3[CAT(i)] += v));
   let lg = legend(t, n, COL, t.S, tot, LAST);
@@ -320,17 +330,21 @@ function renderAsm(t) {
     const s = stage(l), m = mod(l), rec = st[l.id];
     h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[CAT(s)] : COL[s]}">
       <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}</div>
-        <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${s && rec && rec.at ? ` · ${esc(t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
+        <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${s && rec && rec.at ? ` · ${esc(t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[LAST - 1])}</button>`}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
-      <div class="dots">${t.S.slice(1).map((x, i) => `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : ""}" title="${esc(x)}">${esc(t.nx[i])}</button>`).join("")}</div></div>`;
+      <div class="dots">${t.S.slice(1).map((x, i) => `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : ""}" title="${esc(x)}">${esc(t.nx[i])}</button>`).join("")}</div>
+      ${PICK && PICK.id === l.id ? (() => { const c = cntOf(l)[PICK.step];
+        return `<div class="howmany" style="--c:${COL[PICK.step]}"><b>${esc(t.S[PICK.step])} - ${esc(t.howmany)}?</b>${Array.from({length: l.q + 1}, (_, k) => `<button data-a="cnt" data-n="${k}" class="${k === c ? "on" : ""}">${k === l.q ? `${k} (${esc(t.allq)})` : k}</button>`).join("")}<button class="x" data-a="nopick">${esc(t.cancel)}</button></div>`; })() : ""}</div>`;
   }
   $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;
 }
 function groupHead(t, gk, label, steps) {
   const op = WIDE;
   return `<h2><span>${esc(label)}</span></h2>`
-    + (op ? `<div class="gsteps"><span>${esc(t.grp)}</span>${steps.map(([i, nm]) => `<button data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(nm)}</button>`).join("")}</div>` : "");
+    + (op ? `<div class="gsteps"><span>${esc(t.grp)}</span>${steps.map(([i, nm]) => SURE === gk + "|" + i
+      ? `<button class="sure" data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(t.sure)} ${esc(nm)}</button>`
+      : `<button data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(nm)}</button>`).join("")}</div>` : "");
 }
 function renderPlates(t) {
   const vis0 = PL.filter((p) => !SEC || p.sec === SEC), n = [0, 0, 0, 0]; let tot = 0;
@@ -372,7 +386,7 @@ async function put(changes, msg) {
   if (!canWrite) { note(T[L].ro); return; }
   const before = changes.map(([k]) => [k, st[k] ? JSON.parse(JSON.stringify(st[k])) : null]);
   for (const [k, v] of changes) { if (v) st[k] = v; else delete st[k]; }
-  last = before; render(); if (msg) toast(msg);
+  last = before; render(); if (msg) toast(msg, changes.length > 1);
   await write(changes, before);
 }
 const demoKey = () => "bbi-fab-demo-" + JOB.job;
@@ -404,7 +418,7 @@ async function pull() {                                   // read every row of t
   for (const [k, v] of Object.entries(o)) if (v && !k.startsWith("P__") && v.stage > LAST) v.stage = LAST;
   st = o; ids = idx;
 }
-function toast(msg) { $("#tmsg").textContent = msg; $("#toast").hidden = false; clearTimeout(tmr); tmr = setTimeout(() => ($("#toast").hidden = true), 6000); }
+function toast(msg, long) { $("#tmsg").textContent = msg; $("#toast").hidden = false; clearTimeout(tmr); tmr = setTimeout(() => ($("#toast").hidden = true), long ? 20000 : 8000); }
 $("#undo").onclick = async () => { if (!last) return; const b = last; last = null; $("#toast").hidden = true;
   const cur = b.map(([k]) => [k, st[k] || null]); for (const [k, v] of b) { if (v) st[k] = v; else delete st[k]; } render(); await write(b, cur); };
 function note(s) { $("#note").textContent = s; $("#note").hidden = !s; }
@@ -412,6 +426,16 @@ function note(s) { $("#note").textContent = s; $("#note").hidden = !s; }
 function act(l, a, el) {
   const t = T[L], s = stage(l), o = st[l.id] || {}, now = new Date().toISOString();
   if (a === "see") { select(l.id, true); return; }
+  if (a === "nopick") { PICK = null; render(); return; }
+  if (a === "cnt") {                                       // k pieces of this row have reached the step
+    const step = PICK.step, k = +el.dataset.n, c = cntOf(l).slice(); PICK = null;
+    for (let i = 1; i <= LAST; i++) c[i] = i < step ? Math.max(c[i], k) : i === step ? k : Math.min(c[i], k);
+    let ns = 0; for (let i = 1; i <= LAST; i++) if (c[i] === l.q) ns = i;
+    const r = rec(l, ns, o, false, now); if (c.some((v, i) => i > ns && v > 0)) r.cnt = c;
+    put([[l.id, r]], `${l.mark}: ${k}/${l.q} ${t.S[step]}`); return; }
+  if (l.q > 1 && (a === "next" || a === "set") && !mod(l)) {   // a mark x5: ask how many
+    const step = a === "next" ? Math.min(LAST, (ahead(l) || [s])[0] + (ahead(l) ? 0 : 1)) : +el.dataset.s;
+    PICK = PICK && PICK.id === l.id && PICK.step === step ? null : {id: l.id, step}; OPEN = l.id; render(); return; }
   if (a === "next" && s < LAST) put([[l.id, rec(l, s + 1, o, false, now)]], `${l.mark} ${t.moved} ${t.S[s + 1]}`);
   if (a === "set") { const v = +el.dataset.s, ns = v === s ? v - 1 : v; put([[l.id, rec(l, ns, o, false, now)]], `${l.mark} ${t.moved} ${t.S[ns]}`); }
   if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
@@ -421,7 +445,10 @@ $("#rows").addEventListener("click", (e) => {
   const t = T[L], now = new Date().toISOString(), A = b.dataset.a;
   if (A === "dwg") { openDwg(b.dataset.mk); return; }
   if (A === "gx") { const gk = b.dataset.grp; OPENG.has(gk) ? OPENG.delete(gk) : OPENG.add(gk); render(); return; }
-  if (A === "gto") { const gk = b.dataset.grp, to = +b.dataset.s; let ch;
+  if (A === "gto") { const gk = b.dataset.grp, to = +b.dataset.s, key = gk + "|" + to; let ch;
+    if (SURE !== key) { SURE = key; clearTimeout(SURET); SURET = setTimeout(() => { SURE = null; render(); }, 5000);   // a whole group: tap twice
+      render(); return; }
+    SURE = null; clearTimeout(SURET);
     if (gk.startsWith("P|")) ch = PL.filter((p) => "P|" + p.sec + "|" + p.thk + "|" + p.grade === gk && pstage(p) < to && (to !== 2 || p.folded)).map((p) => [p.id, prec(p, to, st[p.id] || {}, now)]);
     else { const [sc, gp] = gk.split("|"); ch = LN.filter((l) => l.sec === sc && l.m.group === gp && stage(l) < to && !mod(l)).map((l) => [l.id, rec(l, to, st[l.id] || {}, false, now)]); }
     if (ch.length) put(ch, `${ch.length} ${t.nchg} ${(gk.startsWith("P|") ? t.PS : t.S)[to]}`); else render(); return; }
@@ -471,7 +498,9 @@ function popup() {
   const t = T[L], s = stage(l), m = mod(l); box.hidden = false;
   box.innerHTML = `<div class="top"><div class="info"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(M.sections.length > 1 ? l.sec + " · " : "")}${esc(l.m.prof)}</span></div>
     <div class="dt" style="${m ? "color:var(--mod);font-weight:700" : ""}">${esc(m ? t.fixq + " " + why(l) : t.S[s])}</div></div>
-    ${dwgBtn(l.mark)}${!canWrite ? "" : m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : ""}</div>`;
+    ${dwgBtn(l.mark)}${!canWrite ? "" : m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(t.nx[s])}</button>` : ""}</div>
+    ${PICK && PICK.id === l.id ? (() => { const c = cntOf(l)[PICK.step];
+      return `<div class="howmany" style="--c:${COL[PICK.step]}"><b>${esc(t.S[PICK.step])} - ${esc(t.howmany)}?</b>${Array.from({length: l.q + 1}, (_, k) => `<button data-a="cnt" data-n="${k}" class="${k === c ? "on" : ""}">${k === l.q ? `${k} (${esc(t.allq)})` : k}</button>`).join("")}<button class="x" data-a="nopick">${esc(t.cancel)}</button></div>`; })() : ""}`;
   box.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", (e) => { const a = e.currentTarget.dataset.a;
     if (a === "dwg") openDwg(e.currentTarget.dataset.mk); else act(l, a, e.currentTarget); }));
 }
