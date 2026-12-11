@@ -79,10 +79,13 @@ def build(path, job="", title="", lists=None):
     for x in track: by[x["mark"]].append(x)
     for mk, xs in by.items():
         x = xs[0]; inv = np.linalg.inv(x["M"])
-        V, F, o, sig = [], [], 0, []
+        V, F, o, sig, pp, nf = [], [], 0, [], collections.defaultdict(list), 0
         for p in x["parts"]:
             m = mesh(p)
             if not m: continue
+            ref = str(psets(p).get("Reference") or "").replace("(?)", "").strip()           # the part's own mark (p/242): to light up one plate
+            if ref: pp[ref] += [nf * 3, len(m[1]) * 3]
+            nf += len(m[1])
             v = (np.c_[m[0] * 1000, np.ones(len(m[0]))] @ inv.T)[:, :3]          # world mm -> main part axes mm
             V.append(v / 1000); F.append(m[1] + o); o += len(v)
             sig.append((str(p.Name), str(p.Description or p.ObjectType or ""), round(float(psets(p).get("Weight") or 0), 1),
@@ -93,7 +96,8 @@ def build(path, job="", title="", lists=None):
         marks[mk] = dict(name=x["name"], group=nice(x["name"]), prof=str(main.Description or main.ObjectType or ""),
                          kg=x["kg"], L=x["L"], n=len(x["parts"]),
                          sig=hashlib.sha1(json.dumps(sorted(sig)).encode()).hexdigest()[:12],
-                         v=base64.b64encode(V.tobytes()).decode(), f=base64.b64encode(F.tobytes()).decode())
+                         v=base64.b64encode(V.tobytes()).decode(), f=base64.b64encode(F.tobytes()).decode(),
+                         pp=dict(pp))                                # part mark -> [index start, index count, ...]
     track = [x for x in track if x["mark"] in marks]
     # which section each piece is in: the area of the marks that are only in one section, then each mark's
     # instances shared out to match the list's quantities (the nearest ones first)
