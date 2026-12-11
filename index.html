@@ -49,8 +49,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pop[hidden]{display:none}
 .kitm{position:fixed;inset:0;z-index:50;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}.kitm[hidden]{display:none}
 .kbox{position:relative;background:var(--card);border-radius:14px;box-shadow:0 12px 40px #0004;width:min(760px,100%);max-height:86vh;overflow:auto;padding:18px 20px}
+.kx.kmv{right:56px;display:grid;place-items:center;padding:0;color:var(--grey)}.kx.kmv svg{width:18px;height:18px}
 .kx{position:absolute;top:10px;right:12px;width:36px;height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
-.kit{}.kbox .kh{font-size:18px;padding-right:44px;margin-bottom:10px}.kh{font:700 15px Montserrat,'Segoe UI',sans-serif;margin-bottom:6px}
+.kit{}.kbox .kh{font-size:18px;padding-right:96px;margin-bottom:10px}.kh{font:700 15px Montserrat,'Segoe UI',sans-serif;margin-bottom:6px}
 .kit table{width:100%;border-collapse:collapse;font-size:14px}.kit td{padding:5px 6px;border-bottom:1px solid var(--line)}.kit td:first-child{font-weight:700}.kit tr.kb td{background:#EAF7E3}
 .kit td:last-child{color:var(--grey);font-size:13px}.kit small{color:var(--grey)}
 .kbtn{display:flex;gap:8px;margin-top:10px}.kbtn button{flex:1;height:40px;border:0;border-radius:20px;background:var(--green);color:#fff;font:700 15px Montserrat,'Segoe UI',sans-serif}.kbtn button+button{background:var(--ink)}
@@ -166,7 +167,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v36</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v37</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -364,7 +365,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v36";
+const VER = "v37";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -771,13 +772,16 @@ async function kitSend(l, share) {
 }
 function kitModal(l, t) {                                   // "what it takes" opens in the middle of the screen
   const m = $("#kitm"); if (!l || KIT !== l.id) { m.hidden = true; m.innerHTML = ""; return; }
-  m.hidden = false; m.innerHTML = `<div class="kbox"><button class="kx" data-k="x" aria-label="Close">×</button>${kitHtml(l, t)}</div>`;
+  m.hidden = false; m.innerHTML = `<div class="kbox"><button class="kx" data-k="x" aria-label="Close">×</button>${canWrite ? `<button class="kx kmv" data-k="mv" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>` : ""}${kitHtml(l, t)}</div>`;
   m.onclick = (e) => { const b = e.target.closest("[data-a],[data-k]");
     if (e.target === m || (b && b.dataset.k === "x")) { KIT = null; render(); return; }
+    if (b && b.dataset.k === "mv") { KIT = null; moveTo(true, l.mark); return; }
     if (b && (b.dataset.a === "kshare" || b.dataset.a === "kcopy")) kitSend(l, b.dataset.a === "kshare"); };
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && KIT) { KIT = null; render(); } });
-function popup() {
+function popup() {                                         // no box under the 3D any more: the row does it all; only the "what it takes" window
+  $("#pop").hidden = true; kitModal(LN.find((x) => x.id === sel) || null, T[L]); }
+function popupOld() {
   const box = $("#pop"), l = LN.find((x) => x.id === sel); if (!l) { box.hidden = true; kitModal(null); return; }
   const t = T[L], s = stage(l), m = mod(l); box.hidden = false;
   box.innerHTML = `<div class="top"><div class="info"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(M.sections.length > 1 ? l.sec + " · " : "")}${esc(l.m.prof)}</span></div>
