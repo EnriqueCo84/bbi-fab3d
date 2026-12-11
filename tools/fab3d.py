@@ -135,7 +135,7 @@ def build(path, job="", title="", lists=None):
     def cost(x, s):                                                  # far, or on grid lines that belong to another section
         ts = [t for t in gtok(x) if sum(gcnt[t].values()) >= 5]
         g = np.mean([gcnt[t][s] / sum(gcnt[t].values()) for t in ts]) if ts else 0.5
-        return dist(x["c"], s) + 60000 * (1 - g)
+        return dist(x["c"], s) + 3000 * (1 - g)
     lines, moved = collections.OrderedDict(), [0]
     for mk, xs in by.items():
         if mk in extra and mk not in secm and mk in marks:
@@ -149,6 +149,20 @@ def build(path, job="", title="", lists=None):
         if cols:
             dd = {(i, s): cost(x, s) for i, x in enumerate(xs) for s in need}
             r_, c_ = linear_sum_assignment(np.array([[dd[(i, s)] for s in cols] for i in range(len(xs))]))
+            # 2nd pass: next to a piece of the same mark turned the same way (same roof slope, same wall) that went to that section.
+            # Ridge purlins half a metre apart on each side of the ridge go with their own side.
+            a1 = [None] * len(xs)
+            for i, j in zip(r_, c_): a1[i] = cols[j]
+            P = np.array([x["c"][:2] for x in xs]); og = [tuple(np.round(x["M"][:3, :3], 1).ravel()) for x in xs]
+            D = np.linalg.norm(P[:, None] - P[None], axis=2); D[np.array([[a != b for b in og] for a in og])] = np.inf; D[D < 200] = np.inf   # itself and its twin at the same spot
+            base = dict(dd)
+            for _ in range(2):
+                for s in need:
+                    msk = np.array([a == s for a in a1])
+                    nn = np.minimum(np.sort(D[:, msk], axis=1)[:, :3], 5000.0).mean(1) if msk.any() else np.full(len(xs), 5000.0)   # its 3 nearest of that section
+                    for i in range(len(xs)): dd[(i, s)] = base[(i, s)] + float(nn[i])
+                r_, c_ = linear_sum_assignment(np.array([[dd[(i, s)] for s in cols] for i in range(len(xs))]))
+                for i, j in zip(r_, c_): a1[i] = cols[j]
             for i, j in sorted(zip(r_, c_)):
                 s = cols[j]; took.add(i); lines.setdefault((s, mk), []).append(xs[i])
                 if s != min(need, key=lambda q: dd[(i, q)]): moved[0] += 1
