@@ -86,6 +86,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .rfoot{display:flex;justify-content:space-between;margin-top:28px;padding-top:8px;border-top:2px solid #19D42F;font:600 10.5px 'Open Sans',sans-serif;color:#A5A5A5;letter-spacing:.04em}
 @media(max-width:760px){.rkpi,.rtwo,.rgrid,.rneeds{grid-template-columns:1fr}.rpage{padding:16px}}
 @media print{body.reping>*:not(#repm){display:none!important}body.reping #repm{position:static;overflow:visible;background:#fff}.rbar{display:none}.rpage{box-shadow:none;margin:0;max-width:none;padding:0}.rcard,.rimg,.rn,tr{break-inside:avoid}@page{size:A4;margin:12mm}}
+@media(max-width:640px){
+  .steps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.steps .lg{flex:none;height:34px;font-size:14px;padding:0 10px}.steps select{flex:none}
+  .dots button{white-space:normal!important;height:38px;font-size:10.5px!important;line-height:1.05;padding:0 1px;text-overflow:clip}
+  .kbox{padding:14px 12px}.kit table{font-size:13px}.kit td{padding:5px 4px}.kit small{display:block}
+  .rbar b{font-size:15px}
+}
 .kx.kmv{right:56px;display:grid;place-items:center;padding:0;color:var(--grey)}.kx.kmv svg{width:18px;height:18px}
 .kx{position:absolute;top:10px;right:12px;width:36px;height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
 .kit{}.kbox .kh{font-size:18px;padding-right:96px;margin-bottom:10px}.kh{font:700 15px Montserrat,'Segoe UI',sans-serif;margin-bottom:6px}
@@ -204,7 +210,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v39</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v40</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -430,7 +436,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v39";
+const VER = "v40";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
