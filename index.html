@@ -118,7 +118,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v17</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v18</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select><span id="mdate" class="mdate"></span></div>
@@ -295,7 +295,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("");
 }
-const VER = "v17";
+const VER = "v18";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -347,7 +347,7 @@ function renderAsm(t) {
   $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;
 }
 function groupHead(t, gk, label, steps) {
-  const op = WIDE;
+  const op = false;                                       // whole-group buttons hidden for now (one by one)
   return `<h2><span>${esc(label)}</span></h2>`
     + (op ? `<div class="gsteps"><span>${esc(t.grp)}</span>${steps.map(([i, nm]) => SURE === gk + "|" + i
       ? `<button class="sure" data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(t.sure)} ${esc(nm)}</button>`
