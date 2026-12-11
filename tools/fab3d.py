@@ -121,9 +121,9 @@ def build(path, job="", title="", lists=None):
         s = [s for s in secs if x["mark"] in lists[s]]
         if len(s) == 1: only[s[0]].append(x["c"])
     pts = {s: np.array(only[s])[:, :2] for s in secs if only[s]}   # distance to the nearest piece that is only in that section (a box was thrown out by one stray piece)
-    def dist(c, s):
+    def dist(c, s):                                                  # mean distance to the 30 nearest: one stray piece does not pull a section
         if s not in pts: return 1e12
-        return float(np.min(np.linalg.norm(pts[s] - np.asarray(c)[:2], axis=1)))
+        d = np.sort(np.linalg.norm(pts[s] - np.asarray(c)[:2], axis=1)); return float(d[:30].mean())
     lines, moved = collections.OrderedDict(), [0]
     for mk, xs in by.items():
         if mk in extra and mk not in secm and mk in marks:
@@ -132,12 +132,14 @@ def build(path, job="", title="", lists=None):
     for mk, xs in by.items():
         if mk not in marks or (mk in extra and mk not in secm): continue
         need = {s: lists[s].get(mk, 0) for s in secs if lists[s].get(mk)}
-        pairs = sorted((dist(x["c"], s), i, s) for i, x in enumerate(xs) for s in need)
-        took = set()
-        for d_, i, s in pairs:
-            if i in took or need[s] <= 0: continue
-            took.add(i); need[s] -= 1; lines.setdefault((s, mk), []).append(xs[i])
-            if s != min(secs, key=lambda q: dist(xs[i]["c"], q)): moved[0] += 1
+        from scipy.optimize import linear_sum_assignment             # each list quantity filled with the pieces that fit it best, all together (not one by one)
+        cols = [s for s in need for _ in range(need[s])]; took = set()
+        if cols:
+            dd = {(i, s): dist(x["c"], s) for i, x in enumerate(xs) for s in need}
+            r_, c_ = linear_sum_assignment(np.array([[dd[(i, s)] for s in cols] for i in range(len(xs))]))
+            for i, j in sorted(zip(r_, c_)):
+                s = cols[j]; took.add(i); lines.setdefault((s, mk), []).append(xs[i])
+                if s != min(need, key=lambda q: dd[(i, q)]): moved[0] += 1
         for i, x in enumerate(xs):                                   # more in the model than in the lists
             if i not in took: lines.setdefault((min(secs, key=lambda s: dist(x["c"], s)), mk), []).append(x)
     allc = np.array([x["M"][:3, 3] for x in track]); lo = allc.min(0) - 2000
