@@ -100,6 +100,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
   .rbar b{font-size:15px}
 }
 .dwg.nb{color:var(--grey)}.dwg.nb1,.dwg.nb1:hover{background:#F2C200;border-color:#F2C200;color:#3d3100}.dwg.nb2,.dwg.nb2:hover{background:#E02424;border-color:#E02424;color:#fff;animation:npulse 1.2s infinite}
+.npic{display:block;width:100%;border-radius:8px;margin-bottom:10px;background:#F4F4F4;max-height:52vh;object-fit:contain}
 .kbox.kq{width:min(520px,100%)}.kbox .kh small{font:600 13px 'Open Sans',sans-serif;color:var(--grey);margin-left:6px}.nq{background:none;border:0;padding:0}
 .nlv.big button{height:64px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}.nlv.big svg{width:20px;height:20px}.nlv.big .y{background:#F2C200;border-color:#F2C200;color:#3d3100}.nlv.big .r{background:#E02424;color:#fff}
 .nl small{text-transform:none;letter-spacing:0}
@@ -221,7 +222,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v44</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v45</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -261,7 +262,7 @@ let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } ca
 const T = {
   en:{howmany:"How many",of:"of",allq:"all",cancel:"cancel",sure:"Tap again:",dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Material arrived","Cut","Fabricated","At galv / paint","Sent to site"],
       nx:["Material ordered","Material arrived","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
-      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",mpf:"Profile",mpcs:"Cut lengths",mtot:"Total",mclen:"Cut length (m)",mqty:"Qty",mbar:"Bar (m)",mcutsx:"Cuts (m)",mxs1:"Steel to order",mxs2:"Cutting",mvP:"Move to plates",mvA:"Back to assemblies",nask:"I need something for this",nwhat:"What is missing (tap)",nwhy:"Why",nwhys:["Missing material","Missing plate","Drawing question","Wrong size","Other"],nnote:"Note (optional)",nyel:"Needed soon",nred:"Stopped - urgent",nsend:"Send",nseen:"Seen",nseenb:"Seen",ndone:"Solved",nshare:"Send again",nempty:"Say what you need",nlg:"Requests",rep:"Progress report",rprint:"Print / PDF",rsite:"Sent to site",rsiteS:"on site",rfab:"Fabricated or further",rprod:"In production",rpcs:"pieces",rnone2:"none open",rimg1:"Whole job, coloured by step",racts:"Activity - last 14 days",rnoact:"No moves yet",rsecs:"By section",rtypes:"By type",rtype:"Type",rprog:"Progress (by weight)",rnone:"No open requests",rway:"Steel ordered / arrived",rnoway:"Nothing ordered right now",rmark:"Mark",rsum:"Summary - where every piece is",rmk:"marks",rnotst:"Not started yet",rsec:"Section",rstat:"Status",nreq:"Required",nopt:"optional",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download Excel",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
+      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",mpf:"Profile",mpcs:"Cut lengths",mtot:"Total",mclen:"Cut length (m)",mqty:"Qty",mbar:"Bar (m)",mcutsx:"Cuts (m)",mxs1:"Steel to order",mxs2:"Cutting",mvP:"Move to plates",mvA:"Back to assemblies",nask:"I need something for this",nwhat:"What is missing (tap)",nwhy:"Why",nwhys:["Missing material","Missing plate","Drawing question","Wrong size","Other"],nnote:"Note (optional)",nyel:"Needed",nred:"Urgent",nsend:"Send",nseen:"Seen",nseenb:"Seen",ndone:"Solved",nshare:"Share",nsaved:"saved, everyone sees it",ncopied:"Copied (picture + text) - paste it in Teams, WhatsApp or an email",nempty:"Say what you need",nlg:"Requests",rep:"Progress report",rprint:"Print / PDF",rsite:"Sent to site",rsiteS:"on site",rfab:"Fabricated or further",rprod:"In production",rpcs:"pieces",rnone2:"none open",rimg1:"Whole job, coloured by step",racts:"Activity - last 14 days",rnoact:"No moves yet",rsecs:"By section",rtypes:"By type",rtype:"Type",rprog:"Progress (by weight)",rnone:"No open requests",rway:"Steel ordered / arrived",rnoway:"Nothing ordered right now",rmark:"Mark",rsum:"Summary - where every piece is",rmk:"marks",rnotst:"Not started yet",rsec:"Section",rstat:"Status",nreq:"Required",nopt:"optional",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download Excel",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
@@ -272,7 +273,7 @@ const T = {
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{howmany:"Cuántas",of:"de",allq:"todas",cancel:"cancelar",sure:"Tocá de nuevo:",dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Material llegó","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Material llegó","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
-      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",mpf:"Perfil",mpcs:"Largos de corte",mtot:"Total",mclen:"Largo de corte (m)",mqty:"Cant.",mbar:"Barra (m)",mcutsx:"Cortes (m)",mxs1:"Acero a pedir",mxs2:"Cortes",mvP:"Pasar a plates",mvA:"Volver a ensambles",nask:"Necesito algo para esta",nwhat:"Qué falta (tocá)",nwhy:"Por qué",nwhys:["Falta material","Falta placa","Duda de plano","Medida mal","Otro"],nnote:"Nota (opcional)",nyel:"Lo necesito pronto",nred:"Parado - urgente",nsend:"Enviar",nseen:"Visto",nseenb:"Visto",ndone:"Resuelto",nshare:"Mandar de nuevo",nempty:"Decí qué necesitás",nlg:"Avisos",rep:"Informe de avance",rprint:"Imprimir / PDF",rsite:"Enviado a obra",rsiteS:"en obra",rfab:"Fabricado o más",rprod:"En producción",rpcs:"piezas",rnone2:"ninguno abierto",rimg1:"Toda la obra, color por paso",racts:"Actividad - últimos 14 días",rnoact:"Todavía no hay movimientos",rsecs:"Por sección",rtypes:"Por tipo",rtype:"Tipo",rprog:"Avance (por peso)",rnone:"No hay avisos abiertos",rway:"Acero pedido / llegado",rnoway:"No hay nada pedido ahora",rmark:"Marca",rsum:"Resumen - dónde está cada pieza",rmk:"marcas",rnotst:"Sin empezar todavía",rsec:"Sección",rstat:"Estado",nreq:"Requerido",nopt:"opcional",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar Excel",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
+      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",mpf:"Perfil",mpcs:"Largos de corte",mtot:"Total",mclen:"Largo de corte (m)",mqty:"Cant.",mbar:"Barra (m)",mcutsx:"Cortes (m)",mxs1:"Acero a pedir",mxs2:"Cortes",mvP:"Pasar a plates",mvA:"Volver a ensambles",nask:"Necesito algo para esta",nwhat:"Qué falta (tocá)",nwhy:"Por qué",nwhys:["Falta material","Falta placa","Duda de plano","Medida mal","Otro"],nnote:"Nota (opcional)",nyel:"Lo necesito",nred:"Urgente",nsend:"Enviar",nseen:"Visto",nseenb:"Visto",ndone:"Resuelto",nshare:"Compartir",nsaved:"guardado, lo ven todos",ncopied:"Copiado (foto + texto) - pegalo en Teams, WhatsApp o un mail",nempty:"Decí qué necesitás",nlg:"Avisos",rep:"Informe de avance",rprint:"Imprimir / PDF",rsite:"Enviado a obra",rsiteS:"en obra",rfab:"Fabricado o más",rprod:"En producción",rpcs:"piezas",rnone2:"ninguno abierto",rimg1:"Toda la obra, color por paso",racts:"Actividad - últimos 14 días",rnoact:"Todavía no hay movimientos",rsecs:"Por sección",rtypes:"Por tipo",rtype:"Tipo",rprog:"Avance (por peso)",rnone:"No hay avisos abiertos",rway:"Acero pedido / llegado",rnoway:"No hay nada pedido ahora",rmark:"Marca",rsum:"Resumen - dónde está cada pieza",rmk:"marcas",rnotst:"Sin empezar todavía",rsec:"Sección",rstat:"Estado",nreq:"Requerido",nopt:"opcional",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar Excel",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
@@ -457,7 +458,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v44";
+const VER = "v45";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -875,14 +876,15 @@ let NF = null, KQ = false;                                  // KQ: the window wa
 const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 function needHtml(l, t) {
   const n = needOf(l);
-  if (n) return `<div class="nbox n${n.lvl}"><div class="nh">${BELL}<b>${esc(n.lvl === 2 ? t.nred : t.nyel)}</b><span>${esc(n.by || "")} · ${esc(when(n.at))}</span></div>
+  const pic = `<img class="npic" src="${picOf(l)}" alt="">`;
+  if (n) return `<div class="nbox n${n.lvl}">${pic}<div class="nh">${BELL}<b>${esc(n.lvl === 2 ? t.nred : t.nyel)}</b><span>${esc(n.by || "")} · ${esc(when(n.at))}</span></div>
     <div class="nt">${n.parts && n.parts.length ? `<b>${esc(n.parts.join(", "))}</b> · ` : ""}${esc(n.why || "")}${n.txt ? ` — ${esc(n.txt)}` : ""}</div>
     ${n.seen ? `<div class="ns">${esc(t.nseen)}: ${esc(n.seen.by || "")} · ${esc(when(n.seen.at))}</div>` : ""}
     ${canWrite ? `<div class="nbtn">${n.seen ? "" : `<button data-n="seen">${esc(t.nseenb)}</button>`}<button data-n="done">${esc(t.ndone)}</button><button data-n="share">${esc(t.nshare)}</button></div>` : ""}</div>`;
   if (!canWrite) return "";
   if (!NF || NF.id !== l.id) return `<button class="nask" data-n="open">${BELL}${esc(t.nask)}</button>`;
   const parts = (l.m.kit || []).map((r) => r[0]);
-  if (KQ) return `<div class="nform nq"><div class="nh">${BELL}<b>${esc(t.nreq)}</b></div>
+  if (KQ) return `<div class="nform nq">${pic}<div class="nh">${BELL}<b>${esc(t.nreq)}</b></div>
     <input id="ntxt" type="text" placeholder="${esc(t.nnote)}" value="${esc(NF.txt)}">
     <div class="nl">${esc(t.nwhat)} <small>(${esc(t.nopt)})</small></div><div class="nchips">${parts.map((p) => `<button data-np="${esc(p)}" class="${NF.parts.has(p) ? "on" : ""}">${esc(p)}</button>`).join("")}</div>
     <div class="nlv big"><button data-nq="1" class="y">${BELL}${esc(t.nyel)}</button><button data-nq="2" class="r">${BELL}${esc(t.nred)}</button></div></div>`;
@@ -893,22 +895,36 @@ function needHtml(l, t) {
     <div class="nlv"><button data-nl="1" class="y${NF.lvl === 1 ? " on" : ""}">${esc(t.nyel)}</button><button data-nl="2" class="r${NF.lvl === 2 ? " on" : ""}">${esc(t.nred)}</button></div>
     <div class="nbtn"><button data-n="cancel">${esc(t.cancel)}</button><button data-n="send" class="go">${esc(t.nsend)}</button></div></div>`;
 }
+const PHONE = () => matchMedia("(pointer:coarse)").matches;
+const PICS = new Map();                                     // pictures of pieces, made once
+const picOf = (l) => {                                     // the piece up close, and below it where it is in the whole job
+  if (!PICS.has(l.id)) { const c = document.createElement("canvas"); c.width = 1600; c.height = 1360; const ctx = c.getContext("2d");
+    ctx.fillStyle = "#F4F4F4"; ctx.fillRect(0, 0, 1600, 1360);
+    snap("", false, l.id, {ctx, x: 0, y: 0, w: 1600, h: 900}); snap("*", false, l.id, {ctx, x: 0, y: 908, w: 804, h: 452});
+    ctx.fillStyle = "#fff"; ctx.fillRect(812, 908, 788, 452); ctx.fillStyle = "#5C5C5B"; ctx.font = "bold 64px Montserrat, Segoe UI, sans-serif"; ctx.fillText(l.mark + (l.q > 1 ? " ×" + l.q : ""), 852, 1010);
+    ctx.font = "36px Open Sans, Segoe UI, sans-serif"; ctx.fillStyle = "#7a7a78"; ctx.fillText(l.sec, 852, 1070); ctx.fillText(l.m.prof, 852, 1120); ctx.fillText(JOB.job + " · " + (JOB.title || ""), 852, 1170);
+    ctx.fillStyle = "#19D42F"; ctx.fillRect(852, 1210, 120, 8);
+    PICS.set(l.id, c.toDataURL("image/jpeg", 0.85)); }
+  return PICS.get(l.id); };
+function dataBlob(url) { const [h, b] = url.split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type: h.match(/:(.*?);/)[1]}); }
 function needText(l, n) {
   const t = T[L];
   return `${n.lvl === 2 ? "🔴" : "🟡"} ${JOB.job} · ${l.mark}${l.q > 1 ? " ×" + l.q : ""} (${l.sec}) - ${n.lvl === 2 ? t.nred : t.nyel}\n`
     + `${n.parts && n.parts.length ? n.parts.join(", ") + " · " : ""}${n.why || ""}${n.txt ? " - " + n.txt : ""}\n${n.by || ""}`;
 }
-async function needShare(l, n) {
-  const txt = needText(l, n);
-  if (navigator.share) { try { await navigator.share({text: txt}); return; } catch (e) { if (e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(txt); toast(T[L].kdone); } catch (e) {}
+async function needShare(l, n) {                           // phone: WhatsApp / mail with the picture; computer: copied (text + picture) to paste in Teams, WhatsApp or a mail
+  const txt = needText(l, n), blob = dataBlob(picOf(l)), file = new File([blob], `${l.mark.replace(/\W+/g, "-")}.jpg`, {type: "image/jpeg"});
+  if (PHONE() && navigator.share) { try { const d = {text: txt, files: [file]}; await navigator.share(navigator.canShare && navigator.canShare(d) ? d : {text: txt}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { const png = await new Promise((ok) => { const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; c.getContext("2d").drawImage(i, 0, 0); c.toBlob(ok, "image/png"); }; i.src = picOf(l); });
+    await navigator.clipboard.write([new ClipboardItem({"text/plain": new Blob([txt], {type: "text/plain"}), "image/png": png})]); toast(T[L].ncopied, true); }
+  catch (e) { try { await navigator.clipboard.writeText(txt); toast(T[L].ncopied, true); } catch (e2) {} }
 }
 function needClick(l, e) {                                  // taps in the request part of the window; true if handled
   const b = e.target.closest("[data-n],[data-np],[data-nw],[data-nl],[data-nq]"); if (!b) return false;
   const now = new Date().toISOString(), n = st[NK(l)], t = T[L];
   if (b.dataset.nq && NF) {                                 // the bell window: yellow / red sends at once
     const v = {lvl: +b.dataset.nq, parts: [...NF.parts], why: t.nreq, txt: NF.txt.trim(), by: me(), at: now, sec: l.sec, mark: l.mark};
-    NF = null; needShare(l, v); put([[NK(l), v]], `${l.mark}: ${v.lvl === 2 ? t.nred : t.nyel}`); return true; }
+    NF = null; if (PHONE()) needShare(l, v); put([[NK(l), v]], `${l.mark}: ${v.lvl === 2 ? t.nred : t.nyel} - ${t.nsaved}`); return true; }
   if (b.dataset.np) { NF.parts.has(b.dataset.np) ? NF.parts.delete(b.dataset.np) : NF.parts.add(b.dataset.np); }
   else if (b.dataset.nw) NF.why = NF.why === b.dataset.nw ? "" : b.dataset.nw;
   else if (b.dataset.nl) NF.lvl = +b.dataset.nl;
@@ -917,7 +933,7 @@ function needClick(l, e) {                                  // taps in the reque
     if (a === "cancel") NF = null;
     if (a === "send") { if (!NF.parts.size && !NF.why && !NF.txt.trim()) { toast(t.nempty); return true; }
       const v = {lvl: NF.lvl, parts: [...NF.parts], why: NF.why, txt: NF.txt.trim(), by: me(), at: now, sec: l.sec, mark: l.mark};
-      NF = null; needShare(l, v); put([[NK(l), v]], `${l.mark}: ${v.lvl === 2 ? t.nred : t.nyel}`); return true; }   // share first, while the tap still counts
+      NF = null; if (PHONE()) needShare(l, v); put([[NK(l), v]], `${l.mark}: ${v.lvl === 2 ? t.nred : t.nyel} - ${t.nsaved}`); return true; }   // phone: share first, while the tap still counts
     if (a === "seen" && n) { put([[NK(l), {...n, seen: {by: me(), at: now}}]], `${l.mark}: ${t.nseenb}`); return true; }
     if (a === "done" && n) { put([[NK(l), {...n, done: {by: me(), at: now}}]], `${l.mark}: ${t.ndone}`); return true; }
     if (a === "share" && n) { needShare(l, n); return true; } }
@@ -1107,18 +1123,20 @@ async function start3d() {
   const boxOf = (list) => { const b = new THREE.Box3(), p = new THREE.Vector3(); for (const im of list) for (const t of im.userData.inst) b.expandByPoint(p.set(t[9], t[10], t[11]));
     return b.isEmpty() ? new THREE.Box3(new THREE.Vector3(), new THREE.Vector3(1, 1, 1)) : b; };
   fitAll = () => look(boxOf(objs.filter((o) => inSec(o.userData))), 0.62);
-  snap = (sc, cat) => {                                     // a picture for the report: the model as drawn for that section (whole job if ""), coloured by step or category
+  snap = (sc, cat, pid, cv2) => {                           // pid: a picture of that piece in its place (requests); cv2: draw into this 2D canvas instead of returning a JPEG                                     // a picture for the report: the model as drawn for that section (whole job if ""), coloured by step or category
     const keep = {p: cam.position.clone(), tg: ctr.target.clone(), n: cam.near, f: cam.far, SEC, BYCAT, sel, HL, HLP, filter, MODE};
-    SEC = sc; BYCAT = cat; sel = null; HL = null; HLP = null; filter = "all"; MODE = "asm"; paint();
+    SEC = sc === "*" ? "" : sc; BYCAT = cat; sel = null; HL = pid ? new Set([pid]) : null; HLP = null; filter = "all"; MODE = "asm"; paint();
     const sz = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio(), asp = cam.aspect;   // drawn at a fixed size, whatever the screen
     const cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(); R.setClearColor(0xF4F4F4, 1);   // a light background (a see-through one turns black in a JPEG)
     R.setPixelRatio(1); R.setSize(1600, 900, false); cam.aspect = 16 / 9; cam.updateProjectionMatrix();
-    const ob = objs.filter((o) => inSec(o.userData)), bb = new THREE.Box3();          // where the pieces are, leaving out the odd one far away (a mark shared between sections)
+    const ob = objs.filter((o) => pid && sc !== "*" ? o.userData.id === pid : sc === "*" ? true : inSec(o.userData)), bb = new THREE.Box3();
+    if (sc === "*") SEC = "";          // where the pieces are, leaving out the odd one far away (a mark shared between sections)
     { const xs = [], ys = [], zs = []; for (const im of ob) for (const t of im.userData.inst) { xs.push(t[9]); ys.push(t[10]); zs.push(t[11]); }
       const q = (a, f) => { a.sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.max(0, Math.round(f * (a.length - 1))))]; };
       if (xs.length) { const full = new THREE.Box3(); for (const im of ob) { if (!im.boundingBox) im.computeBoundingBox(); full.union(im.boundingBox); }
         const lo = new THREE.Vector3(q(xs, 0.02), q(ys, 0.02), q(zs, 0)), hi = new THREE.Vector3(q(xs, 0.98), q(ys, 0.98), q(zs, 1));
         bb.set(lo.clone().subScalar(1.5).max(full.min), hi.clone().addScalar(1.5).min(full.max)); bb.max.z = Math.max(bb.max.z, full.max.z); bb.min.z = Math.min(bb.min.z, full.min.z); } }
+    if (pid && sc !== "*") { const im = ob[0]; if (im) { if (!im.boundingBox) im.computeBoundingBox(); bb.copy(im.boundingBox); bb.expandByScalar(Math.max(0.8, bb.getSize(new THREE.Vector3()).length() * 0.12)); } }   // the piece with some of what is around it
     { const c = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3()), r = Math.max(2, z.length() * 0.6);   // look at the long side, a bit from above
       const d = (z.x >= z.y ? new THREE.Vector3(-0.42, -1, 0.62) : new THREE.Vector3(-1, -0.42, 0.62)).normalize();
       ctr.target.copy(c); cam.position.copy(c).addScaledVector(d, r); cam.near = r / 300; cam.far = r * 80; cam.updateProjectionMatrix(); }
@@ -1130,7 +1148,10 @@ async function start3d() {
       cam.position.add(d); ctr.target.add(d);
       const f = Math.max((x1 - x0) / 2, (y1 - y0) / 2) / 0.84; cam.position.sub(ctr.target).multiplyScalar(f).add(ctr.target); }
     cam.lookAt(ctr.target); cam.near = Math.max(0.01, cam.position.distanceTo(ctr.target) / 300); cam.far = cam.near * 3e4; cam.updateProjectionMatrix(); R.render(scene, cam);
-    const url = R.domElement.toDataURL("image/jpeg", 0.88);
+    let url = ""; if (cv2) cv2.ctx.drawImage(R.domElement, cv2.x, cv2.y, cv2.w, cv2.h); else url = R.domElement.toDataURL("image/jpeg", 0.88);
+    if (cv2 && pid && sc === "*") { const im = objs.find((o) => o.userData.id === pid); if (im) { if (!im.boundingBox) im.computeBoundingBox();   // ring around the piece in the whole-job view
+      const p = im.boundingBox.getCenter(new THREE.Vector3()).project(cam), x = cv2.x + (p.x + 1) / 2 * cv2.w, y = cv2.y + (1 - p.y) / 2 * cv2.h, c = cv2.ctx;
+      c.strokeStyle = "#E02424"; c.lineWidth = 6; c.beginPath(); c.arc(x, y, 34, 0, 7); c.stroke(); } }
     R.setClearColor(cc, ca); R.setPixelRatio(pr); R.setSize(sz.x, sz.y, false); cam.aspect = asp;
     ({SEC, BYCAT, sel, HL, HLP, filter, MODE} = keep); cam.position.copy(keep.p); ctr.target.copy(keep.tg); cam.near = keep.n; cam.far = keep.f; cam.updateProjectionMatrix(); ctr.update(); paint();
     return url; };
