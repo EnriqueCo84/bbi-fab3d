@@ -52,7 +52,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .kit td:last-child{color:var(--grey);font-size:13px}.kit small{color:var(--grey)}
 .kbtn{display:flex;gap:8px;margin-top:10px}.kbtn button{flex:1;height:40px;border:0;border-radius:20px;background:var(--green);color:#fff;font:700 15px Montserrat,'Segoe UI',sans-serif}.kbtn button+button{background:var(--ink)}
 h2.gh .gmv{flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:17px;background:var(--card);display:grid;place-items:center;padding:0;color:var(--grey)}h2.gh .gmv svg{width:18px;height:18px}h2.gh .gmv:hover{color:var(--ink);border-color:var(--ink)}
-.dwg.kon{background:var(--ink);color:var(--bg)}
+
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--grey);font-size:15px;text-align:center;padding:20px;overflow-wrap:anywhere}
 .flt{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
 .flt input{flex:1 1 100%;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
@@ -81,6 +81,7 @@ h2 select{height:30px;border:1px solid var(--line);background:var(--card);border
 #list input,#list select{user-select:auto}
 .dwg{flex:none;width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
 .dwg:hover{border-color:var(--btn);color:var(--btn)}.dwg svg{width:18px;height:18px}
+.dwg.kon,.dwg.kon:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .dots{display:none;gap:4px;margin-top:8px}
 body.wide .row{display:flex;align-items:center;gap:10px}body.wide .row .top{flex:0 0 330px}body.wide .row .why{flex:0 0 100%}body.wide .row{flex-wrap:wrap}
 body.wide .dots{display:flex;flex:1;margin-top:0}body.wide .dots button{height:36px;font-size:12.5px;white-space:normal;line-height:1.1}
@@ -162,7 +163,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v34</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v35</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -359,7 +360,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v34";
+const VER = "v35";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -419,7 +420,7 @@ function renderAsm(t) {
     h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[shown(l)]}">
       <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>
         <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${(() => { const b = (l.m.bar || []).find((x) => x[0] === l.m.prof), L = b ? b[1] : l.m.L; return L ? ` · ${(L / 1000).toFixed(2)} m` : ""; })()}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
-      ${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : ""}</div>
+      ${(l.m.kit || []).length ? `<button class="dwg${KIT === l.id && sel === l.id ? " kon" : ""}" data-a="kit" title="${esc(t.kit)}" aria-label="${esc(t.kit)}">${KITI}</button>` : ""}${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : ""}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
       <div class="dots">${(() => { const c = cntOf(l); return t.S.slice(1).map((x, i) => { const k = c[i + 1], pa = k > 0 && k < l.q;
         return `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : wip(l) === i + 1 ? "wip" : pa ? "pa" : ""}" style="--w:${COL[i + 1]};--p:${Math.round(100 * k / l.q)}%" title="${esc(x)}">${esc(wip(l) === i + 1 ? t.wk[i + 1] : t.nx[i])}${l.q > 1 && k ? ` <b>${k}/${l.q}</b>` : ""}</button>`; }).join(""); })()}</div>
@@ -648,6 +649,7 @@ function act(l, a, el) {
   if (filter !== "all") STICK.add(l.id);
   const t = T[L], s = stage(l), o = st[l.id] || {}, now = new Date().toISOString();
   if (a === "see") { select(l.id, true); return; }
+  if (a === "kit") { KIT = KIT === l.id && sel === l.id ? null : l.id; select(l.id, true); return; }   // the list of what it takes, in the piece box under the 3D
   if (a === "nopick") { PICK = null; render(); return; }
   if (a === "cnt") {                                       // k pieces of this row have reached the step
     const step = PICK.step, k = +el.dataset.n, c = cntOf(l).slice(); PICK = null;
