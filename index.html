@@ -65,6 +65,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .nbtn{display:flex;gap:8px;margin-top:12px}.nbtn button{flex:1;height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);font:700 14px Montserrat,'Segoe UI',sans-serif;color:var(--ink)}.nbtn .go{background:var(--green);border-color:var(--green);color:#fff}
 .repm{position:fixed;inset:0;z-index:60;background:#E9EAE7;overflow:auto}.repm[hidden]{display:none}
 .rbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--green)}.rbar b{flex:1;font:800 18px Montserrat,'Segoe UI',sans-serif}
+.rbar select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:var(--card)}.rsecn{color:#19D42F}
 .rbar button{height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--green);color:#fff;font:700 14px Montserrat,'Segoe UI',sans-serif}.rbar button[data-r="x"]{width:40px;padding:0;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px}
 .rpage{max-width:1000px;margin:18px auto 40px;background:#fff;padding:28px 34px;border-radius:6px;box-shadow:0 2px 14px #0001;color:#5C5C5B;font-family:'Open Sans',sans-serif}
 .rhead{display:flex;gap:18px;align-items:center;border-bottom:3px solid #19D42F;padding-bottom:14px}.rhead img{height:54px}.rhead h1{margin:2px 0;font:800 26px Montserrat,'Segoe UI',sans-serif;color:#5C5C5B}.reb{font:700 11px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#19D42F}.rsub{font-size:13px;color:#A5A5A5}
@@ -210,7 +211,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v40</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v41</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -436,7 +437,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v40";
+const VER = "v41";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -895,35 +896,40 @@ function needClick(l, e) {                                  // taps in the reque
 // ---------- progress report: pictures of the 3D coloured by step, progress by weight, activity, requests; print / PDF ----------
 let snap = () => "";                                        // set with the 3D: a picture of the model as it would be drawn for a section
 const REPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+const whenE = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleDateString("en-AU", {day: "numeric", month: "short"}) + " " + d.toLocaleTimeString("en-AU", {hour: "2-digit", minute: "2-digit"}); };
+let RSEC = "";                                              // the section the report shows ("" = whole job)
+const inR = (sec) => !RSEC || sec === RSEC;
 function repData() {
   const D = {kg: COL.map(() => 0), pc: COL.map(() => 0), tot: 0, totp: 0, types: new Map(), secs: new Map(), wip: 0};
-  for (const l of LN) { if (isPl(l)) continue; const c = cntOf(l), kg = l.m.kg || 0;
+  for (const l of LN) { if (isPl(l) || !inR(l.sec)) continue; const c = cntOf(l), kg = l.m.kg || 0;
     const T_ = D.types.get(l.m.group) || {kg: COL.map(() => 0), pc: COL.map(() => 0), tot: 0, n: 0}; D.types.set(l.m.group, T_);
     const S_ = D.secs.get(l.sec) || {kg: COL.map(() => 0), pc: COL.map(() => 0), tot: 0}; D.secs.set(l.sec, S_);
     for (let i = 0; i <= LAST; i++) { const n = c[i] - (c[i + 1] || 0); for (const o of [D, T_, S_]) { o.kg[i] += n * kg; o.pc[i] += n; } }
     D.tot += kg * l.q; T_.tot += kg * l.q; S_.tot += kg * l.q; D.totp += l.q; T_.n += l.q; if (wip(l)) D.wip += l.q; }
   const day = 864e5, t0 = Date.now(), act = Array(14).fill(0), moves = [];
-  for (const [k, r] of Object.entries(st)) { if (!r || /^(P|X|N)__/.test(k) || !Array.isArray(r.log)) continue;
-    for (const e of r.log) { if (!e || !e.at) continue; const d = Math.floor((t0 - new Date(e.at)) / day); if (d >= 0 && d < 14) act[13 - d]++; moves.push({mark: r.mark || k, sec: r.sec, s: e.s, at: e.at, by: e.by}); } }
+  for (const [k, r] of Object.entries(st)) { if (!r || /^(P|X|N)__/.test(k) || !Array.isArray(r.log) || !(r.stage > 0) || !inR(r.sec)) continue;
+    for (let i = 1; i <= r.stage; i++) {                     // real progress only: when the piece last reached each step it is at now (tries that were undone do not count)
+      const e = r.log.filter((x) => x && x.s === i && x.at).pop(); if (!e) continue;
+      const d = Math.floor((t0 - new Date(e.at)) / day); if (d >= 0 && d < 14) act[13 - d]++; moves.push({mark: r.mark || k, sec: r.sec, s: i, at: e.at, by: e.by}); } }
   moves.sort((a, b) => (b.at > a.at ? 1 : -1));
   D.act = act; D.moves = moves.slice(0, 12);
-  D.needs = LN.filter((l) => needOf(l)).map((l) => ({l, n: needOf(l)})).sort((a, b) => b.n.lvl - a.n.lvl || (b.n.at > a.n.at ? 1 : -1));
-  D.onway = LN.filter((l) => !isPl(l) && (shown(l) === 1 || shown(l) === 2) && (l.m.bar || []).length);
-  D.pl = [0, 0, 0, 0]; let pt = 0; for (const p of PLA) { D.pl[pstage(p)] += p.q; pt += p.q; } D.plt = pt;
+  D.needs = LN.filter((l) => inR(l.sec) && needOf(l)).map((l) => ({l, n: needOf(l)})).sort((a, b) => b.n.lvl - a.n.lvl || (b.n.at > a.n.at ? 1 : -1));
+  D.onway = LN.filter((l) => !isPl(l) && inR(l.sec) && (shown(l) === 1 || shown(l) === 2) && (l.m.bar || []).length);
+  D.pl = [0, 0, 0, 0]; let pt = 0; for (const p of PLA) { if (!inR(p.sec)) continue; D.pl[pstage(p)] += p.q; pt += p.q; } D.plt = pt;
   return D;
 }
 const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
 const sbar = (arr, tot, cols) => `<div class="rsb">${arr.map((v, i) => v && tot ? `<i style="width:${100 * v / tot}%;background:${cols[i]}" title="${Math.round(v)}"></i>` : "").join("")}</div>`;
 function openReport() {
-  const t = T[L], D = repData(), now = new Date(), lc = L === "es" ? "es-AR" : "en-AU";
+  const t = T.en, D = repData(), now = new Date(), lc = "en-AU";       // the report is always in English
   const ge = (i) => D.kg.slice(i).reduce((a, b) => a + b, 0);
   const site = pct(D.kg[LAST], D.tot), fab = pct(ge(4), D.tot), prod = D.pc.slice(3, LAST).reduce((a, b) => a + b, 0) + D.wip;
   const ang = []; let a0 = 0; D.kg.forEach((v, i) => { const a1 = a0 + (D.tot ? 360 * v / D.tot : 0); ang.push(`${COL[i]} ${a0}deg ${a1}deg`); a0 = a1; });
-  const all = snap("", false), byCat = snap("", true), secs = M.sections.length > 1 ? M.sections.map((sc) => ({sc, img: snap(sc, false)})) : [];
+  const all = snap(RSEC, false), byCat = snap(RSEC, true), secs = M.sections.length > 1 && !RSEC ? M.sections.map((sc) => ({sc, img: snap(sc, false)})) : [];
   const nred = D.needs.filter((x) => x.n.lvl === 2).length;
-  const h = `<div class="rbar"><b>${esc(t.rep)}</b><button data-r="print">${esc(t.rprint)}</button><button data-r="x" aria-label="Close">×</button></div>
+  const h = `<div class="rbar"><b>${esc(t.rep)}</b>${M.sections.length > 1 ? `<select id="rsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, n]) => `<option value="${esc(v)}"${v === RSEC ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>` : ""}<button data-r="print">${esc(t.rprint)}</button><button data-r="x" aria-label="Close">×</button></div>
   <div class="rpage">
-    <div class="rhead"><img src="logo.png" alt="Blackbird Industries"><div><div class="reb">${esc(t.rep)}</div><h1>${esc(JOB.job)} · ${esc(JOB.title || "")}</h1>
+    <div class="rhead"><img src="logo.png" alt="Blackbird Industries"><div><div class="reb">${esc(t.rep)}</div><h1>${esc(JOB.job)} · ${esc(JOB.title || "")}${RSEC ? ` <span class="rsecn">${esc(RSEC)}</span>` : ""}</h1>
       <div class="rsub">${esc(now.toLocaleDateString(lc, {weekday: "long", day: "numeric", month: "long", year: "numeric"}))} · ${esc(now.toLocaleTimeString(lc, {hour: "2-digit", minute: "2-digit"}))}${me() ? " · " + esc(me()) : ""}</div></div></div>
     <div class="rkpi">
       <div class="k"><div class="kd" style="background:conic-gradient(${ang.join(",")})"><span>${site}%</span></div><div><b>${esc(t.rsite)}</b><small>${(D.kg[LAST] / 1000).toFixed(1)} t / ${(D.tot / 1000).toFixed(1)} t</small></div></div>
@@ -932,11 +938,11 @@ function openReport() {
       <div class="k${nred ? " kr" : D.needs.length ? " ky" : ""}"><b class="kn">${D.needs.length}</b><div><b>${esc(t.nlg)}</b><small>${nred ? `${nred} ${esc(t.nred.toLowerCase())}` : esc(t.rnone2)}</small></div></div>
     </div>
     <div class="rleg">${t.S.map((n, i) => `<span><i style="background:${COL[i]}"></i>${esc(n)} <b>${D.pc[i]}</b> <small>${(D.kg[i] / 1000).toFixed(1)} t</small></span>`).join("")}</div>
-    <div class="rimg"><img src="${all}" alt=""><div class="rcap">${esc(t.rimg1)}</div></div>
+    <div class="rimg"><img src="${all}" alt=""><div class="rcap">${esc(RSEC ? RSEC + " - coloured by step" : t.rimg1)}</div></div>
     <div class="rtwo"><div class="rimg"><img src="${byCat}" alt=""><div class="rcap">${t.CATS.map((n, i) => `<span><i style="background:${CCOL[i]}"></i>${esc(n)}</span>`).join(" ")}</div></div>
       <div class="rcard"><h2>${esc(t.racts)}</h2><div class="rchart">${D.act.map((v, i) => { const mx = Math.max(1, ...D.act), d = new Date(now - (13 - i) * 864e5);
         return `<div title="${v}"><i style="height:${100 * v / mx}%"></i><span>${d.getDate()}</span></div>`; }).join("")}</div>
-        <div class="rmv">${D.moves.length ? D.moves.map((m) => `<div><b>${esc(m.mark)}</b> → ${esc(t.S[m.s] || "")}<span>${esc(m.by || "")} · ${esc(when(m.at))}</span></div>`).join("") : `<div class="rno">${esc(t.rnoact)}</div>`}</div></div></div>
+        <div class="rmv">${D.moves.length ? D.moves.map((m) => `<div><b>${esc(m.mark)}</b> → ${esc(t.S[m.s] || "")}<span>${esc(m.by || "")} · ${esc(whenE(m.at))}</span></div>`).join("") : `<div class="rno">${esc(t.rnoact)}</div>`}</div></div></div>
     ${secs.length ? `<h2>${esc(t.rsecs)}</h2><div class="rgrid">${secs.map(({sc, img}) => { const S_ = D.secs.get(sc) || {kg: [], tot: 0};
       return `<div class="rcard"><img src="${img}" alt=""><div class="rsh"><b>${esc(sc)}</b><span>${pct(S_.kg[LAST] || 0, S_.tot)}% ${esc(t.rsiteS)}</span></div>${sbar(S_.kg, S_.tot, COL)}</div>`; }).join("")}</div>` : ""}
     <h2>${esc(t.rtypes)}</h2><table class="rtab"><thead><tr><th>${esc(t.rtype)}</th><th>${esc(t.rpcs)}</th><th>t</th><th style="width:44%">${esc(t.rprog)}</th><th>${esc(t.rsiteS)}</th></tr></thead><tbody>
@@ -944,12 +950,13 @@ function openReport() {
         return go.map(([g, T_]) => `<tr><td><b>${esc(g)}</b></td><td>${T_.n}</td><td>${(T_.tot / 1000).toFixed(1)}</td><td>${sbar(T_.kg, T_.tot, COL)}</td><td>${pct(T_.kg[LAST], T_.tot)}%</td></tr>`).join("")
           + (no.length ? `<tr><td colspan="5" class="rns"><b>${esc(t.rnotst)}:</b> ${no.map(([g, T_]) => `${esc(g)} <small>(${T_.n})</small>`).join(" · ")}</td></tr>` : ""); })()}</tbody></table>
     ${D.plt ? `<h2>${esc(t.tP)}</h2><div class="rcard">${sbar(D.pl, D.plt, PCOL)}<div class="rleg">${t.PS.map((n, i) => `<span><i style="background:${PCOL[i]}"></i>${esc(n)} <b>${D.pl[i]}</b></span>`).join("")}</div></div>` : ""}
-    <h2>${esc(t.nlg)}</h2>${D.needs.length ? `<div class="rneeds">${D.needs.map(({l, n}) => `<div class="rn n${n.lvl}"><b>${esc(l.mark)}</b><span>${esc(l.sec)}</span><div>${esc([...(n.parts || []), n.why, n.txt].filter(Boolean).join(" · "))}</div><small>${esc(n.by || "")} · ${esc(when(n.at))}${n.seen ? " · ✓ " + esc(t.nseen) : ""}</small></div>`).join("")}</div>` : `<div class="rno">${esc(t.rnone)}</div>`}
+    <h2>${esc(t.nlg)}</h2>${D.needs.length ? `<div class="rneeds">${D.needs.map(({l, n}) => `<div class="rn n${n.lvl}"><b>${esc(l.mark)}</b><span>${esc(l.sec)}</span><div>${esc([...(n.parts || []), n.why, n.txt].filter(Boolean).join(" · "))}</div><small>${esc(n.by || "")} · ${esc(whenE(n.at))}${n.seen ? " · ✓ " + esc(t.nseen) : ""}</small></div>`).join("")}</div>` : `<div class="rno">${esc(t.rnone)}</div>`}
     <h2>${esc(t.rway)}</h2>${D.onway.length ? `<table class="rtab"><thead><tr><th>${esc(t.rmark)}</th><th>${esc(t.rsec)}</th><th>${esc(t.mpf)}</th><th>${esc(t.rstat)}</th></tr></thead><tbody>${D.onway.map((l) => { const b = l.m.bar[0];
       return `<tr><td><b>${esc(l.mark)}</b>${l.q > 1 ? ` ×${l.q}` : ""}</td><td>${esc(l.sec)}</td><td>${esc(b[0])} · ${mlen(b[1])} m</td><td><i class="rdot" style="background:${COL[shown(l)]}"></i>${esc(t.S[shown(l)])}</td></tr>`; }).join("")}</tbody></table>` : `<div class="rno">${esc(t.rnoway)}</div>`}
     <div class="rfoot"><span>FABRICATION-REPORT-${esc(JOB.job)}</span><span>V1.0 ${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getFullYear()).slice(2)}</span><span>Blackbird Industries</span></div>
   </div>`;
   const m = $("#repm"); m.innerHTML = h; m.hidden = false; m.scrollTop = 0; document.body.classList.add("reping");
+  const rs = $("#rsec"); if (rs) rs.onchange = () => { RSEC = rs.value; openReport(); };
   m.onclick = (e) => { const b = e.target.closest("[data-r]"); if (!b) return; if (b.dataset.r === "x") { m.hidden = true; m.innerHTML = ""; document.body.classList.remove("reping"); } if (b.dataset.r === "print") window.print(); };
 }
 function kitModal(l, t, force) {                                   // "what it takes" opens in the middle of the screen
