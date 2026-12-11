@@ -75,7 +75,7 @@ def build(path, job="", title="", lists=None):
         raw = str(d.get("ASSEMBLY_POS") or "")
         asm.append(dict(e=a, guid=a.GlobalId, mark=raw.replace("(?)", "").strip(), old=raw.endswith("(?)"), name=str(a.Name or ""), parts=parts,
                         main=main, M=Mm, c=c, kg=round(float(d.get("Assembly/Cast unit weight") or 0), 1),
-                        L=round(float(d.get("LENGTH") or 0)), steel=material(parts[0]).upper().startswith("STEEL")))
+                        L=round(float(d.get("LENGTH") or 0)), pos=str(d.get("Assembly/Cast unit position code") or d.get("ASSEMBLY_POSITION_CODE") or ""), steel=material(parts[0]).upper().startswith("STEEL")))
     lists = dict(lists or {}); extra = lists.pop("*", {}); secm = set()         # whole-job lists (bracing): each piece goes to its nearest section
     if lists:
         secm = {m for q in lists.values() for m in q}; want = secm | set(extra)
@@ -84,7 +84,7 @@ def build(path, job="", title="", lists=None):
         track = [x for x in asm if x["steel"] and "ANCHOR" not in x["name"].upper() and len(x["parts"]) >= 2]
         lists = {"": collections.Counter(x["mark"] for x in track)}
     # one mesh per mark, in the main part's axes
-    marks, by = {}, collections.defaultdict(list)
+    marks, by, lcs = {}, collections.defaultdict(list), {}
     for x in track: by[x["mark"]].append(x)
     for mk, xs in by.items():
         x = xs[0]; inv = np.linalg.inv(x["M"])
@@ -105,6 +105,7 @@ def build(path, job="", title="", lists=None):
                         tuple(int(round(t / 5)) for t in np.r_[v.min(0), v.max(0)])))
         if not V: continue
         V = np.vstack(V).astype(np.float32); F = np.vstack(F).astype(np.uint32)
+        lcs[mk] = (V.min(0) + V.max(0)) * 500.0                                         # middle of the piece, main part axes mm
         main = x["main"]
         marks[mk] = dict(name=x["name"], group=nice(x["name"]), prof=str(main.Description or main.ObjectType or ""),
                          kg=x["kg"], L=x["L"], n=len(x["parts"]),
@@ -113,6 +114,7 @@ def build(path, job="", title="", lists=None):
                          pp=dict(pp), bar=bar, br=br,
                          kit=sorted([[*k, n] for k, n in kit.items()], key=lambda r: (not BAR.match(r[1]), [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", r[0])])))                                # part mark -> [index start, index count, ...]
     track = [x for x in track if x["mark"] in marks]
+    for x in track: x["c"] = (x["M"] @ np.r_[lcs[x["mark"]], 1.0])[:3]              # where the piece really is (its middle, not the end it is placed from)
     # which section each piece is in: the area of the marks that are only in one section, then each mark's
     # instances shared out to match the list's quantities (the nearest ones first)
     secs = list(lists)
@@ -124,6 +126,16 @@ def build(path, job="", title="", lists=None):
     def dist(c, s):                                                  # mean distance to the 30 nearest: one stray piece does not pull a section
         if s not in pts: return 1e12
         d = np.sort(np.linalg.norm(pts[s] - np.asarray(c)[:2], axis=1)); return float(d[:30].mean())
+    gtok = lambda x: [t for t in re.split(r"[/\s-]+", x.get("pos", "")) if t]                     # grid lines in Tekla's position code (13/G-H)
+    gcnt = collections.defaultdict(collections.Counter)
+    for x in track:
+        sx = [q for q in secs if x["mark"] in lists[q]]
+        if len(sx) == 1:
+            for t in gtok(x): gcnt[t][sx[0]] += 1
+    def cost(x, s):                                                  # far, or on grid lines that belong to another section
+        ts = [t for t in gtok(x) if sum(gcnt[t].values()) >= 5]
+        g = np.mean([gcnt[t][s] / sum(gcnt[t].values()) for t in ts]) if ts else 0.5
+        return dist(x["c"], s) + 60000 * (1 - g)
     lines, moved = collections.OrderedDict(), [0]
     for mk, xs in by.items():
         if mk in extra and mk not in secm and mk in marks:
@@ -135,7 +147,7 @@ def build(path, job="", title="", lists=None):
         from scipy.optimize import linear_sum_assignment             # each list quantity filled with the pieces that fit it best, all together (not one by one)
         cols = [s for s in need for _ in range(need[s])]; took = set()
         if cols:
-            dd = {(i, s): dist(x["c"], s) for i, x in enumerate(xs) for s in need}
+            dd = {(i, s): cost(x, s) for i, x in enumerate(xs) for s in need}
             r_, c_ = linear_sum_assignment(np.array([[dd[(i, s)] for s in cols] for i in range(len(xs))]))
             for i, j in sorted(zip(r_, c_)):
                 s = cols[j]; took.add(i); lines.setdefault((s, mk), []).append(xs[i])
