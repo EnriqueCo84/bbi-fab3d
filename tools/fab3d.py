@@ -132,7 +132,8 @@ def build(path, job="", title="", lists=None):
     out_lines.sort(key=lambda l: (secs.index(l["sec"]), order.index(marks[l["mark"]]["group"]), srt(l["mark"])))
     tracked = {x["guid"] for x in track}
     other = collections.Counter(nice(x["name"]) for x in asm if x["steel"] and x["guid"] not in tracked)
-    return dict(job=job, title=title, sections=secs, marks=marks, lines=out_lines, missing=missing,
+    hdr = open(path, errors='replace').read(4000); md = re.search(r"FILE_NAME\('[^']*','([^']+)'", hdr)
+    return dict(job=job, title=title, modelDate=md.group(1) if md else '', sections=secs, marks=marks, lines=out_lines, missing=missing,
                 renumber=sorted({x["mark"] for x in track if x["old"]}, key=lambda m: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", m)]),
                 other=[[k, v] for k, v in sorted(other.items())] if len(secs) > 1 else [], moved=moved[0] if len(secs) > 1 else 0,
                 model=os.path.basename(path))

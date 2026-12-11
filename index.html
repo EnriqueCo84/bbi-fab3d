@@ -23,6 +23,8 @@ header img{height:34px;width:auto}
 #job{font:700 17px Montserrat,'Segoe UI',sans-serif;max-width:100%}
 .big{font:800 clamp(26px,4vw,38px)/1 Montserrat,'Segoe UI',sans-serif;white-space:nowrap;text-align:right}
 .big span{font:600 14px 'Open Sans',sans-serif;color:var(--grey)}
+.mdate{font-size:12.5px;color:var(--grey);line-height:1.25}
+.mdate b{color:var(--ink);font-weight:700}
 .who{font-size:13px;color:var(--grey);text-align:right;line-height:1.3}
 .who button{border:0;background:none;color:var(--green);font-weight:700;padding:0;font-size:13px}
 .ib{width:36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;display:inline-grid;place-items:center;padding:0}
@@ -103,10 +105,10 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v10</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v11</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
-  <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select></div>
+  <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select><span id="mdate" class="mdate"></span></div>
   <div class="big" id="cnt">– <span></span></div>
   <div class="who"><span id="me"></span><br><button id="lang" title="English / Español">ES</button> · <button id="out">Sign out</button></div>
 </header>
@@ -147,7 +149,7 @@ const T = {
       oldm:"Model out of date - ask for a new numbered IFC",miss:"In the section lists but not in the model",missq:"list",missm:"model",
       ren:"Changed after the last numbering in Tekla:",
       wkg:"weight",wparts:"parts",wlen:"length",wmark:"mark",wgeo:"plates / holes moved",
-      hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
+      hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
       CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
@@ -158,7 +160,7 @@ const T = {
       oldm:"Modelo desactualizado - pedir IFC nuevo numerado",miss:"En las listas de sección pero no en el modelo",missq:"lista",missm:"modelo",
       ren:"Cambiadas después de la última numeración en Tekla:",
       wkg:"peso",wparts:"piezas",wlen:"largo",wmark:"marca",wgeo:"se movieron placas / agujeros",
-      hint:"Izquierdo: girar · Ruedita: zoom · Ruedita apretada: mover · Doble clic en una pieza: girar alrededor de ella",setup:"Falta configurar: ",plate:"plate",goesin:"va en",notin:"no está en este modelo",nofind:"No se encontró esa marca",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
+      hint:"Izquierdo: girar · Ruedita: zoom · Ruedita apretada: mover · Doble clic en una pieza: girar alrededor de ella",model:"Modelo",ver:"página",setup:"Falta configurar: ",plate:"plate",goesin:"va en",notin:"no está en este modelo",nofind:"No se encontró esa marca",nolist:"no está la lista \"{0}\" en el sitio de SharePoint",nofolder:"no está la carpeta \"{0}\" con jobs.json en Documents del sitio",nosite:"no se encontró el sitio de SharePoint de config.js"}};
 let L = "en"; try { L = localStorage.getItem("bbi-lang") || "en"; } catch (e) {}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -257,8 +259,11 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("");
 }
+const VER = "v11";
 function render() {
   if (!M) return; const t = T[L];
+  const md = M.modelDate ? new Date(M.modelDate) : null;
+  $("#mdate").innerHTML = (md ? `${esc(t.model)}: <b>${esc(md.toLocaleDateString(L === "es" ? "es-AR" : "en-AU", {day: "numeric", month: "short", year: "numeric"}))}</b><br>` : "") + `${esc(t.ver)} ${VER}`;
   document.body.classList.toggle("ro", !canWrite);
   $("#tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === MODE));
   const ms = (M.missing || []).filter((x) => !SEC || x.sec === SEC), rn = M.renumber || [];
