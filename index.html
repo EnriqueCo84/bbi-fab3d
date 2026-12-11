@@ -90,6 +90,17 @@ h2.gh .gpi{font:700 14px "Open Sans",sans-serif;font-style:normal;background:var
 .tabs{display:flex;flex:1 1 100%;background:var(--off);border-radius:10px;padding:3px;gap:3px}
 .tabs button{flex:1;height:34px;border:0;border-radius:8px;background:none;font:700 14px Montserrat,'Segoe UI',sans-serif;color:var(--grey)}
 .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.mtop{padding:10px 12px 4px}.mtip{font:700 15px Montserrat,'Segoe UI',sans-serif;color:var(--char);margin-bottom:8px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}.mchips button,.mtog button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:15px;color:var(--ink)}
+.mchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.mtog{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.mtog button.on{border:2px solid var(--ink);font-weight:700}.mtog .mcsv{margin-left:auto;background:var(--green);color:#fff;border:0;font-weight:700}
+.msum{margin:10px 12px 4px;color:var(--grey);font-size:14px}
+.mcard{margin:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.mh{display:flex;align-items:baseline;gap:8px}.mh b{font:800 18px Montserrat,'Segoe UI',sans-serif}.mh span{color:var(--grey);font-size:13px}
+.mbuy{margin-top:6px;font-size:16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.mbuy em{font-style:normal;font-weight:800;background:#EAF7E3;border-radius:6px;padding:2px 8px}.mbuy span{color:var(--grey);font-size:14px}
+.mlong{color:var(--mod);font-weight:700;margin-top:4px;font-size:14px}
+.mpc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13.5px;color:var(--grey)}.mpc b{color:var(--ink)}
+
 .chev{width:14px;height:14px;margin-right:4px;vertical-align:-1px;transition:transform .15s;color:var(--grey);flex:none}
 .chev{display:none}
 h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-align:left}
@@ -125,7 +136,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v26</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v27</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -145,7 +156,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
-    <div class="flt"><div class="tabs" id="tabs"><button data-m="asm"></button><button data-m="pl"></button></div><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="sec" aria-label="Section" hidden></select><select id="flt" aria-label="Show"></select></div>
+    <div class="flt"><div class="tabs" id="tabs"><button data-m="asm"></button><button data-m="pl"></button><button data-m="mat"></button></div><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="sec" aria-label="Section" hidden></select><select id="flt" aria-label="Show"></select></div>
     <div id="rows"></div>
   </section>
 </main>
@@ -161,7 +172,7 @@ let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } ca
 const T = {
   en:{howmany:"How many",of:"of",allq:"all",cancel:"cancel",sure:"Tap again:",dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Material arrived","Cut","Fabricated","At galv / paint","Sent to site"],
       nx:["Material ordered","Material arrived","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
-      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
+      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",tM:"Steel to order",mtip:"Pick what you are going to order",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download list",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
@@ -172,7 +183,7 @@ const T = {
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{howmany:"Cuántas",of:"de",allq:"todas",cancel:"cancelar",sure:"Tocá de nuevo:",dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Material llegó","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Material llegó","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
-      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
+      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",tM:"Acero a pedir",mtip:"Elegí lo que vas a pedir",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar la lista",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
@@ -239,7 +250,8 @@ const passA = (l) => filter === "all" || STICK.has(l.id) || (filter === "todo" ?
 const cntOf = (l) => { const r = st[l.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === COL.length) return r.cnt;
   const s = stage(l); return COL.map((_, i) => (i <= s ? l.q : 0)); };
 const ahead = (l) => { const c = cntOf(l); for (let i = LAST; i > 0; i--) if (c[i] > 0 && c[i] < l.q) return [i, c[i]]; return null; };
-let STICK = new Set();                                    // pieces changed while a filter is on: they stay in view
+let STICK = new Set(), MATSEL = new Set(), MATG = new Set(), MATALL = false;   // steel tab: pieces counted, types picked, include ordered ones
+let XSTICK;                                    // pieces changed while a filter is on: they stay in view
 let GPILL = "", GOPEN = new Set(), GSHUT = new Set();                // groups opened / closed by hand                                    // groups opened by hand (all start closed)
 let PICK = null, SURE = null, SURET = 0;                  // the "how many" row open; the group button waiting for a 2nd tap
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
@@ -291,7 +303,7 @@ function search(q) { GSHUT.clear();
 function texts() {
   const t = T[L]; $("#hint").textContent = t.hint; $("#lang").textContent = L === "en" ? "ES" : "EN"; $("#undo").textContent = L === "en" ? "Undo" : "Deshacer";
   if ($("#load")) $("#load").textContent = t.load;
-  $("#tabs").children[0].textContent = t.tA; $("#tabs").children[1].textContent = t.tP;
+  $("#tabs").children[0].textContent = t.tA; $("#tabs").children[1].textContent = t.tP; $("#tabs").children[2].textContent = t.tM;
   $("#flt").innerHTML = (MODE === "pl" ? [["all", t.all], ["todo", t.todo], ...t.PS.map((s, i) => ["s" + i, s])] : [["all", t.all], ["todo", t.todo], ["mod", t.modf], ...t.S.map((s, i) => ["s" + i, s]), ...WIP.map((i) => ["w" + i, t.wk[i]]), ...t.CATS.map((s, i) => ["c" + i, s])])
     .map(([v, l]) => `<option value="${v}"${v === filter ? " selected" : ""}>${esc(l)}</option>`).join("");
   if (M) $("#sec").innerHTML = [["", t.allsec], ...M.sections.map((s) => [s, s])].map(([v, l]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(l)}</option>`).join("");
@@ -307,7 +319,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v26";
+const VER = "v27";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -319,6 +331,7 @@ function render() {
   if (!$("#miss").hidden) $("#miss").innerHTML = `<summary>${esc(t.oldm)}</summary>`
     + (ms.length ? `<p style="margin:6px 0 0">${esc(t.miss)}: ${ms.map((x) => `<b>${esc(x.mark)}</b> (${esc(x.sec)})`).join(", ")}</p>` : "")
     + (rn.length ? `<p style="margin:6px 0 0">${esc(t.ren)} ${rn.map(esc).join(", ")}</p>` : "");
+  $("#q").hidden = $("#flt").hidden = MODE === "mat";
   if (MODE === "pl") renderPlates(t); else renderAsm(t);
   paint(); popup();
 }
@@ -333,6 +346,7 @@ function renderAsm(t) {
     lg = t.CATS.map((s, i) => lgi("c" + i, `<i style="background:${CCOL[i]}"></i>`, s, c3[i])).join(""); }
   $("#steps").innerHTML = `<select id="by" aria-label="Colour"><option value="0"${BYCAT ? "" : " selected"}>${esc(t.bysteps)}</option><option value="1"${BYCAT ? " selected" : ""}>${esc(t.bycat)}</option></select>`
     + lg + WIP.filter((i) => nw[i] && !BYCAT).map((i) => lgi("w" + i, `<i class="wipi" style="--w:${COL[i]}"></i>`, t.wk[i], nw[i])).join("") + (nm ? lgi("mod", `<i style="background:${MODC}"></i>`, t.modf, nm, ' style="color:var(--mod)"') : "");
+  if (MODE === "mat") { renderMat(t); return; }
   const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || passA(l));
   let h = FOUND ? `<div class="found">${FOUND}</div>` : "", g = null;
   const gn = HL ? [] : gone();
@@ -355,7 +369,7 @@ function renderAsm(t) {
     const s = stage(l), m = mod(l), rec = st[l.id];
     h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[shown(l)]}">
       <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>
-        <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
+        <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${(() => { const b = (l.m.bar || []).find((x) => x[0] === l.m.prof), L = b ? b[1] : l.m.L; return L ? ` · ${(L / 1000).toFixed(2)} m` : ""; })()}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : ""}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
       <div class="dots">${(() => { const c = cntOf(l); return t.S.slice(1).map((x, i) => { const k = c[i + 1], pa = k > 0 && k < l.q;
@@ -373,6 +387,66 @@ function groupHead(t, gk, label, steps, open) {
     + (op ? `<div class="gsteps"><span>${esc(t.grp)}</span>${steps.map(([i, nm]) => SURE === gk + "|" + i
       ? `<button class="sure" data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(t.sure)} ${esc(nm)}</button>`
       : `<button data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(nm)}</button>`).join("")}</div>` : "");
+}
+// steel to order: the bought lengths (UB, PFC, EA, SHS...) of the types picked, nested into stock bars
+const STK = {UB: [9, 10.5, 12, 13.5, 15, 16.5, 18], UC: [9, 10.5, 12, 13.5, 15, 16.5, 18], PFC: [9, 10.5, 12, 13.5, 15, 16.5, 18],
+  EA: [7.5, 9, 12], UEA: [7.5, 9, 12], RHS: [8, 12], SHS: [8, 12], CHS: [6.5]}, KERF = 5;
+function stockOf(prof) {                                   // Blackbird's buying list (steel-order-optimiser); C/Z come made to length
+  const f = (prof.match(/^[A-Z]+/i) || [""])[0].toUpperCase(), d = +(prof.match(/\d+(\.\d+)?/) || [0])[0];
+  if (f === "SHS" && d <= 50 || f === "RHS" && d <= 75) return [8000];
+  return (STK[f] || []).map((x) => x * 1000);
+}
+function nest(pcs, stk) {                                   // pieces (mm) -> bars: each time the stock length that is used best
+  const rem = pcs.slice().sort((a, b) => b - a), bars = [], long = [];
+  while (rem.length) {
+    let best = null;
+    for (const L of stk) { let cap = L; const take = []; for (let i = 0; i < rem.length; i++) if (rem[i] + KERF <= cap) { cap -= rem[i] + KERF; take.push(i); }
+      if (!take.length) continue; const u = take.reduce((a, i) => a + rem[i], 0) / L;
+      if (!best || u > best.u + 1e-9 || (Math.abs(u - best.u) < 1e-9 && L > best.L)) best = {L, take, u}; }
+    if (!best) { long.push(rem.shift()); continue; }
+    bars.push(best.L); for (const i of best.take.reverse()) rem.splice(i, 1);
+  }
+  return {bars, long};
+}
+const mlen = (mm) => (mm / 1000).toFixed(mm % 100 ? 3 : 1);
+function matData() {
+  const by = new Map(), nm = new Set(); MATSEL = new Set(); let np = 0;
+  for (const l of LN) { if (!inSec(l) || !MATG.has(l.m.group) || !(l.m.bar || []).length) continue;
+    const n = MATALL ? l.q : l.q - cntOf(l)[1]; if (n <= 0) continue; MATSEL.add(l.id); nm.add(l.mark);
+    for (const [pf, len, gr] of l.m.bar) { const k = pf + "|" + gr; if (!by.has(k)) by.set(k, {pf, gr, pcs: []}); for (let i = 0; i < n; i++) by.get(k).pcs.push(len); np += n; } }
+  const out = [...by.values()].sort((a, b) => a.pf.localeCompare(b.pf, undefined, {numeric: true}));
+  for (const r of out) { r.stk = stockOf(r.pf); r.n = r.stk.length ? nest(r.pcs, r.stk) : null; r.tot = r.pcs.reduce((a, b) => a + b, 0); }
+  return {out, np, nm: nm.size};
+}
+function renderMat(t) {
+  const gs = []; for (const l of LN) if (inSec(l) && (l.m.bar || []).length && !gs.includes(l.m.group)) gs.push(l.m.group);
+  const {out, np, nm} = matData();
+  let h = `<div class="mtop"><div class="mtip">${esc(t.mtip)}</div><div class="mchips">${gs.map((g) => `<button data-mg="${esc(g)}" class="${MATG.has(g) ? "on" : ""}">${esc(g)}</button>`).join("")}</div>
+    <div class="mtog"><button data-mall="0" class="${MATALL ? "" : "on"}">${esc(t.mpend)}</button><button data-mall="1" class="${MATALL ? "on" : ""}">${esc(t.mall)}</button>${out.length ? `<button class="mcsv" data-mcsv="1">${esc(t.mcsv)}</button>` : ""}</div></div>`;
+  if (MATG.size && !out.length) h += `<div class="empty">${esc(t.mnone)}</div>`;
+  if (out.length) h += `<div class="msum">${np} ${esc(t.mof)} ${nm} ${esc(t.mmk)}</div>`;
+  for (const r of out) {
+    const pc = {}; r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
+    const pl = Object.entries(pc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<span>${mlen(+x)} m <b>×${q}</b></span>`).join("");
+    let buy;
+    if (r.n) { const bc = {}; r.n.bars.forEach((x) => (bc[x] = (bc[x] || 0) + 1)); const bm = r.n.bars.reduce((a, b) => a + b, 0);
+      buy = `<div class="mbuy"><b>${esc(t.mbuy)}:</b> ${Object.entries(bc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<em>${q} × ${mlen(+x)} m</em>`).join(" ")}`
+        + `<span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mwaste)} ${bm ? Math.round(100 * (bm - r.tot) / bm) : 0}%</span></div>`
+        + (r.n.long.length ? `<div class="mlong">${r.n.long.map((x) => mlen(x) + " m").join(", ")}: ${esc(t.mlong)}</div>` : ""); }
+    else buy = `<div class="mbuy"><span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mlen)}</span></div>`;
+    h += `<div class="mcard"><div class="mh"><b>${esc(r.pf)}</b><span>${esc(r.gr)}</span></div>${buy}<div class="mpc">${pl}</div></div>`;
+  }
+  $("#rows").innerHTML = h;
+}
+function matCsv() {
+  const t = T[L], {out} = matData(), rows = [["Profile", "Grade", "Length (mm)", "Qty", "Buy"]];
+  for (const r of out) { const pc = {}; r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
+    const bc = {}; (r.n ? r.n.bars : []).forEach((x) => (bc[x] = (bc[x] || 0) + 1));
+    const buy = r.n ? Object.entries(bc).map(([x, q]) => `${q} x ${mlen(+x)} m`).join(" + ") : t.mlen;
+    Object.entries(pc).sort((a, b) => b[0] - a[0]).forEach(([x, q], i) => rows.push([r.pf, r.gr, x, q, i ? "" : buy])); }
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+  a.download = `${JOB.job} steel to order - ${[...MATG].join(", ")}${SEC ? " - " + SEC : ""}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function renderPlates(t) {
   const vis0 = PL.filter((p) => !SEC || p.sec === SEC), n = [0, 0, 0, 0]; let tot = 0;
@@ -485,6 +559,9 @@ function act(l, a, el) {
   if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
 }
 $("#rows").addEventListener("click", (e) => {
+  const mg = e.target.closest("[data-mg]"); if (mg) { const g = mg.dataset.mg; MATG.has(g) ? MATG.delete(g) : MATG.add(g); render(); return; }
+  const ma = e.target.closest("[data-mall]"); if (ma) { MATALL = ma.dataset.mall === "1"; render(); return; }
+  if (e.target.closest("[data-mcsv]")) { matCsv(); return; }
   const gh = e.target.closest("h2[data-gh]"); if (gh) { const k = gh.dataset.gh; if (gOpen(k, null)) { GOPEN.delete(k); GSHUT.add(k); } else { GOPEN.add(k); GSHUT.delete(k); } render(); return; }
   const b = e.target.closest("[data-a]"); if (!b) return;
   const t = T[L], now = new Date().toISOString(), A = b.dataset.a;
@@ -515,7 +592,7 @@ $("#rows").addEventListener("click", (e) => {
 $("#flt").onchange = (e) => { GSHUT.clear(); STICK.clear(); filter = e.target.value; render(); };
 $("#steps").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (!b) return; filter = filter === b.dataset.f ? "all" : b.dataset.f; sel = null; GSHUT.clear(); STICK.clear(); texts(); render(); });
 $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.dataset.m === MODE) return; MODE = b.dataset.m; filter = "all"; STICK.clear(); HL = null; HLP = null; FOUND = ""; sel = null; OPEN = null;
-  try { localStorage.setItem("bbi-mode", MODE); } catch (er) {} texts(); search($("#q").value); };
+  if (MODE === "mat") $("#q").value = ""; try { localStorage.setItem("bbi-mode", MODE); } catch (er) {} texts(); search($("#q").value); };
 try { MODE = localStorage.getItem("bbi-mode") === "pl" ? "pl" : "asm"; } catch (e) {}
 $("#steps").addEventListener("change", (e) => { if (e.target.id !== "by") return; BYCAT = e.target.value === "1"; try { localStorage.setItem("bbi-bycat", BYCAT ? "1" : ""); } catch (er) {} render(); });
 function setWide(w) { WIDE = w; $("#main").classList.toggle("wide", w); document.body.classList.toggle("wide", w);
@@ -533,24 +610,28 @@ $("#out").onclick = () => DEMO ? location.reload() : msalApp.logoutRedirect({acc
 let THREE = null, OC = null, R = null, scene = null, cam, ctr, objs = [], fitAll = () => {}, flyTo = () => {}, flyToMany = () => {}, MAT = null, ray = null;
 const b64 = (s, Ty) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Ty(u.buffer); };
 const OV = new Map();                                     // plate lit inside its assembly: a copy of the assembly with only that plate's triangles
-function overlay(me, pm) {
+function overlay(me, pm, r, mat) {                          // pm: a key for what is lit; r: [index start, count, ...]
   const o = OV.get(me); if (o && o.userData.pm === pm) return;
   if (o) { scene && scene.remove(o); o.geometry.dispose(); OV.delete(me); }
-  if (!pm || !scene) return;
-  const r = me.userData.m.pp[pm], ix = me.geometry.index.array, out = [];
+  if (!pm || !scene || !r || !r.length) return;
+  const ix = me.geometry.index.array, out = [];
   for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]);
   const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal"));
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
-  const im = new THREE.InstancedMesh(g, MAT.hit, me.count); im.instanceMatrix.copy(me.instanceMatrix); im.computeBoundingSphere();
+  const im = new THREE.InstancedMesh(g, mat || MAT.hit, me.count); im.instanceMatrix.copy(me.instanceMatrix); im.computeBoundingSphere();
   im.userData = {pm}; im.renderOrder = 2; scene.add(im); OV.set(me, im);
 }
 function paint() {
   if (!MAT) return;
   for (const me of objs) {
     const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (HL && HL.has(l.id));
-    const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP];
-    overlay(me, pr ? HLP : null);
-    me.material = pr ? MAT.ghost : HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l);
+    if (MODE === "mat") { const on = MATSEL.has(l.id); overlay(me, on ? "mat" : null, br, MAT.hit); me.material = on ? MAT.ghost : MAT.far; continue; }
+    const bo = !pr && !HL && !BYCAT && !m && !wip(l) && inSec(l) && passA(l) && (sh === 1 || sh === 2) && br.length;   // ordered / arrived: only the steel that was bought is coloured
+    if (pr) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
+    else if (bo) { const mt = ahead(l) ? MAT.w[sh] : (on ? MAT.sel : MAT.s)[sh]; overlay(me, "b:" + sh + (ahead(l) ? "w" : "") + (on ? "o" : ""), br, mt); }
+    else overlay(me, null);
+    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 function popup() {
