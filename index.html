@@ -162,7 +162,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v33</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v34</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -359,7 +359,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v33";
+const VER = "v34";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -375,8 +375,14 @@ function render() {
     + (rn.length ? `<p style="margin:6px 0 0">${esc(t.ren)} ${rn.map(esc).join(", ")}</p>` : "");
   $("#q").hidden = $("#flt").hidden = MODE === "mat";
   if (MODE === "pl") renderPlates(t); else renderAsm(t);
-  paint(); popup();
+  paint(); popup(); fitMain();
 }
+function fitMain() {                                       // the 3D and the list fill the screen below the bars, so the piece box at the bottom of the 3D is always in view
+  const m = $("#main"); if (innerWidth < 900) { m.style.height = ""; return; }
+  let y = 0; for (let e = m; e; e = e.offsetParent) y += e.offsetTop;
+  const h = Math.max(420, innerHeight - y) + "px"; if (m.style.height !== h) { m.style.height = h; setTimeout(() => window.dispatchEvent(new Event("resize")), 0); }
+}
+window.addEventListener("resize", () => { const m = $("#main"); if (!m) return; let y = 0; for (let e = m; e; e = e.offsetParent) y += e.offsetTop; const h = Math.max(420, innerHeight - y) + "px"; if (innerWidth >= 900 && m.style.height !== h) m.style.height = h; });
 function renderAsm(t) {
   const vis0 = LN.filter((l) => inSec(l) && !isPl(l)), n = COL.map(() => 0); let tot = 0;
   vis0.forEach((l) => { const c = cntOf(l); for (let i = 0; i <= LAST; i++) n[i] += c[i] - (c[i + 1] || 0); tot += l.q; });
