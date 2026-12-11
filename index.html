@@ -262,7 +262,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v59</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v60</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -530,7 +530,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v59";
+const VER = "v60";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -1089,7 +1089,7 @@ function needHtml(l, t) {                                   // the messages of a
   if (!canWrite) return lg.length ? `<div class="msgs">${head}<div class="mlist">${ent}</div></div>` : "";
   const parts = (l.m.kit || []).map((r) => r[0]), ppl = people();
   return `<div class="msgs">${head}${lg.length ? `<div class="mlist">${ent}</div>` : `<div class="mnone">${esc(t.nnomsg)}</div>`}
-    <div class="mcomp"><div class="mkind">${[[0, "💬 " + t.nmsg], [1, "🟡 " + t.nyel], [2, "🔴 " + t.nred]].map(([k, nm]) => `<button data-nl="${k}" class="${NF.lvl === k ? "on k" + k : ""}">${esc(nm)}</button>`).join("")}</div>
+    <div class="mcomp"><div class="mkind">${[[1, "🟡 " + t.nyel], [2, "🔴 " + t.nred]].map(([k, nm]) => `<button data-nl="${k}" class="${NF.lvl === k ? "on k" + k : ""}">${esc(nm)}</button>`).join("")}</div>
       ${NF.lvl ? `${parts.length ? `<div class="nchips">${parts.map((p) => `<button data-np="${esc(p)}" class="${NF.parts.has(p) ? "on" : ""}">${esc(p)}</button>`).join("")}</div>` : ""}` : ""}
       <div id="ntag"></div>
       <div class="mrow"><textarea id="ntxt" rows="3" placeholder="${esc(NF.lvl ? t.nnote : t.nwrite)} ${esc(t.ntagh)}">${esc(NF.txt)}</textarea><button class="msend" data-n="send" title="${esc(t.nsend)}" aria-label="${esc(t.nsend)}">${SENDI}</button></div></div></div>`;
@@ -1128,7 +1128,7 @@ function needClick(l, e) {                                  // taps in the messa
     const r = {...(nl[i].re || {})}, w = (r[em] || []).filter((x) => x !== me()); if (!(r[em] || []).includes(me())) w.push(me()); r[em] = w; nl[i].re = r; RP = -1;
     put([[NK(l), {...(n || base), log: nl}]]); return true; }
   if (b.dataset.np) { NF.parts.has(b.dataset.np) ? NF.parts.delete(b.dataset.np) : NF.parts.add(b.dataset.np); }
-  else if (b.dataset.nl) NF.lvl = +b.dataset.nl;
+  else if (b.dataset.nl) { const v = +b.dataset.nl; NF.lvl = NF.lvl === v ? 0 : v; }   // tap again: back to a plain message
   else { const a = b.dataset.n, op = needOf(l);
     if (a === "miss") { NF = {id: l.id, parts: new Set(kitRows(l).filter((r) => r.ok === false).map((r) => r.ref)), lvl: 1, txt: "", to: ""}; kitModal(l, t, true); setTimeout(() => $("#ntxt")?.focus(), 50); return true; }
     if (a === "send") { const tx = (($("#ntxt") || {}).value || NF.txt || "").trim();
