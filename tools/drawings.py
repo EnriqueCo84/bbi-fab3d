@@ -17,9 +17,11 @@ LIMIT = 6_000_000
 def pages_by_mark(model, root):
     asm = set(model["marks"]); pl = {p["mark"] for p in model.get("plates", [])}
     out = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(root, "**", "*.pdf"), recursive=True)):
-        rel = os.path.relpath(f, root).replace("\\", "/")
-        kind = asm if re.search(r"(^|/)002-Assemblies/", rel) else pl if re.search(r"(^|/)003-Plates", rel) else None
+    fs = sorted(glob.glob(os.path.join(root, "**", "*.pdf"), recursive=True))
+    rel = lambda f: os.path.relpath(f, root).replace("\\", "/")
+    fs.sort(key=lambda f: 0 if re.search(r"(^|/)002-Assemblies/", rel(f)) else 1)      # assemblies first: an assembly with no assembly drawing
+    for f in fs:                                                                          # (a clip plate) can then take its single-part drawing
+        kind = asm if re.search(r"(^|/)002-Assemblies/", rel(f)) else (pl | (asm - set(out))) if re.search(r"(^|/)003-Plates", rel(f)) else None
         if kind is None: continue
         d = pymupdf.open(f)
         for i, pg in enumerate(d):
