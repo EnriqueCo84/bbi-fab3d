@@ -53,6 +53,39 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.pbar b{font:800 18px Montserrat,'Segoe UI',sans-serif;flex:1}.pbar span{display:flex;align-items:center;gap:6px;font-size:14px}
 .pbar button{width:38px;height:38px;border:1px solid var(--line);border-radius:19px;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
 .pscr{flex:1;overflow:auto;background:#E9EAE7;display:flex;align-items:flex-start;justify-content:safe center;padding:4px}.pscr canvas{background:#fff;box-shadow:0 2px 10px #0002}.pload{margin:auto;color:var(--grey);font-size:16px}
+.row.need1{box-shadow:inset 6px 0 0 #F2C200;background:#FFF8D6}.row.need2{box-shadow:inset 6px 0 0 #E02424;background:#FDE8E8}
+.nrow{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#7A1414}.row.need1 .nrow{color:#6B5500}.nrow svg{width:14px;height:14px;flex:none}.nrow i{font-style:normal;color:var(--grey);font-weight:600}
+.steps i.nyel{background:#F2C200}.steps i.nred{background:#E02424;animation:npulse 1.2s infinite}@keyframes npulse{50%{opacity:.35}}
+.nask{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin-top:12px;border:2px solid #F2C200;border-radius:22px;background:#FFF8D6;font:700 15px Montserrat,'Segoe UI',sans-serif;color:#5C4A00}.nask svg,.nh svg{width:18px;height:18px}
+.nform,.nbox{margin-top:12px;border-radius:12px;padding:12px 14px;background:#FAFAF8;border:1px solid var(--line)}.nbox.n1{background:#FFF8D6;border:2px solid #F2C200}.nbox.n2{background:#FDE8E8;border:2px solid #E02424}
+.nh{display:flex;align-items:center;gap:8px}.nh b{font:800 16px Montserrat,'Segoe UI',sans-serif;flex:1}.nh span{color:var(--grey);font-size:13px}.nt{margin-top:6px;font-size:15px}.ns{margin-top:4px;font-size:13px;color:var(--grey)}
+.nl{margin:10px 0 4px;font-size:12.5px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}.nchips{display:flex;flex-wrap:wrap;gap:6px}.nchips button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);font-size:14px;color:var(--ink)}.nchips button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+#ntxt{width:100%;height:40px;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px}
+.nlv{display:flex;gap:8px;margin-top:10px}.nlv button{flex:1;height:42px;border-radius:21px;border:2px solid;font:700 14px Montserrat,'Segoe UI',sans-serif;background:var(--card)}.nlv .y{border-color:#F2C200;color:#5C4A00}.nlv .r{border-color:#E02424;color:#8A1010}.nlv .y.on{background:#F2C200}.nlv .r.on{background:#E02424;color:#fff}
+.nbtn{display:flex;gap:8px;margin-top:12px}.nbtn button{flex:1;height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);font:700 14px Montserrat,'Segoe UI',sans-serif;color:var(--ink)}.nbtn .go{background:var(--green);border-color:var(--green);color:#fff}
+.repm{position:fixed;inset:0;z-index:60;background:#E9EAE7;overflow:auto}.repm[hidden]{display:none}
+.rbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--green)}.rbar b{flex:1;font:800 18px Montserrat,'Segoe UI',sans-serif}
+.rbar button{height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--green);color:#fff;font:700 14px Montserrat,'Segoe UI',sans-serif}.rbar button[data-r="x"]{width:40px;padding:0;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:22px}
+.rpage{max-width:1000px;margin:18px auto 40px;background:#fff;padding:28px 34px;border-radius:6px;box-shadow:0 2px 14px #0001;color:#5C5C5B;font-family:'Open Sans',sans-serif}
+.rhead{display:flex;gap:18px;align-items:center;border-bottom:3px solid #19D42F;padding-bottom:14px}.rhead img{height:54px}.rhead h1{margin:2px 0;font:800 26px Montserrat,'Segoe UI',sans-serif;color:#5C5C5B}.reb{font:700 11px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#19D42F}.rsub{font-size:13px;color:#A5A5A5}
+.rpage h2{font:800 17px Montserrat,'Segoe UI',sans-serif;color:#19D42F;margin:24px 0 10px}
+.rkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.k{display:flex;gap:12px;align-items:center;background:#F4F4F4;border-radius:12px;padding:14px}.k b{display:block;font:700 13px Montserrat,sans-serif;color:#5C5C5B}.k small{color:#A5A5A5;font-size:12px}
+.kn{font:800 30px Montserrat,sans-serif!important;color:#5C5C5B!important;min-width:64px;text-align:center}.k.kr{background:#FDE8E8}.k.kr .kn{color:#E02424!important}.k.ky{background:#FFF8D6}
+.kd{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:none}.kd span{width:50px;height:50px;border-radius:50%;background:#F4F4F4;display:grid;place-items:center;font:800 15px Montserrat,sans-serif;color:#5C5C5B}
+.rleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 8px;font-size:13px}.rleg i,.rcap i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.rleg small{color:#A5A5A5}
+.rimg{border:1px solid #E5E5E3;border-radius:10px;overflow:hidden;background:#F4F4F4}.rimg img{display:block;width:100%}.rcap{padding:6px 10px;font-size:12px;color:#7a7a78;display:flex;gap:12px;flex-wrap:wrap}
+.rtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.rcard{border:1px solid #E5E5E3;border-radius:10px;padding:12px;background:#fff}.rcard h2{margin:0 0 8px;font-size:15px}.rcard img{width:100%;border-radius:6px;display:block;background:#F4F4F4}
+.rchart{display:flex;align-items:flex-end;gap:4px;height:90px;border-bottom:1px solid #E5E5E3}.rchart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.rchart i{display:block;width:100%;background:#19D42F;border-radius:3px 3px 0 0;min-height:2px}.rchart span{font-size:10px;color:#A5A5A5;margin-top:2px}
+.rmv{margin-top:8px;font-size:12.5px;max-height:190px;overflow:hidden}.rmv div{padding:3px 0;border-bottom:1px solid #F0F0EE;display:flex;gap:6px}.rmv span{margin-left:auto;color:#A5A5A5;font-size:11.5px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rsh{display:flex;justify-content:space-between;margin:8px 0 6px;font-size:13px}.rsh b{font:700 14px Montserrat,sans-serif}
+.rsb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#E5E5E3}.rsb i{display:block;height:100%}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}.rtab th{background:#EAF7E3;text-align:left;padding:7px 8px;font:700 12px Montserrat,sans-serif;border-bottom:2px solid #19D42F}.rtab td{padding:7px 8px;border-bottom:1px solid #EEE;vertical-align:middle}.rdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.rneeds{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rn{border-radius:10px;padding:10px 12px;border-left:6px solid}.rn.n1{background:#FFF8D6;border-color:#F2C200}.rn.n2{background:#FDE8E8;border-color:#E02424}.rn b{font:800 15px Montserrat,sans-serif}.rn span{margin-left:8px;color:#A5A5A5;font-size:12px}.rn div{margin:4px 0;font-size:13.5px}.rn small{color:#7a7a78}
+.rns{font-size:12.5px;color:#7a7a78;line-height:1.7}.rns small{color:#A5A5A5}
+.rno{color:#A5A5A5;font-size:13.5px;padding:6px 0}
+.rfoot{display:flex;justify-content:space-between;margin-top:28px;padding-top:8px;border-top:2px solid #19D42F;font:600 10.5px 'Open Sans',sans-serif;color:#A5A5A5;letter-spacing:.04em}
+@media(max-width:760px){.rkpi,.rtwo,.rgrid,.rneeds{grid-template-columns:1fr}.rpage{padding:16px}}
+@media print{body.reping>*:not(#repm){display:none!important}body.reping #repm{position:static;overflow:visible;background:#fff}.rbar{display:none}.rpage{box-shadow:none;margin:0;max-width:none;padding:0}.rcard,.rimg,.rn,tr{break-inside:avoid}@page{size:A4;margin:12mm}}
 .kx.kmv{right:56px;display:grid;place-items:center;padding:0;color:var(--grey)}.kx.kmv svg{width:18px;height:18px}
 .kx{position:absolute;top:10px;right:12px;width:36px;height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
 .kit{}.kbox .kh{font-size:18px;padding-right:96px;margin-bottom:10px}.kh{font:700 15px Montserrat,'Segoe UI',sans-serif;margin-bottom:6px}
@@ -171,7 +204,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v38</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v39</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -187,7 +220,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
     <canvas id="cv"></canvas>
     <div class="load" id="load">…</div>
     <div class="hint" id="hint"></div>
-    <div class="tools"><button class="ib" id="tl" title="Show all the steps"><svg id="tlsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="tools"><button class="ib" id="tl" title="Show all the steps"><svg id="tlsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" id="rep" title="Report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
@@ -197,6 +230,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 </main>
 <div class="kitm" id="kitm" hidden></div>
 <div class="kitm pdfm" id="pdfm" hidden></div>
+<div class="repm" id="repm" hidden></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo"></button></div>
 
 <script type="module">
@@ -209,7 +243,7 @@ let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } ca
 const T = {
   en:{howmany:"How many",of:"of",allq:"all",cancel:"cancel",sure:"Tap again:",dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Material arrived","Cut","Fabricated","At galv / paint","Sent to site"],
       nx:["Material ordered","Material arrived","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
-      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",mpf:"Profile",mpcs:"Cut lengths",mtot:"Total",mclen:"Cut length (m)",mqty:"Qty",mbar:"Bar (m)",mcutsx:"Cuts (m)",mxs1:"Steel to order",mxs2:"Cutting",mvP:"Move to plates",mvA:"Back to assemblies",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download Excel",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
+      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",mpf:"Profile",mpcs:"Cut lengths",mtot:"Total",mclen:"Cut length (m)",mqty:"Qty",mbar:"Bar (m)",mcutsx:"Cuts (m)",mxs1:"Steel to order",mxs2:"Cutting",mvP:"Move to plates",mvA:"Back to assemblies",nask:"I need something for this",nwhat:"What is missing (tap)",nwhy:"Why",nwhys:["Missing material","Missing plate","Drawing question","Wrong size","Other"],nnote:"Note (optional)",nyel:"Needed soon",nred:"Stopped - urgent",nsend:"Send",nseen:"Seen",nseenb:"Seen",ndone:"Solved",nshare:"Send again",nempty:"Say what you need",nlg:"Requests",rep:"Progress report",rprint:"Print / PDF",rsite:"Sent to site",rsiteS:"on site",rfab:"Fabricated or further",rprod:"In production",rpcs:"pieces",rnone2:"none open",rimg1:"Whole job, coloured by step",racts:"Activity - last 14 days",rnoact:"No moves yet",rsecs:"By section",rtypes:"By type",rtype:"Type",rprog:"Progress (by weight)",rnone:"No open requests",rway:"Steel ordered / arrived",rnoway:"Nothing ordered right now",rmark:"Mark",rnotst:"Not started yet",rsec:"Section",rstat:"Status",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download Excel",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
@@ -220,7 +254,7 @@ const T = {
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{howmany:"Cuántas",of:"de",allq:"todas",cancel:"cancelar",sure:"Tocá de nuevo:",dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Material llegó","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Material llegó","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
-      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",mpf:"Perfil",mpcs:"Largos de corte",mtot:"Total",mclen:"Largo de corte (m)",mqty:"Cant.",mbar:"Barra (m)",mcutsx:"Cortes (m)",mxs1:"Acero a pedir",mxs2:"Cortes",mvP:"Pasar a plates",mvA:"Volver a ensambles",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar Excel",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
+      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",mpf:"Perfil",mpcs:"Largos de corte",mtot:"Total",mclen:"Largo de corte (m)",mqty:"Cant.",mbar:"Barra (m)",mcutsx:"Cortes (m)",mxs1:"Acero a pedir",mxs2:"Cortes",mvP:"Pasar a plates",mvA:"Volver a ensambles",nask:"Necesito algo para esta",nwhat:"Qué falta (tocá)",nwhy:"Por qué",nwhys:["Falta material","Falta placa","Duda de plano","Medida mal","Otro"],nnote:"Nota (opcional)",nyel:"Lo necesito pronto",nred:"Parado - urgente",nsend:"Enviar",nseen:"Visto",nseenb:"Visto",ndone:"Resuelto",nshare:"Mandar de nuevo",nempty:"Decí qué necesitás",nlg:"Avisos",rep:"Informe de avance",rprint:"Imprimir / PDF",rsite:"Enviado a obra",rsiteS:"en obra",rfab:"Fabricado o más",rprod:"En producción",rpcs:"piezas",rnone2:"ninguno abierto",rimg1:"Toda la obra, color por paso",racts:"Actividad - últimos 14 días",rnoact:"Todavía no hay movimientos",rsecs:"Por sección",rtypes:"Por tipo",rtype:"Tipo",rprog:"Avance (por peso)",rnone:"No hay avisos abiertos",rway:"Acero pedido / llegado",rnoway:"No hay nada pedido ahora",rmark:"Marca",rnotst:"Sin empezar todavía",rsec:"Sección",rstat:"Estado",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar Excel",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
@@ -308,7 +342,7 @@ const WIP = [3, 4];                                        // steps that have "w
 const wip = (l) => { const r = st[l.id], s = stage(l); return r && r.wip === s + 1 && WIP.includes(s + 1) ? s + 1 : 0; };
 const catOf = (l) => wip(l) ? 1 : CAT(shown(l));
 const shown = (l) => { const a = ahead(l); return a ? a[0] : stage(l); };      // a mark x5 with 4 ordered shows as ordered
-const passA = (l) => filter === "all" || STICK.has(l.id) || (filter === "todo" ? stage(l) < LAST : filter === "mod" ? mod(l) : filter[0] === "c" ? catOf(l) === +filter.slice(1) : filter[0] === "w" ? wip(l) === +filter.slice(1) : (stage(l) === +filter.slice(1) || (ahead(l) || [])[0] === +filter.slice(1)));
+const passA = (l) => filter === "all" || STICK.has(l.id) || (filter === "need" ? !!needOf(l) : (filter === "todo" ? stage(l) < LAST : filter === "mod" ? mod(l) : filter[0] === "c" ? catOf(l) === +filter.slice(1) : filter[0] === "w" ? wip(l) === +filter.slice(1) : (stage(l) === +filter.slice(1) || (ahead(l) || [])[0] === +filter.slice(1))));
 // pieces of a row (a mark x5): cnt[i] = how many reached step i or later (cnt[0] = all). Kept only while some are ahead.
 const cntOf = (l) => { const r = st[l.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === COL.length) return r.cnt;
   const s = stage(l); return COL.map((_, i) => (i <= s ? l.q : 0)); };
@@ -396,7 +430,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v38";
+const VER = "v39";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -430,6 +464,7 @@ function renderAsm(t) {
   if (BYCAT) { $("#bar").innerHTML = [1, 2].map((i) => `<i style="width:${tot ? 100 * c3[i] / tot : 0}%;background:${CCOL[i]}"></i>`).join("");
     lg = t.CATS.map((s, i) => lgi("c" + i, `<i style="background:${CCOL[i]}"></i>`, s, c3[i])).join(""); }
   $("#steps").innerHTML = `<select id="by" aria-label="Colour"><option value="0"${BYCAT ? "" : " selected"}>${esc(t.bysteps)}</option><option value="1"${BYCAT ? " selected" : ""}>${esc(t.bycat)}</option></select>`
+    + (() => { const ns = vis0.map(needOf).filter(Boolean); return ns.length ? lgi("need", `<i class="${ns.some((n) => n.lvl === 2) ? "nred" : "nyel"}"></i>`, t.nlg, ns.length) : ""; })()
     + lg + WIP.filter((i) => nw[i] && !BYCAT).map((i) => lgi("w" + i, `<i class="wipi" style="--w:${COL[i]}"></i>`, t.wk[i], nw[i])).join("") + (nm ? lgi("mod", `<i style="background:${MODC}"></i>`, t.modf, nm, ' style="color:var(--mod)"') : "");
   if (MODE === "mat") { renderMat(t); return; }
   const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || passA(l));
@@ -453,9 +488,10 @@ function renderAsm(t) {
         t.S.slice(1).map((s, i) => [i + 1, s]), gOpen(gk, gp)); }
     if (!gOpen(gk, null)) continue;
     const s = stage(l), m = mod(l), rec = st[l.id];
-    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[shown(l)]}">
+    const nd = needOf(l);
+    h += `<div class="row${m ? " mod" : ""}${nd ? " need" + nd.lvl : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[shown(l)]}">
       <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>
-        <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${(() => { const b = (l.m.bar || []).find((x) => x[0] === l.m.prof), L = b ? b[1] : l.m.L; return L ? ` · ${(L / 1000).toFixed(2)} m` : ""; })()}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
+        ${nd ? `<div class="nrow">${BELL}${esc([...(nd.parts || []), nd.why, nd.txt].filter(Boolean).join(" · "))}${nd.seen ? ` <i>✓ ${esc(T[L].nseen)}</i>` : ""}</div>` : ""}<div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${(() => { const b = (l.m.bar || []).find((x) => x[0] === l.m.prof), L = b ? b[1] : l.m.L; return L ? ` · ${(L / 1000).toFixed(2)} m` : ""; })()}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${(l.m.kit || []).length ? `<button class="dwg${KIT === l.id && sel === l.id ? " kon" : ""}" data-a="kit" title="${esc(t.kit)}" aria-label="${esc(t.kit)}">${KITI}</button>` : ""}${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : ""}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
       <div class="dots">${(() => { const c = cntOf(l); return t.S.slice(1).map((x, i) => { const k = c[i + 1], pa = k > 0 && k < l.q;
@@ -777,6 +813,7 @@ function paint() {
     if (pr) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
     else if (bo) { const w = wip(l), mt = w ? MAT.w[w] : ahead(l) ? MAT.w[sh] : (on ? MAT.sel : MAT.s)[sh]; overlay(me, "b:" + sh + (w ? "f" + w : ahead(l) ? "w" : "") + (on ? "o" : ""), br, mt); }
     else overlay(me, null);
+    const nd = !pr && !HL && inSec(l) && needOf(l); if (nd) { overlay(me, null); me.material = nd.lvl === 2 ? MAT.nred : MAT.nyel; continue; }
     me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
@@ -801,11 +838,123 @@ async function kitSend(l, share) {
   if (share && navigator.share) { try { await navigator.share({title: `${l.mark} - ${t.kith}`, text: txt}); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(txt); toast(t.kdone); } catch (e) { toast(t.fail); }
 }
-function kitModal(l, t) {                                   // "what it takes" opens in the middle of the screen
-  const m = $("#kitm"); if (!l || KIT !== l.id) { m.hidden = true; m.innerHTML = ""; return; }
-  m.hidden = false; m.innerHTML = `<div class="kbox"><button class="kx" data-k="x" aria-label="Close">×</button>${canWrite ? `<button class="kx kmv" data-k="mv" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>` : ""}${kitHtml(l, t)}</div>`;
-  m.onclick = (e) => { const b = e.target.closest("[data-a],[data-k]");
-    if (e.target === m || (b && b.dataset.k === "x")) { KIT = null; render(); return; }
+// ---------- requests from the workshop: "I need this" on a piece, yellow (soon) or red (stopped) ----------
+const NK = (l) => "N__" + l.id;
+const needOf = (l) => { const n = st[NK(l)]; return n && !n.done ? n : null; };
+let NF = null;                                              // the request form being filled: {id, parts:Set, why, lvl, txt}
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function needHtml(l, t) {
+  const n = needOf(l);
+  if (n) return `<div class="nbox n${n.lvl}"><div class="nh">${BELL}<b>${esc(n.lvl === 2 ? t.nred : t.nyel)}</b><span>${esc(n.by || "")} · ${esc(when(n.at))}</span></div>
+    <div class="nt">${n.parts && n.parts.length ? `<b>${esc(n.parts.join(", "))}</b> · ` : ""}${esc(n.why || "")}${n.txt ? ` — ${esc(n.txt)}` : ""}</div>
+    ${n.seen ? `<div class="ns">${esc(t.nseen)}: ${esc(n.seen.by || "")} · ${esc(when(n.seen.at))}</div>` : ""}
+    ${canWrite ? `<div class="nbtn">${n.seen ? "" : `<button data-n="seen">${esc(t.nseenb)}</button>`}<button data-n="done">${esc(t.ndone)}</button><button data-n="share">${esc(t.nshare)}</button></div>` : ""}</div>`;
+  if (!canWrite) return "";
+  if (!NF || NF.id !== l.id) return `<button class="nask" data-n="open">${BELL}${esc(t.nask)}</button>`;
+  const parts = (l.m.kit || []).map((r) => r[0]);
+  return `<div class="nform"><div class="nh">${BELL}<b>${esc(t.nask)}</b></div>
+    <div class="nl">${esc(t.nwhat)}</div><div class="nchips">${parts.map((p) => `<button data-np="${esc(p)}" class="${NF.parts.has(p) ? "on" : ""}">${esc(p)}</button>`).join("")}</div>
+    <div class="nl">${esc(t.nwhy)}</div><div class="nchips">${t.nwhys.map((w) => `<button data-nw="${esc(w)}" class="${NF.why === w ? "on" : ""}">${esc(w)}</button>`).join("")}</div>
+    <input id="ntxt" type="text" placeholder="${esc(t.nnote)}" value="${esc(NF.txt)}">
+    <div class="nlv"><button data-nl="1" class="y${NF.lvl === 1 ? " on" : ""}">${esc(t.nyel)}</button><button data-nl="2" class="r${NF.lvl === 2 ? " on" : ""}">${esc(t.nred)}</button></div>
+    <div class="nbtn"><button data-n="cancel">${esc(t.cancel)}</button><button data-n="send" class="go">${esc(t.nsend)}</button></div></div>`;
+}
+function needText(l, n) {
+  const t = T[L];
+  return `${n.lvl === 2 ? "🔴" : "🟡"} ${JOB.job} · ${l.mark}${l.q > 1 ? " ×" + l.q : ""} (${l.sec}) - ${n.lvl === 2 ? t.nred : t.nyel}\n`
+    + `${n.parts && n.parts.length ? n.parts.join(", ") + " · " : ""}${n.why || ""}${n.txt ? " - " + n.txt : ""}\n${n.by || ""}`;
+}
+async function needShare(l, n) {
+  const txt = needText(l, n);
+  if (navigator.share) { try { await navigator.share({text: txt}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(txt); toast(T[L].kdone); } catch (e) {}
+}
+function needClick(l, e) {                                  // taps in the request part of the window; true if handled
+  const b = e.target.closest("[data-n],[data-np],[data-nw],[data-nl]"); if (!b) return false;
+  const now = new Date().toISOString(), n = st[NK(l)], t = T[L];
+  if (b.dataset.np) { NF.parts.has(b.dataset.np) ? NF.parts.delete(b.dataset.np) : NF.parts.add(b.dataset.np); }
+  else if (b.dataset.nw) NF.why = NF.why === b.dataset.nw ? "" : b.dataset.nw;
+  else if (b.dataset.nl) NF.lvl = +b.dataset.nl;
+  else { const a = b.dataset.n;
+    if (a === "open") NF = {id: l.id, parts: new Set(), why: "", lvl: 1, txt: ""};
+    if (a === "cancel") NF = null;
+    if (a === "send") { if (!NF.parts.size && !NF.why && !NF.txt.trim()) { toast(t.nempty); return true; }
+      const v = {lvl: NF.lvl, parts: [...NF.parts], why: NF.why, txt: NF.txt.trim(), by: me(), at: now, sec: l.sec, mark: l.mark};
+      NF = null; needShare(l, v); put([[NK(l), v]], `${l.mark}: ${v.lvl === 2 ? t.nred : t.nyel}`); return true; }   // share first, while the tap still counts
+    if (a === "seen" && n) { put([[NK(l), {...n, seen: {by: me(), at: now}}]], `${l.mark}: ${t.nseenb}`); return true; }
+    if (a === "done" && n) { put([[NK(l), {...n, done: {by: me(), at: now}}]], `${l.mark}: ${t.ndone}`); return true; }
+    if (a === "share" && n) { needShare(l, n); return true; } }
+  kitModal(l, t, true); return true;
+}
+// ---------- progress report: pictures of the 3D coloured by step, progress by weight, activity, requests; print / PDF ----------
+let snap = () => "";                                        // set with the 3D: a picture of the model as it would be drawn for a section
+const REPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+function repData() {
+  const D = {kg: COL.map(() => 0), pc: COL.map(() => 0), tot: 0, totp: 0, types: new Map(), secs: new Map(), wip: 0};
+  for (const l of LN) { if (isPl(l)) continue; const c = cntOf(l), kg = l.m.kg || 0;
+    const T_ = D.types.get(l.m.group) || {kg: COL.map(() => 0), pc: COL.map(() => 0), tot: 0, n: 0}; D.types.set(l.m.group, T_);
+    const S_ = D.secs.get(l.sec) || {kg: COL.map(() => 0), pc: COL.map(() => 0), tot: 0}; D.secs.set(l.sec, S_);
+    for (let i = 0; i <= LAST; i++) { const n = c[i] - (c[i + 1] || 0); for (const o of [D, T_, S_]) { o.kg[i] += n * kg; o.pc[i] += n; } }
+    D.tot += kg * l.q; T_.tot += kg * l.q; S_.tot += kg * l.q; D.totp += l.q; T_.n += l.q; if (wip(l)) D.wip += l.q; }
+  const day = 864e5, t0 = Date.now(), act = Array(14).fill(0), moves = [];
+  for (const [k, r] of Object.entries(st)) { if (!r || /^(P|X|N)__/.test(k) || !Array.isArray(r.log)) continue;
+    for (const e of r.log) { if (!e || !e.at) continue; const d = Math.floor((t0 - new Date(e.at)) / day); if (d >= 0 && d < 14) act[13 - d]++; moves.push({mark: r.mark || k, sec: r.sec, s: e.s, at: e.at, by: e.by}); } }
+  moves.sort((a, b) => (b.at > a.at ? 1 : -1));
+  D.act = act; D.moves = moves.slice(0, 12);
+  D.needs = LN.filter((l) => needOf(l)).map((l) => ({l, n: needOf(l)})).sort((a, b) => b.n.lvl - a.n.lvl || (b.n.at > a.n.at ? 1 : -1));
+  D.onway = LN.filter((l) => !isPl(l) && (shown(l) === 1 || shown(l) === 2) && (l.m.bar || []).length);
+  D.pl = [0, 0, 0, 0]; let pt = 0; for (const p of PLA) { D.pl[pstage(p)] += p.q; pt += p.q; } D.plt = pt;
+  return D;
+}
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+const sbar = (arr, tot, cols) => `<div class="rsb">${arr.map((v, i) => v && tot ? `<i style="width:${100 * v / tot}%;background:${cols[i]}" title="${Math.round(v)}"></i>` : "").join("")}</div>`;
+function openReport() {
+  const t = T[L], D = repData(), now = new Date(), lc = L === "es" ? "es-AR" : "en-AU";
+  const ge = (i) => D.kg.slice(i).reduce((a, b) => a + b, 0);
+  const site = pct(D.kg[LAST], D.tot), fab = pct(ge(4), D.tot), prod = D.pc.slice(3, LAST).reduce((a, b) => a + b, 0) + D.wip;
+  const ang = []; let a0 = 0; D.kg.forEach((v, i) => { const a1 = a0 + (D.tot ? 360 * v / D.tot : 0); ang.push(`${COL[i]} ${a0}deg ${a1}deg`); a0 = a1; });
+  const all = snap("", false), byCat = snap("", true), secs = M.sections.length > 1 ? M.sections.map((sc) => ({sc, img: snap(sc, false)})) : [];
+  const nred = D.needs.filter((x) => x.n.lvl === 2).length;
+  const h = `<div class="rbar"><b>${esc(t.rep)}</b><button data-r="print">${esc(t.rprint)}</button><button data-r="x" aria-label="Close">×</button></div>
+  <div class="rpage">
+    <div class="rhead"><img src="logo.png" alt="Blackbird Industries"><div><div class="reb">${esc(t.rep)}</div><h1>${esc(JOB.job)} · ${esc(JOB.title || "")}</h1>
+      <div class="rsub">${esc(now.toLocaleDateString(lc, {weekday: "long", day: "numeric", month: "long", year: "numeric"}))} · ${esc(now.toLocaleTimeString(lc, {hour: "2-digit", minute: "2-digit"}))}${me() ? " · " + esc(me()) : ""}</div></div></div>
+    <div class="rkpi">
+      <div class="k"><div class="kd" style="background:conic-gradient(${ang.join(",")})"><span>${site}%</span></div><div><b>${esc(t.rsite)}</b><small>${(D.kg[LAST] / 1000).toFixed(1)} t / ${(D.tot / 1000).toFixed(1)} t</small></div></div>
+      <div class="k"><b class="kn">${fab}%</b><div><b>${esc(t.rfab)}</b><small>${(ge(4) / 1000).toFixed(1)} t</small></div></div>
+      <div class="k"><b class="kn">${prod}</b><div><b>${esc(t.rprod)}</b><small>${esc(t.rpcs)}</small></div></div>
+      <div class="k${nred ? " kr" : D.needs.length ? " ky" : ""}"><b class="kn">${D.needs.length}</b><div><b>${esc(t.nlg)}</b><small>${nred ? `${nred} ${esc(t.nred.toLowerCase())}` : esc(t.rnone2)}</small></div></div>
+    </div>
+    <div class="rleg">${t.S.map((n, i) => `<span><i style="background:${COL[i]}"></i>${esc(n)} <b>${D.pc[i]}</b> <small>${(D.kg[i] / 1000).toFixed(1)} t</small></span>`).join("")}</div>
+    <div class="rimg"><img src="${all}" alt=""><div class="rcap">${esc(t.rimg1)}</div></div>
+    <div class="rtwo"><div class="rimg"><img src="${byCat}" alt=""><div class="rcap">${t.CATS.map((n, i) => `<span><i style="background:${CCOL[i]}"></i>${esc(n)}</span>`).join(" ")}</div></div>
+      <div class="rcard"><h2>${esc(t.racts)}</h2><div class="rchart">${D.act.map((v, i) => { const mx = Math.max(1, ...D.act), d = new Date(now - (13 - i) * 864e5);
+        return `<div title="${v}"><i style="height:${100 * v / mx}%"></i><span>${d.getDate()}</span></div>`; }).join("")}</div>
+        <div class="rmv">${D.moves.length ? D.moves.map((m) => `<div><b>${esc(m.mark)}</b> → ${esc(t.S[m.s] || "")}<span>${esc(m.by || "")} · ${esc(when(m.at))}</span></div>`).join("") : `<div class="rno">${esc(t.rnoact)}</div>`}</div></div></div>
+    ${secs.length ? `<h2>${esc(t.rsecs)}</h2><div class="rgrid">${secs.map(({sc, img}) => { const S_ = D.secs.get(sc) || {kg: [], tot: 0};
+      return `<div class="rcard"><img src="${img}" alt=""><div class="rsh"><b>${esc(sc)}</b><span>${pct(S_.kg[LAST] || 0, S_.tot)}% ${esc(t.rsiteS)}</span></div>${sbar(S_.kg, S_.tot, COL)}</div>`; }).join("")}</div>` : ""}
+    <h2>${esc(t.rtypes)}</h2><table class="rtab"><thead><tr><th>${esc(t.rtype)}</th><th>${esc(t.rpcs)}</th><th>t</th><th style="width:44%">${esc(t.rprog)}</th><th>${esc(t.rsiteS)}</th></tr></thead><tbody>
+      ${(() => { const ty = [...D.types.entries()].sort((a, b) => b[1].tot - a[1].tot), go = ty.filter(([, T_]) => T_.pc[0] < T_.n), no = ty.filter(([, T_]) => T_.pc[0] >= T_.n);   // types not started go in one line
+        return go.map(([g, T_]) => `<tr><td><b>${esc(g)}</b></td><td>${T_.n}</td><td>${(T_.tot / 1000).toFixed(1)}</td><td>${sbar(T_.kg, T_.tot, COL)}</td><td>${pct(T_.kg[LAST], T_.tot)}%</td></tr>`).join("")
+          + (no.length ? `<tr><td colspan="5" class="rns"><b>${esc(t.rnotst)}:</b> ${no.map(([g, T_]) => `${esc(g)} <small>(${T_.n})</small>`).join(" · ")}</td></tr>` : ""); })()}</tbody></table>
+    ${D.plt ? `<h2>${esc(t.tP)}</h2><div class="rcard">${sbar(D.pl, D.plt, PCOL)}<div class="rleg">${t.PS.map((n, i) => `<span><i style="background:${PCOL[i]}"></i>${esc(n)} <b>${D.pl[i]}</b></span>`).join("")}</div></div>` : ""}
+    <h2>${esc(t.nlg)}</h2>${D.needs.length ? `<div class="rneeds">${D.needs.map(({l, n}) => `<div class="rn n${n.lvl}"><b>${esc(l.mark)}</b><span>${esc(l.sec)}</span><div>${esc([...(n.parts || []), n.why, n.txt].filter(Boolean).join(" · "))}</div><small>${esc(n.by || "")} · ${esc(when(n.at))}${n.seen ? " · ✓ " + esc(t.nseen) : ""}</small></div>`).join("")}</div>` : `<div class="rno">${esc(t.rnone)}</div>`}
+    <h2>${esc(t.rway)}</h2>${D.onway.length ? `<table class="rtab"><thead><tr><th>${esc(t.rmark)}</th><th>${esc(t.rsec)}</th><th>${esc(t.mpf)}</th><th>${esc(t.rstat)}</th></tr></thead><tbody>${D.onway.map((l) => { const b = l.m.bar[0];
+      return `<tr><td><b>${esc(l.mark)}</b>${l.q > 1 ? ` ×${l.q}` : ""}</td><td>${esc(l.sec)}</td><td>${esc(b[0])} · ${mlen(b[1])} m</td><td><i class="rdot" style="background:${COL[shown(l)]}"></i>${esc(t.S[shown(l)])}</td></tr>`; }).join("")}</tbody></table>` : `<div class="rno">${esc(t.rnoway)}</div>`}
+    <div class="rfoot"><span>FABRICATION-REPORT-${esc(JOB.job)}</span><span>V1.0 ${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getFullYear()).slice(2)}</span><span>Blackbird Industries</span></div>
+  </div>`;
+  const m = $("#repm"); m.innerHTML = h; m.hidden = false; m.scrollTop = 0; document.body.classList.add("reping");
+  m.onclick = (e) => { const b = e.target.closest("[data-r]"); if (!b) return; if (b.dataset.r === "x") { m.hidden = true; m.innerHTML = ""; document.body.classList.remove("reping"); } if (b.dataset.r === "print") window.print(); };
+}
+function kitModal(l, t, force) {                                   // "what it takes" opens in the middle of the screen
+  const m = $("#kitm"); if (!l || KIT !== l.id) { m.hidden = true; m.innerHTML = ""; m.dataset.key = ""; return; }
+  const key = l.id + JSON.stringify(st[NK(l)] || null) + JSON.stringify(st[l.id] || null) + L;
+  if (!force && !m.hidden && m.dataset.key === key) return;             // nothing changed: keep what is being typed
+  m.dataset.key = key; m.hidden = false;
+  m.innerHTML = `<div class="kbox"><button class="kx" data-k="x" aria-label="Close">×</button>${canWrite ? `<button class="kx kmv" data-k="mv" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>` : ""}${kitHtml(l, t)}${needHtml(l, t)}</div>`;
+  const tx = $("#ntxt"); if (tx) tx.oninput = () => { if (NF) NF.txt = tx.value; };
+  m.onclick = (e) => { if (needClick(l, e)) return; const b = e.target.closest("[data-a],[data-k]");
+    if (e.target === m || (b && b.dataset.k === "x")) { KIT = null; NF = null; render(); return; }
     if (b && b.dataset.k === "mv") { KIT = null; moveTo(true, l.mark); return; }
     if (b && (b.dataset.a === "kshare" || b.dataset.a === "kcopy")) kitSend(l, b.dataset.a === "kshare"); };
 }
@@ -851,7 +1000,7 @@ async function start3d() {
     MAT = {s: COL.map((c) => lam(c)), sel: COL.map((c) => lam(c, GL)), w: COL.map((c) => lam(c, {transparent: true, opacity: 0.55})), wsel: COL.map((c) => lam(c, {transparent: true, opacity: 0.8, ...GL})), mod: lam(MODC), modSel: lam(MODC, GL),
       s0: lam(0xA9AEA7, {transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide}),
       s0sel: lam(0xA43BD6, {emissive: 0x3a0f55}),
-      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false}), cat: CCOL.map((c) => lam(c)), catSel: CCOL.map((c) => lam(c, GL)), hit: lam(0xA43BD6, {emissive: 0x3a0f55}),
+      far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false}), cat: CCOL.map((c) => lam(c)), catSel: CCOL.map((c) => lam(c, GL)), hit: lam(0xA43BD6, {emissive: 0x3a0f55}), nyel: lam(0xF2C200, {emissive: 0x4a3a00}), nred: lam(0xE02424, {emissive: 0x4a0808}),
       ghost: lam(0x8E9390, {transparent: true, opacity: 0.22, depthWrite: false})};
     const size = () => { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     size(); new ResizeObserver(size).observe(wrap);
@@ -866,6 +1015,7 @@ async function start3d() {
       if (hit) select(hit.object.userData.id, false); else { sel = null; render(); }
     });
     $("#fit").onclick = () => { sel = null; render(); fitAll(); };
+    $("#rep").onclick = () => { if (M) openReport(); };
   }
   scene = new THREE.Scene(); OV.clear();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-30, -40, 60); scene.add(sun);
@@ -883,6 +1033,17 @@ async function start3d() {
   const boxOf = (list) => { const b = new THREE.Box3(), p = new THREE.Vector3(); for (const im of list) for (const t of im.userData.inst) b.expandByPoint(p.set(t[9], t[10], t[11]));
     return b.isEmpty() ? new THREE.Box3(new THREE.Vector3(), new THREE.Vector3(1, 1, 1)) : b; };
   fitAll = () => look(boxOf(objs.filter((o) => inSec(o.userData))), 0.62);
+  snap = (sc, cat) => {                                     // a picture for the report: the model as drawn for that section (whole job if ""), coloured by step or category
+    const keep = {p: cam.position.clone(), tg: ctr.target.clone(), n: cam.near, f: cam.far, SEC, BYCAT, sel, HL, HLP, filter, MODE};
+    SEC = sc; BYCAT = cat; sel = null; HL = null; HLP = null; filter = "all"; MODE = "asm"; paint();
+    const sz = R.getSize(new THREE.Vector2()), pr = R.getPixelRatio(), asp = cam.aspect;   // drawn at a fixed size, whatever the screen
+    const cc = R.getClearColor(new THREE.Color()), ca = R.getClearAlpha(); R.setClearColor(0xF4F4F4, 1);   // a light background (a see-through one turns black in a JPEG)
+    R.setPixelRatio(1); R.setSize(1600, 900, false); cam.aspect = 16 / 9; cam.updateProjectionMatrix();
+    look(boxOf(objs.filter((o) => inSec(o.userData))), sc ? 0.5 : 0.55); R.render(scene, cam);
+    const url = R.domElement.toDataURL("image/jpeg", 0.88);
+    R.setClearColor(cc, ca); R.setPixelRatio(pr); R.setSize(sz.x, sz.y, false); cam.aspect = asp;
+    ({SEC, BYCAT, sel, HL, HLP, filter, MODE} = keep); cam.position.copy(keep.p); ctr.target.copy(keep.tg); cam.near = keep.n; cam.far = keep.f; cam.updateProjectionMatrix(); ctr.update(); paint();
+    return url; };
   flyToMany = (ks) => { const ims = objs.filter((x) => ks.includes(x.userData.id)); if (!ims.length) return; const b = boxOf(ims); b.expandByScalar(Math.max(...ims.map((im) => im.geometry.boundingSphere ? im.geometry.boundingSphere.radius : 1))); look(b, 0.8); };
   flyTo = (k) => { const im = objs.find((x) => x.userData.id === k); if (!im) return; const b = boxOf([im]); b.expandByScalar(im.geometry.boundingSphere ? im.geometry.boundingSphere.radius : 1); look(b, 0.9); };
   $("#load")?.remove(); paint(); fitAll();
