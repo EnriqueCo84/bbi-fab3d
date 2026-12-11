@@ -49,6 +49,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pop[hidden]{display:none}
 .kitm{position:fixed;inset:0;z-index:50;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px}.kitm[hidden]{display:none}
 .kbox{position:relative;background:var(--card);border-radius:14px;box-shadow:0 12px 40px #0004;width:min(760px,100%);max-height:86vh;overflow:auto;padding:18px 20px}
+.pbox{background:var(--card);border-radius:12px;box-shadow:0 12px 40px #0005;width:96vw;height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.pbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.pbar b{font:800 18px Montserrat,'Segoe UI',sans-serif;flex:1}.pbar span{display:flex;align-items:center;gap:6px;font-size:14px}
+.pbar button{width:38px;height:38px;border:1px solid var(--line);border-radius:19px;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
+.pscr{flex:1;overflow:auto;background:#E9EAE7;display:flex;align-items:flex-start;justify-content:safe center;padding:4px}.pscr canvas{background:#fff;box-shadow:0 2px 10px #0002}.pload{margin:auto;color:var(--grey);font-size:16px}
 .kx.kmv{right:56px;display:grid;place-items:center;padding:0;color:var(--grey)}.kx.kmv svg{width:18px;height:18px}
 .kx{position:absolute;top:10px;right:12px;width:36px;height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:22px;line-height:1;color:var(--ink)}
 .kit{}.kbox .kh{font-size:18px;padding-right:96px;margin-bottom:10px}.kh{font:700 15px Montserrat,'Segoe UI',sans-serif;margin-bottom:6px}
@@ -167,7 +171,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v37</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v38</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -192,6 +196,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
   </section>
 </main>
 <div class="kitm" id="kitm" hidden></div>
+<div class="kitm pdfm" id="pdfm" hidden></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo"></button></div>
 
 <script type="module">
@@ -258,15 +263,41 @@ const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const dwgOf = (mark) => (!DEMO && M && M.dwg && M.dwg[mark]) || null;
 const dwgBtn = (mark) => dwgOf(mark) ? `<button class="dwg" data-a="dwg" data-mk="${esc(mark)}" title="${esc(T[L].dwg)}" aria-label="${esc(T[L].dwg)}">${DOC}</button>` : "";
 const BOOKS = {};
-async function openDwg(mark) {
+async function openDwg(mark) {                            // the drawing's own sheet(s), in a window inside the app
   const d = dwgOf(mark); if (!d) return;
-  const w = window.open("", "_blank");                     // opened now, while the tap still counts, so it is not blocked
-  if (w) w.document.write(`<p style="font:16px sans-serif;padding:20px">${esc(mark)} ...</p>`);
+  pdfView(mark, null, d.p);
   try {
-    if (!BOOKS[d.b]) BOOKS[d.b] = URL.createObjectURL(new Blob([await (await G(fileUrl(d.b), {}, true)).arrayBuffer()], {type: "application/pdf"}));
-    const url = BOOKS[d.b] + "#page=" + d.p[0];
-    if (w) w.location.href = url; else location.href = url;
-  } catch (e) { if (w) w.close(); toast(T[L].nodwg); }
+    if (!BOOKS[d.b]) BOOKS[d.b] = await (await G(fileUrl(d.b), {}, true)).arrayBuffer();
+    if (PV && PV.mark === mark) pdfView(mark, BOOKS[d.b], d.p);
+  } catch (e) { pdfClose(); toast(T[L].nodwg); }
+}
+let PDFJS = null, PV = null; const PDOC = new WeakMap();
+function pdfClose() { PV = null; const m = $("#pdfm"); m.hidden = true; m.innerHTML = ""; }
+async function pdfView(mark, buf, pages) {
+  const m = $("#pdfm"), t = T[L];
+  if (!buf) { PV = {mark, pages, i: 0, z: 1};
+    m.hidden = false; m.innerHTML = `<div class="pbox"><div class="pbar"><b>${esc(mark)}</b><span id="ppg"></span><button data-pv="-" aria-label="-">−</button><button data-pv="+" aria-label="+">+</button><button data-pv="x" aria-label="Close">×</button></div><div class="pscr" id="pscr"><div class="pload">${esc(t.load.replace("model", "drawing").replace("modelo", "plano"))}</div></div></div>`;
+    m.onclick = (e) => { const b = e.target.closest("[data-pv]"); if (e.target === m || (b && b.dataset.pv === "x")) return pdfClose();
+      if (!b || !PV || !PV.doc) return; const k = b.dataset.pv;
+      if (k === "+") PV.z = Math.min(4, PV.z * 1.4); if (k === "-") PV.z = Math.max(0.5, PV.z / 1.4);
+      if (k === "<") PV.i = Math.max(0, PV.i - 1); if (k === ">") PV.i = Math.min(PV.pages.length - 1, PV.i + 1);
+      pdfDraw(); };
+    return; }
+  try {
+    if (!PDFJS) { PDFJS = await import("./vendor/pdf.min.mjs"); PDFJS.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.mjs"; }
+    let doc = PDOC.get(buf); if (!doc) { doc = await PDFJS.getDocument({data: new Uint8Array(buf.slice(0))}).promise; PDOC.set(buf, doc); }
+    if (!PV || PV.mark !== mark) return; PV.doc = doc; pdfDraw();
+  } catch (e) { pdfClose(); toast(t.nodwg); }
+}
+async function pdfDraw() {
+  const P = PV; if (!P || !P.doc) return; const box = $("#pscr"), n = P.pages.length;
+  $("#ppg").innerHTML = n > 1 ? `<button data-pv="<">‹</button> ${P.i + 1} / ${n} <button data-pv=">">›</button>` : "";
+  const pg = await P.doc.getPage(P.pages[P.i]), v1 = pg.getViewport({scale: 1});
+  const fit = Math.min((box.clientWidth - 8) / v1.width, (box.clientHeight - 8) / v1.height), sc = fit * P.z, dpr = Math.min(2, devicePixelRatio || 1);
+  const vp = pg.getViewport({scale: sc * dpr}), c = document.createElement("canvas");
+  c.width = vp.width; c.height = vp.height; c.style.width = vp.width / dpr + "px"; c.style.height = vp.height / dpr + "px";
+  await pg.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
+  if (PV !== P) return; box.innerHTML = ""; box.appendChild(c);
 }
 
 // ---------- state ----------
@@ -365,7 +396,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v37";
+const VER = "v38";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -778,7 +809,7 @@ function kitModal(l, t) {                                   // "what it takes" o
     if (b && b.dataset.k === "mv") { KIT = null; moveTo(true, l.mark); return; }
     if (b && (b.dataset.a === "kshare" || b.dataset.a === "kcopy")) kitSend(l, b.dataset.a === "kshare"); };
 }
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && KIT) { KIT = null; render(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && PV) { pdfClose(); return; } if (e.key === "Escape" && KIT) { KIT = null; render(); } });
 function popup() {                                         // no box under the 3D any more: the row does it all; only the "what it takes" window
   $("#pop").hidden = true; kitModal(LN.find((x) => x.id === sel) || null, T[L]); }
 function popupOld() {
