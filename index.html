@@ -31,10 +31,12 @@ header img{height:34px;width:auto}
 .ib svg{width:18px;height:18px}
 .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px max(3vw,14px) 0;background:#C9CCC6}
 .bar i{display:block;height:100%;transition:width .4s}
-.steps{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px max(3vw,14px) 8px;color:var(--grey);font-size:14px}
-.steps i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.steps b{color:var(--ink)}
-.steps select{height:28px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;color:var(--ink);margin-right:6px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px max(3vw,14px) 8px;color:var(--ink);font-size:16px}
+.steps .lg{display:inline-flex;align-items:center;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:16px;color:var(--ink);cursor:pointer}
+.steps .lg.on{border:2px solid var(--ink);font-weight:700}.steps .lg.off{opacity:.45}
+.steps i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:7px}
+.steps b{color:var(--ink);margin-left:5px}
+.steps select{height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;color:var(--ink);margin-right:6px}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 128px)}#list{overflow-y:auto}main.wide{grid-template-columns:minmax(0,1fr) min(64vw,980px)}}
 .v3{position:relative;height:62vh;min-height:320px;background:var(--off);border-block:1px solid var(--line)}
@@ -118,7 +120,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v19</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v20</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -147,7 +149,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="module">
 {
 const C = window.FAB_CONFIG;
-const COL = ["#C9CCC6", "#8E959B", "#7FB2E5", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
+const COL = ["#C9CCC6", "#E0529C", "#7FB2E5", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
 // the office's 3 categories: Awaiting production (not started, material ordered) · Production (cut .. galv/paint done) · Sent to site
 const CAT = (s) => s <= 1 ? 0 : s < LAST ? 1 : 2, CCOL = ["#A9AEA7", "#2F6FD6", "#19D42F"];
 let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } catch (e) {}
@@ -226,6 +228,7 @@ const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
 const WIP = [2, 3];                                        // steps that have "working on it" (cutting, fabricating)
 const wip = (l) => { const r = st[l.id], s = stage(l); return r && r.wip === s + 1 && WIP.includes(s + 1) ? s + 1 : 0; };
 const catOf = (l) => wip(l) ? 1 : CAT(stage(l));
+const passA = (l) => filter === "all" || (filter === "todo" ? stage(l) < LAST : filter === "mod" ? mod(l) : filter[0] === "c" ? catOf(l) === +filter.slice(1) : filter[0] === "w" ? wip(l) === +filter.slice(1) : stage(l) === +filter.slice(1) && !wip(l));
 // pieces of a row (a mark x5): cnt[i] = how many reached step i or later (cnt[0] = all). Kept only while some are ahead.
 const cntOf = (l) => { const r = st[l.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === COL.length) return r.cnt;
   const s = stage(l); return COL.map((_, i) => (i <= s ? l.q : 0)); };
@@ -281,7 +284,7 @@ function texts() {
   const t = T[L]; $("#hint").textContent = t.hint; $("#lang").textContent = L === "en" ? "ES" : "EN"; $("#undo").textContent = L === "en" ? "Undo" : "Deshacer";
   if ($("#load")) $("#load").textContent = t.load;
   $("#tabs").children[0].textContent = t.tA; $("#tabs").children[1].textContent = t.tP;
-  $("#flt").innerHTML = (MODE === "pl" ? [["all", t.all], ["todo", t.todo], ...t.PS.map((s, i) => ["s" + i, s])] : [["all", t.all], ["todo", t.todo], ["mod", t.modf], ...t.S.map((s, i) => ["s" + i, s])])
+  $("#flt").innerHTML = (MODE === "pl" ? [["all", t.all], ["todo", t.todo], ...t.PS.map((s, i) => ["s" + i, s])] : [["all", t.all], ["todo", t.todo], ["mod", t.modf], ...t.S.map((s, i) => ["s" + i, s]), ...WIP.map((i) => ["w" + i, t.wk[i]]), ...t.CATS.map((s, i) => ["c" + i, s])])
     .map(([v, l]) => `<option value="${v}"${v === filter ? " selected" : ""}>${esc(l)}</option>`).join("");
   if (M) $("#sec").innerHTML = [["", t.allsec], ...M.sections.map((s) => [s, s])].map(([v, l]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(l)}</option>`).join("");
 }
@@ -290,12 +293,13 @@ const PCOL = ["#C9CCC6", "#2F6FD6", "#E6A23C", "#19D42F"], PLAST = 3;
 const pstage = (p) => (st[p.id] && st[p.id].stage) || 0;
 const pnext = (p, s) => (s === 1 && !p.folded ? 3 : s + 1);
 const psteps = (p) => [1, 2, 3].filter((i) => i !== 2 || p.folded);
+const lgi = (f, sw, name, v, st = "") => `<button class="lg${filter === f ? " on" : filter !== "all" ? " off" : ""}" data-f="${f}"${st}>${sw}${esc(name)} <b>${v}</b></button>`;   // a legend item: tap to show only that
 function legend(t, n, cols, names, tot, lastI) {
   $("#cnt").innerHTML = `${n[lastI]} <span>/ ${tot} ${esc(MODE === "pl" ? t.pdone : t.back)}</span>`;
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
-  return names.map((s, i) => `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("");
+  return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v19";
+const VER = "v20";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -318,10 +322,10 @@ function renderAsm(t) {
   vis0.forEach((l) => { const w = wip(l); if (w) { nw[w] += l.q; if (CAT(w - 1) !== 1) { c3[CAT(w - 1)] -= l.q; c3[1] += l.q; } } });
   let lg = legend(t, n, COL, t.S, tot, LAST);
   if (BYCAT) { $("#bar").innerHTML = [1, 2].map((i) => `<i style="width:${tot ? 100 * c3[i] / tot : 0}%;background:${CCOL[i]}"></i>`).join("");
-    lg = t.CATS.map((s, i) => `<span><i style="background:${CCOL[i]}"></i>${esc(s)} <b>${c3[i]}</b></span>`).join(""); }
+    lg = t.CATS.map((s, i) => lgi("c" + i, `<i style="background:${CCOL[i]}"></i>`, s, c3[i])).join(""); }
   $("#steps").innerHTML = `<select id="by" aria-label="Colour"><option value="0"${BYCAT ? "" : " selected"}>${esc(t.bysteps)}</option><option value="1"${BYCAT ? " selected" : ""}>${esc(t.bycat)}</option></select>`
-    + lg + WIP.filter((i) => nw[i] && !BYCAT).map((i) => `<span><i class="wipi" style="--w:${COL[i]}"></i>${esc(t.wk[i])} <b>${nw[i]}</b></span>`).join("") + (nm ? `<span style="color:var(--mod)"><i style="background:${MODC}"></i>${esc(t.modf)} <b>${nm}</b></span>` : "");
-  const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || filter === "all" || (filter === "todo" ? stage(l) < LAST : filter === "mod" ? mod(l) : stage(l) === +filter.slice(1)));
+    + lg + WIP.filter((i) => nw[i] && !BYCAT).map((i) => lgi("w" + i, `<i class="wipi" style="--w:${COL[i]}"></i>`, t.wk[i], nw[i])).join("") + (nm ? lgi("mod", `<i style="background:${MODC}"></i>`, t.modf, nm, ' style="color:var(--mod)"') : "");
+  const vis = (HL ? LN.filter((l) => HL.has(l.id)) : vis0).filter((l) => HL || passA(l));
   let h = FOUND ? `<div class="found">${FOUND}</div>` : "", g = null;
   const gn = HL ? [] : gone();
   if (gn.length && (filter === "all" || filter === "mod"))
@@ -479,6 +483,7 @@ $("#rows").addEventListener("click", (e) => {
 });
 
 $("#flt").onchange = (e) => { filter = e.target.value; render(); };
+$("#steps").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (!b) return; filter = filter === b.dataset.f ? "all" : b.dataset.f; sel = null; texts(); render(); });
 $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.dataset.m === MODE) return; MODE = b.dataset.m; filter = "all"; HL = null; HLP = null; FOUND = ""; sel = null; OPEN = null;
   try { localStorage.setItem("bbi-mode", MODE); } catch (er) {} texts(); search($("#q").value); };
 try { MODE = localStorage.getItem("bbi-mode") === "pl" ? "pl" : "asm"; } catch (e) {}
@@ -515,7 +520,7 @@ function paint() {
     const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (HL && HL.has(l.id));
     const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP];
     overlay(me, pr ? HLP : null);
-    me.material = pr ? MAT.ghost : HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    me.material = pr ? MAT.ghost : HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 function popup() {
