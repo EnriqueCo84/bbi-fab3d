@@ -88,14 +88,15 @@ def build(path, job="", title="", lists=None):
     for x in track: by[x["mark"]].append(x)
     for mk, xs in by.items():
         x = xs[0]; inv = np.linalg.inv(x["M"])
-        V, F, o, sig, pp, nf, bar, br = [], [], 0, [], collections.defaultdict(list), 0, [], []
+        V, F, o, sig, pp, nf, bar, br, kit = [], [], 0, [], collections.defaultdict(list), 0, [], [], collections.Counter()
         for p in x["parts"]:
             m = mesh(p)
             if not m: continue
             ps = psets(p); prf = str(p.Description or p.ObjectType or "")
             if BAR.match(prf):                                       # a part cut from a bought steel length (UB, PFC, EA...): what gets ordered
                 bar.append([prf, round(float(ps.get("Length") or 0)), material(p).split("/")[-1]]); br += [nf * 3, len(m[1]) * 3]
-            ref = str(ps.get("Reference") or "").replace("(?)", "").strip()           # the part's own mark (p/242): to light up one plate
+            ref = str(ps.get("Reference") or "").replace("(?)", "").strip()
+            kit[(ref, prf, round(float(ps.get("Length") or 0)), material(p).split("/")[-1])] += 1   # what it takes to make one           # the part's own mark (p/242): to light up one plate
             if ref: pp[ref] += [nf * 3, len(m[1]) * 3]
             nf += len(m[1])
             v = (np.c_[m[0] * 1000, np.ones(len(m[0]))] @ inv.T)[:, :3]          # world mm -> main part axes mm
@@ -109,7 +110,8 @@ def build(path, job="", title="", lists=None):
                          kg=x["kg"], L=x["L"], n=len(x["parts"]),
                          sig=hashlib.sha1(json.dumps(sorted(sig)).encode()).hexdigest()[:12],
                          v=base64.b64encode(V.tobytes()).decode(), f=base64.b64encode(F.tobytes()).decode(),
-                         pp=dict(pp), bar=bar, br=br)                                # part mark -> [index start, index count, ...]
+                         pp=dict(pp), bar=bar, br=br,
+                         kit=sorted([[*k, n] for k, n in kit.items()], key=lambda r: (not BAR.match(r[1]), [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", r[0])])))                                # part mark -> [index start, index count, ...]
     track = [x for x in track if x["mark"] in marks]
     # which section each piece is in: the area of the marks that are only in one section, then each mark's
     # instances shared out to match the list's quantities (the nearest ones first)
