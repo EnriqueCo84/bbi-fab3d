@@ -36,13 +36,13 @@ header img{height:34px;width:auto}
 .steps b{color:var(--ink)}
 .steps select{height:28px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;color:var(--ink);margin-right:6px}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 128px)}#list{overflow-y:auto}main.nolist{grid-template-columns:minmax(0,1fr) 0}main.nolist #list{display:none}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 128px)}#list{overflow-y:auto}main.wide{grid-template-columns:minmax(0,1fr) min(64vw,980px)}}
 .v3{position:relative;height:62vh;min-height:320px;background:var(--off);border-block:1px solid var(--line)}
 @media(min-width:900px){.v3{height:100%;border:0;border-right:1px solid var(--line)}}
 .v3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .v3 .tools{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
 .v3 .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--grey);pointer-events:none}
-@media(max-width:899px){.v3 .hint{display:none}#tl{display:none}}
+@media(max-width:899px){.v3 .hint{display:none}#tl{display:none}body .dots{display:flex}}
 .pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px #0002}
 .pop[hidden]{display:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--grey);font-size:15px;text-align:center;padding:20px;overflow-wrap:anywhere}
@@ -66,7 +66,10 @@ h2 select{height:30px;border:1px solid var(--line);background:var(--card);border
 .next.fix{background:var(--mod);color:#fff}
 .next[disabled]{background:var(--green);color:#fff;cursor:default}
 .ro .next:not(.fix),.ro .dots button,.ro h2 select{pointer-events:none;opacity:.55}
-.dots{display:none;gap:4px;margin-top:8px}.row.open .dots{display:flex}
+.dots{display:none;gap:4px;margin-top:8px}
+body.wide .row{display:flex;align-items:center;gap:10px}body.wide .row .top{flex:0 0 330px}body.wide .row .why{flex:0 0 100%}body.wide .row{flex-wrap:wrap}
+body.wide .dots{display:flex;flex:1;margin-top:0}body.wide .dots button{height:36px;font-size:12.5px;white-space:normal;line-height:1.1}
+body.wide h2{margin-top:16px}
 .dots button{flex:1;height:30px;border:0;border-radius:6px;background:var(--line);font-size:11px;color:var(--grey);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots button.on{background:var(--c);color:#fff}
 .found{margin:8px 12px;padding:10px 12px;border-radius:10px;background:#f3e6fa;color:#4d1a66;font-size:14px;border-left:6px solid #A43BD6}
@@ -76,10 +79,10 @@ h2 select{height:30px;border:1px solid var(--line);background:var(--card);border
 .tabs button{flex:1;height:34px;border:0;border-radius:8px;background:none;font:700 14px Montserrat,'Segoe UI',sans-serif;color:var(--grey)}
 .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .chev{width:14px;height:14px;margin-right:4px;vertical-align:-1px;transition:transform .15s;color:var(--grey);flex:none}
-.row.open .chev,h2.gopen .chev{transform:rotate(90deg)}
+.chev{display:none}
 h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-align:left}
-.gsteps{display:flex;flex-wrap:wrap;gap:4px;margin:0 12px 8px;padding:8px;border-radius:10px;background:var(--off);align-items:center}
-.gsteps span{flex:1 1 100%;font-size:12px;color:var(--grey)}
+.gsteps{display:flex;flex-wrap:wrap;gap:4px;margin:0 12px 8px;padding:6px 8px;border-radius:10px;background:var(--off);align-items:center}
+.gsteps span{flex:0 0 auto;font-size:12px;color:var(--grey);margin-right:6px}
 .gsteps button{flex:1 1 auto;height:32px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:12.5px;padding:0 8px}
 .gsteps button:hover{border-color:var(--green)}
 .tag{font:700 11px 'Open Sans',sans-serif;background:#fde3b8;color:#7a4a00;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}.found{line-height:1.5}
@@ -105,7 +108,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v11</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v12</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select><span id="mdate" class="mdate"></span></div>
@@ -121,7 +124,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
     <canvas id="cv"></canvas>
     <div class="load" id="load">…</div>
     <div class="hint" id="hint"></div>
-    <div class="tools"><button class="ib" id="tl" title="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="tools"><button class="ib" id="tl" title="Show all the steps"><svg id="tlsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" id="fit" title="Fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
@@ -192,7 +195,7 @@ async function setup() {
 const fileUrl = (name) => `/sites/${SITE}/drive/root:/${encodeURIComponent(C.folder)}/${encodeURIComponent(name)}:/content`;
 
 // ---------- state ----------
-let MODE = "asm", OPENG = new Set(), PL = [], OPEN = null, Q = "", HL = null, FOUND = "", DEMO = null;   // DEMO = model loaded from a file on this PC: steps kept in this browser only
+let WIDE = false, MODE = "asm", OPENG = new Set(), PL = [], OPEN = null, Q = "", HL = null, FOUND = "", DEMO = null;   // DEMO = model loaded from a file on this PC: steps kept in this browser only
 let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all", SEC = "", sel = null, canWrite = true, polling = 0, offline = false;
 const stage = (l) => (st[l.id] && st[l.id].stage) || 0;
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
@@ -259,7 +262,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("");
 }
-const VER = "v11";
+const VER = "v12";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -308,8 +311,8 @@ function renderAsm(t) {
   $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;
 }
 function groupHead(t, gk, label, steps) {
-  const op = OPENG.has(gk);
-  return `<h2 class="${op ? "gopen" : ""}"><button class="gx" data-a="gx" data-grp="${esc(gk)}" title="${esc(t.grp)}">${CHEV}<span>${esc(label)}</span></button></h2>`
+  const op = WIDE;
+  return `<h2><span>${esc(label)}</span></h2>`
     + (op ? `<div class="gsteps"><span>${esc(t.grp)}</span>${steps.map(([i, nm]) => `<button data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(nm)}</button>`).join("")}</div>` : "");
 }
 function renderPlates(t) {
@@ -391,7 +394,7 @@ function note(s) { $("#note").textContent = s; $("#note").hidden = !s; }
 
 function act(l, a, el) {
   const t = T[L], s = stage(l), o = st[l.id] || {}, now = new Date().toISOString();
-  if (a === "see") { OPEN = OPEN === l.id ? null : l.id; select(l.id, true); return; }
+  if (a === "see") { select(l.id, true); return; }
   if (a === "next" && s < LAST) put([[l.id, rec(l, s + 1, o, false, now)]], `${l.mark} ${t.moved} ${t.S[s + 1]}`);
   if (a === "set") { const v = +el.dataset.s, ns = v === s ? v - 1 : v; put([[l.id, rec(l, ns, o, false, now)]], `${l.mark} ${t.moved} ${t.S[ns]}`); }
   if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
@@ -403,10 +406,10 @@ $("#rows").addEventListener("click", (e) => {
   if (A === "gto") { const gk = b.dataset.grp, to = +b.dataset.s; let ch;
     if (gk.startsWith("P|")) ch = PL.filter((p) => "P|" + p.sec + "|" + p.thk + "|" + p.grade === gk && pstage(p) < to && (to !== 2 || p.folded)).map((p) => [p.id, prec(p, to, st[p.id] || {}, now)]);
     else { const [sc, gp] = gk.split("|"); ch = LN.filter((l) => l.sec === sc && l.m.group === gp && stage(l) < to && !mod(l)).map((l) => [l.id, rec(l, to, st[l.id] || {}, false, now)]); }
-    OPENG.delete(gk); if (ch.length) put(ch, `${ch.length} ${t.nchg} ${(gk.startsWith("P|") ? t.PS : t.S)[to]}`); else render(); return; }
+    if (ch.length) put(ch, `${ch.length} ${t.nchg} ${(gk.startsWith("P|") ? t.PS : t.S)[to]}`); else render(); return; }
   const pr = e.target.closest("[data-p]"), pp = pr && PL.find((x) => x.id === pr.dataset.p);
   if (pp) { const s0 = pstage(pp), o = st[pp.id] || {};
-    if (A === "psee") { OPEN = OPEN === pp.id ? null : pp.id; sel = pp.id; showPlate(pp); }
+    if (A === "psee") { sel = pp.id; showPlate(pp); }
     if (A === "pnext" && s0 < PLAST) { const ns = pnext(pp, s0); put([[pp.id, prec(pp, ns, o, now)]], `${pp.mark} ${t.moved} ${t.PS[ns]}`); }
     if (A === "pset") { const v = +b.dataset.s, ns = v === s0 ? psteps(pp).filter((i) => i < v).pop() || 0 : v; put([[pp.id, prec(pp, ns, o, now)]], `${pp.mark} ${t.moved} ${t.PS[ns]}`); }
     return; }
@@ -424,8 +427,10 @@ $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.
   try { localStorage.setItem("bbi-mode", MODE); } catch (er) {} texts(); search($("#q").value); };
 try { MODE = localStorage.getItem("bbi-mode") === "pl" ? "pl" : "asm"; } catch (e) {}
 $("#steps").addEventListener("change", (e) => { if (e.target.id !== "by") return; BYCAT = e.target.value === "1"; try { localStorage.setItem("bbi-bycat", BYCAT ? "1" : ""); } catch (er) {} render(); });
-$("#tl").onclick = () => { $("#main").classList.toggle("nolist"); try { localStorage.setItem("bbi-nolist", $("#main").classList.contains("nolist") ? "1" : ""); } catch (e) {} };
-try { if (localStorage.getItem("bbi-nolist")) $("#main").classList.add("nolist"); } catch (e) {}
+function setWide(w) { WIDE = w; $("#main").classList.toggle("wide", w); document.body.classList.toggle("wide", w);
+  $("#tlsvg").innerHTML = w ? '<path d="M9 6l6 6-6 6"/>' : '<path d="M15 6l-6 6 6 6"/>';
+  try { localStorage.setItem("bbi-wide", w ? "1" : ""); } catch (e) {} render(); setTimeout(() => window.dispatchEvent(new Event("resize")), 50); }
+$("#tl").onclick = () => setWide(!WIDE);
 let qt = 0; $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => search(e.target.value), 150); });
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.target.value = ""; search(""); } });
 $("#sec").onchange = (e) => { SEC = e.target.value; sel = null; render(); fitAll(); };
@@ -548,7 +553,7 @@ async function startDemo(file) {
   await openJob(JOBS[0].job);
 }
 async function start() {
-  texts();
+  texts(); try { if (localStorage.getItem("bbi-wide")) { WIDE = true; $("#main").classList.add("wide"); document.body.classList.add("wide"); $("#tlsvg").innerHTML = '<path d="M9 6l6 6-6 6"/>'; } } catch (e) {}
   $("#demo").onclick = () => $("#demofile").click();
   $("#demofile").onchange = (e) => e.target.files[0] && startDemo(e.target.files[0]);
   $("#signin").onclick = () => msalApp.loginRedirect({scopes: SCOPES}).catch((e) => ($("#gmsg").textContent = "Sign-in error: " + (e.errorCode || e.message)));
