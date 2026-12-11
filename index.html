@@ -80,6 +80,9 @@ body.wide .dots{display:flex;flex:1;margin-top:0}body.wide .dots button{height:3
 body.wide h2{margin-top:16px}
 .dots button{flex:1;height:30px;border:0;border-radius:6px;background:var(--line);font-size:11px;color:var(--grey);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots button.on{background:var(--c);color:#fff}
+.dots button.pa{background:linear-gradient(90deg,var(--w) var(--p),var(--line) var(--p));color:var(--ink);font-weight:700}
+.dots button b{font-weight:800}
+h2.gh .gpi{font:700 14px "Open Sans",sans-serif;font-style:normal;background:var(--w);color:#fff;border-radius:12px;padding:2px 10px;flex:none}
 .dots button.wip,.steps i.wipi{background:repeating-linear-gradient(135deg,var(--w) 0 6px,color-mix(in srgb,var(--w) 45%,#fff) 6px 12px);color:#fff;font-weight:700}
 .found{margin:8px 12px;padding:10px 12px;border-radius:10px;background:#f3e6fa;color:#4d1a66;font-size:14px;border-left:6px solid #A43BD6}
 @media (prefers-color-scheme:dark){.found{background:#3b2a45;color:#F4F4F4}}
@@ -122,7 +125,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v23</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v24</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -236,7 +239,7 @@ const passA = (l) => filter === "all" || (filter === "todo" ? stage(l) < LAST : 
 const cntOf = (l) => { const r = st[l.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === COL.length) return r.cnt;
   const s = stage(l); return COL.map((_, i) => (i <= s ? l.q : 0)); };
 const ahead = (l) => { const c = cntOf(l); for (let i = LAST; i > 0; i--) if (c[i] > 0 && c[i] < l.q) return [i, c[i]]; return null; };
-let GOPEN = new Set(), GSHUT = new Set();                // groups opened / closed by hand                                    // groups opened by hand (all start closed)
+let GPILL = "", GOPEN = new Set(), GSHUT = new Set();                // groups opened / closed by hand                                    // groups opened by hand (all start closed)
 let PICK = null, SURE = null, SURET = 0;                  // the "how many" row open; the group button waiting for a 2nd tap
 const mod = (l) => { const s = st[l.id]; return !!(s && s.stage >= 1 && s.sig && s.sig !== l.m.sig); };
 const inSec = (l) => !SEC || l.sec === SEC;
@@ -303,7 +306,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v23";
+const VER = "v24";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -343,16 +346,19 @@ function renderAsm(t) {
   for (const l of vis) {
     const gk = l.m.group;
     if (gk !== g) { g = gk; const gp = LN.filter((x) => inSec(x) && x.m.group === l.m.group);
+      const gc = COL.map(() => 0); gp.forEach((x) => { const c = cntOf(x); for (let i = 1; i <= LAST; i++) gc[i] += c[i] - (c[i + 1] || 0); });
+      GPILL = gc.map((v, i) => i && v ? `<em class="gpi" style="--w:${COL[i]}" title="${esc(t.S[i])}">${v}</em>` : "").join("");
       h += groupHead(t, gk, `${l.m.group} · ${gp.filter((x) => stage(x) === LAST).length}/${gp.length}`,
         t.S.slice(1).map((s, i) => [i + 1, s]), gOpen(gk, gp)); }
     if (!gOpen(gk, null)) continue;
     const s = stage(l), m = mod(l), rec = st[l.id];
-    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[s]}">
+    h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[shown(l)]}">
       <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>
         <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(WIP.includes(s + 1) && !wip(l) ? t.wk[s + 1] : t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[LAST - 1])}</button>`}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
-      <div class="dots">${t.S.slice(1).map((x, i) => `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : wip(l) === i + 1 ? "wip" : ""}" style="--w:${COL[i + 1]}" title="${esc(x)}">${esc(wip(l) === i + 1 ? t.wk[i + 1] : t.nx[i])}</button>`).join("")}</div>
+      <div class="dots">${(() => { const c = cntOf(l); return t.S.slice(1).map((x, i) => { const k = c[i + 1], pa = k > 0 && k < l.q;
+        return `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : wip(l) === i + 1 ? "wip" : pa ? "pa" : ""}" style="--w:${COL[i + 1]};--p:${Math.round(100 * k / l.q)}%" title="${esc(x)}">${esc(wip(l) === i + 1 ? t.wk[i + 1] : t.nx[i])}${l.q > 1 && k ? ` <b>${k}/${l.q}</b>` : ""}</button>`; }).join(""); })()}</div>
       ${PICK && PICK.id === l.id ? (() => { const c = cntOf(l)[PICK.step];
         return `<div class="howmany" style="--c:${COL[PICK.step]}"><b>${esc(t.S[PICK.step])} - ${esc(t.howmany)}?</b>${Array.from({length: l.q + 1}, (_, k) => `<button data-a="cnt" data-n="${k}" class="${k === c ? "on" : ""}">${k === l.q ? `${k} (${esc(t.allq)})` : k}</button>`).join("")}<button class="x" data-a="nopick">${esc(t.cancel)}</button></div>`; })() : ""}</div>`;
   }
@@ -362,7 +368,7 @@ const GA = {};                                            // groups open on thei
 function gOpen(gk, gp) { if (gp) GA[gk] = !!(Q.trim() || HL || filter !== "all" || (sel && gp.some((x) => x.id === sel))); return !GSHUT.has(gk) && (GOPEN.has(gk) || GA[gk]); }
 function groupHead(t, gk, label, steps, open) {
   const op = false;                                       // whole-group buttons hidden for now (one by one)
-  return `<h2 class="gh${open ? " op" : ""}" data-gh="${esc(gk)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(label)}</span></h2>`
+  return `<h2 class="gh${open ? " op" : ""}" data-gh="${esc(gk)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(label)}</span>${GPILL}</h2>`
     + (op ? `<div class="gsteps"><span>${esc(t.grp)}</span>${steps.map(([i, nm]) => SURE === gk + "|" + i
       ? `<button class="sure" data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(t.sure)} ${esc(nm)}</button>`
       : `<button data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(nm)}</button>`).join("")}</div>` : "");
@@ -380,6 +386,7 @@ function renderPlates(t) {
   for (const p of vis) {
     const gk = pk(p);
     if (gk !== g) { g = gk; const gp = vis0.filter((x) => pk(x) === gk);
+      GPILL = "";
       h += groupHead(t, gk, `${p.thk} mm ${p.grade.toUpperCase().startsWith("ALUM") ? "AL" : p.grade} · ${gp.reduce((a, x) => a + (pstage(x) === PLAST ? x.q : 0), 0)}/${gp.reduce((a, x) => a + x.q, 0)}`,
         [1, 2, 3].map((i) => [i, t.PS[i]]), gOpen(gk, gp)); }
     if (!gOpen(gk, null)) continue;
