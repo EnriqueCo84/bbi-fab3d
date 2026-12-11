@@ -34,6 +34,12 @@ def read_lists(folder):
             if txt in glob.glob(os.path.join(folder, "*.txt")) and fn[:-4] + ".txt" != txt: continue
             fn = txt
         m = re.search(r"Section[\s_-]*(\w+)", os.path.basename(fn), re.I)
+        if not m and "bracing" in open(fn, errors="replace").read(3000).lower():   # Tekla bracing list: the whole job
+            q = out.setdefault("*", {})
+            for l in open(fn, errors="replace"):
+                r = re.match(r"\s*(\S+/\d+)\s+.+?\s+(\d+)\s+\S+\s+\d+\s+[\d.]+\s+[\d.]+\s*$", l)
+                if r: q[r[1]] = q.get(r[1], 0) + int(r[2])
+            continue
         sec = f"Section {m.group(1)}" if m else os.path.splitext(os.path.basename(fn))[0]
         if sec in out: continue
         q = {}
@@ -68,8 +74,9 @@ def build(path, job="", title="", lists=None):
         asm.append(dict(e=a, guid=a.GlobalId, mark=raw.replace("(?)", "").strip(), old=raw.endswith("(?)"), name=str(a.Name or ""), parts=parts,
                         main=main, M=Mm, c=c, kg=round(float(d.get("Assembly/Cast unit weight") or 0), 1),
                         L=round(float(d.get("LENGTH") or 0)), steel=material(parts[0]).upper().startswith("STEEL")))
+    lists = dict(lists or {}); extra = lists.pop("*", {}); secm = set()         # whole-job lists (bracing): each piece goes to its nearest section
     if lists:
-        want = {m for q in lists.values() for m in q}
+        secm = {m for q in lists.values() for m in q}; want = secm | set(extra)
         track = [x for x in asm if x["mark"] in want]
     else:
         track = [x for x in asm if x["steel"] and "ANCHOR" not in x["name"].upper() and len(x["parts"]) >= 2]
@@ -112,7 +119,11 @@ def build(path, job="", title="", lists=None):
         lo, hi = box[s]; return float(np.linalg.norm(np.maximum(0, np.maximum(lo - c, c - hi))[:2]))
     lines, moved = collections.OrderedDict(), [0]
     for mk, xs in by.items():
-        if mk not in marks: continue
+        if mk in extra and mk not in secm and mk in marks:
+            for x in xs:
+                s = min(secs, key=lambda q: dist(x["c"], q)); lists[s][mk] = lists[s].get(mk, 0) + 1; lines.setdefault((s, mk), []).append(x)
+    for mk, xs in by.items():
+        if mk not in marks or (mk in extra and mk not in secm): continue
         need = {s: lists[s].get(mk, 0) for s in secs if lists[s].get(mk)}
         pairs = sorted((dist(x["c"], s), i, s) for i, x in enumerate(xs) for s in need)
         took = set()
