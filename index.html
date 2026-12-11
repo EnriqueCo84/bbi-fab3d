@@ -64,7 +64,8 @@ h2.gh .gchev{width:18px;height:18px;flex:none;color:var(--grey);transition:trans
 h2 span{flex:1}
 h2 select{height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:12px;width:34px;flex:none;padding:0 2px}
 .row{margin:0 12px 5px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#C9CCC6);border-radius:12px;padding:8px 8px 8px 10px}
-.row.sel{box-shadow:0 0 0 2px var(--ink) inset}
+.row.sel{box-shadow:0 0 0 3px #A43BD6 inset,0 4px 14px #A43BD640;background:#F4ECFA!important;animation:selfl 1.2s ease-out 1}
+@keyframes selfl{0%{background:#DCC2F0}100%{background:#F4ECFA}}
 .row.mod{background:var(--modbg);border-left-color:var(--mod)}
 .top{display:flex;align-items:center;gap:10px}
 .info{flex:1;cursor:pointer}
@@ -161,7 +162,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v32</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v33</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -358,7 +359,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v32";
+const VER = "v33";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -774,7 +775,7 @@ function select(k, fly) { GSHUT.clear();
   if (MODE === "mat") { const l = LN.find((x) => x.id === k); if (l && (l.m.bar || []).length && pend(l) > 0) { MATL.has(k) ? MATL.delete(k) : MATL.add(k); MATG.add(l.m.group); render(); } return; }   // steel tab: tap a piece to add it
   sel = sel === k && !fly ? null : k; render();
   if (sel && fly) flyTo(sel);
-  if (sel && !fly) { if (filter !== "all") { filter = "all"; texts(); render(); } $(`.row[data-k="${CSS.escape(sel)}"]`)?.scrollIntoView({block: "nearest", behavior: "smooth"}); }
+  if (sel && !fly) { if (filter !== "all") { filter = "all"; texts(); render(); } $(`.row[data-k="${CSS.escape(sel)}"]`)?.scrollIntoView({block: "center", behavior: "smooth"}); }
 }
 async function start3d() {
   if (!THREE) { THREE = await import("three"); OC = (await import("./vendor/OrbitControls.js")).OrbitControls; }
@@ -794,7 +795,7 @@ async function start3d() {
     const lam = (c, x = {}) => new THREE.MeshLambertMaterial({color: c, flatShading: true, ...x}), GL = {emissive: 0x555555};
     MAT = {s: COL.map((c) => lam(c)), sel: COL.map((c) => lam(c, GL)), w: COL.map((c) => lam(c, {transparent: true, opacity: 0.55})), wsel: COL.map((c) => lam(c, {transparent: true, opacity: 0.8, ...GL})), mod: lam(MODC), modSel: lam(MODC, GL),
       s0: lam(0xA9AEA7, {transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide}),
-      s0sel: lam(0x5d625e, {transparent: true, opacity: 0.9, emissive: 0x333333}),
+      s0sel: lam(0xA43BD6, {emissive: 0x3a0f55}),
       far: lam(0xC9CCC6, {transparent: true, opacity: 0.07, depthWrite: false}), cat: CCOL.map((c) => lam(c)), catSel: CCOL.map((c) => lam(c, GL)), hit: lam(0xA43BD6, {emissive: 0x3a0f55}),
       ghost: lam(0x8E9390, {transparent: true, opacity: 0.22, depthWrite: false})};
     const size = () => { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
