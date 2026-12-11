@@ -30,3 +30,10 @@ Who can change steps = who can edit that SharePoint site. Who can only look = re
 
 Make the model file with `fab3d.py` (IFC + optional section Assembly Lists) and upload it to the SharePoint folder,
 then add a line to `jobs.json`: `{"job":"1227","title":"PEPSICO-TOLSMA","file":"m1227.json"}`.
+
+## Drawings (tap a piece -> its drawing)
+
+`python tools/drawings.py m1227.json <BIM 360 download> <out>` reads the Tekla drawing PDFs (002-Assemblies for the
+assemblies, 003-Plates-&-components for the plates), finds each page's mark and writes a few PDF books
+(`d1227-1.pdf` ...) plus the model with a `dwg` index (mark -> book + pages). Upload the books and the new model to the
+same SharePoint folder. The page shows a drawing button on every piece that has one.

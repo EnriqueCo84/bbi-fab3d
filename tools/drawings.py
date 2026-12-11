@@ -1,0 +1,71 @@
+"""Drawings for BBI Fabrication 3D - one page (or a few) per mark, so tapping a piece opens its drawing.
+
+Reads the Tekla drawing PDFs downloaded from BIM 360 (002-Assemblies -> assembly marks, 003-Plates-&-components ->
+plate marks), finds the mark of each page (the job model's marks that appear most on the page; a page that shows
+several marks equally goes to all of them) and writes a few PDF "books" (under ~6 MB each, so they upload and open
+quickly) plus an index: mark -> book file + page numbers. The index goes into the job model (m1227.json) as "dwg".
+
+    python drawings.py <model.json> <bim360 download folder> <out folder> [book prefix, default d<job>]
+"""
+import collections, glob, json, os, re, sys
+import pymupdf
+
+TOK = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9]+")
+LIMIT = 6_000_000
+
+
+def pages_by_mark(model, root):
+    asm = set(model["marks"]); pl = {p["mark"] for p in model.get("plates", [])}
+    out = collections.defaultdict(list)
+    for f in sorted(glob.glob(os.path.join(root, "**", "*.pdf"), recursive=True)):
+        rel = os.path.relpath(f, root).replace("\\", "/")
+        kind = asm if re.search(r"(^|/)002-Assemblies/", rel) else pl if re.search(r"(^|/)003-Plates", rel) else None
+        if kind is None: continue
+        d = pymupdf.open(f)
+        for i, pg in enumerate(d):
+            c = collections.Counter(t for t in TOK.findall(pg.get_text()) if t in kind)
+            if not c: continue
+            top = c.most_common(1)[0][1]
+            for mk, n in c.items():
+                if n == top: out[mk].append((f, i))
+    return out
+
+
+def build(model_path, root, out_dir, prefix=None):
+    model = json.load(open(model_path, encoding="utf-8"))
+    prefix = prefix or "d" + str(model.get("job", ""))
+    pm = pages_by_mark(model, root)
+    os.makedirs(out_dir, exist_ok=True)
+    order = [m for m in model["marks"] if m in pm] + [p["mark"] for p in model.get("plates", []) if p["mark"] in pm and p["mark"] not in model["marks"]]
+    books, index, cur, n, src = [], {}, None, 0, {}
+
+    def close():
+        nonlocal cur
+        if cur is not None and len(cur):
+            fn = f"{prefix}-{len(books) + 1}.pdf"
+            cur.save(os.path.join(out_dir, fn), garbage=4, deflate=True)
+            books.append(fn)
+        cur = None
+
+    for mk in order:
+        if cur is None: cur = pymupdf.open(); size = 0
+        first = len(cur)
+        for f, i in pm[mk]:
+            if f not in src: src[f] = pymupdf.open(f)
+            cur.insert_pdf(src[f], from_page=i, to_page=i)
+        size = len(cur.tobytes(garbage=1)) if len(cur) % 20 == 0 else size
+        index[mk] = {"b": len(books), "p": list(range(first + 1, len(cur) + 1))}
+        if size > LIMIT: close()
+    close()
+    for mk in index: index[mk]["b"] = books[index[mk]["b"]]
+    model["dwg"] = index
+    return model, books
+
+
+if __name__ == "__main__":
+    mp, root, out = sys.argv[1:4]
+    model, books = build(mp, root, out, sys.argv[4] if len(sys.argv) > 4 else None)
+    json.dump(model, open(os.path.join(out, os.path.basename(mp)), "w"), separators=(",", ":"))
+    asm = sum(1 for m in model["marks"] if m in model["dwg"]); pl = sum(1 for p in model.get("plates", []) if p["mark"] in model["dwg"])
+    print(f"{asm}/{len(model['marks'])} assembly marks and {pl}/{len(model.get('plates', []))} plates with a drawing; books:",
+          ", ".join(f"{b} {os.path.getsize(os.path.join(out, b)) // 1024} KB" for b in books))
