@@ -122,7 +122,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v21</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v22</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -302,7 +302,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v21";
+const VER = "v22";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -336,15 +336,18 @@ function renderAsm(t) {
       <div class="mk">${esc((s.was && s.was.mark) || "?")}<span>${esc(s.sec || "")} · ${esc(t.S[s.stage])}</span></div>
       <div class="dt">${now.length ? `${esc(t.nowis)} <b>${now.map((l) => esc(l.mark)).join(", ")}</b>` : esc(t.gonet)}</div></div>
       ${now.length === 1 ? `<button class="next fix" data-a="mv" data-to="${esc(now[0].id)}">${esc(t.move)} ${esc(now[0].mark)}</button>` : `<button class="next fix" data-a="rm">${esc(t.remove)}</button>`}</div></div>`).join("");
+  const go = {}; LN.forEach((x, i) => { if (!(x.m.group in go)) go[x.m.group] = i; });   // groups by type, all sections together
+  const secTag = M.sections.length > 1 && !SEC;
+  vis.sort((a, b) => go[a.m.group] - go[b.m.group] || LN.indexOf(a) - LN.indexOf(b));
   for (const l of vis) {
-    const gk = l.sec + "|" + l.m.group;
-    if (gk !== g) { g = gk; const gp = LN.filter((x) => x.sec === l.sec && x.m.group === l.m.group);
-      h += groupHead(t, gk, `${M.sections.length > 1 && !SEC ? l.sec + " · " : ""}${l.m.group} · ${gp.filter((x) => stage(x) === LAST).length}/${gp.length}`,
+    const gk = l.m.group;
+    if (gk !== g) { g = gk; const gp = LN.filter((x) => inSec(x) && x.m.group === l.m.group);
+      h += groupHead(t, gk, `${l.m.group} · ${gp.filter((x) => stage(x) === LAST).length}/${gp.length}`,
         t.S.slice(1).map((s, i) => [i + 1, s]), gOpen(gk, gp)); }
     if (!gOpen(gk, null)) continue;
     const s = stage(l), m = mod(l), rec = st[l.id];
     h += `<div class="row${m ? " mod" : ""}${sel === l.id ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[s]}">
-      <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}</div>
+      <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>
         <div class="dt">${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${l.m.L ? ` · ${(l.m.L / 1000).toFixed(2)} m` : ""}${(() => { const a = ahead(l); return a ? ` · <span class="part">${esc(t.S[a[0]])} ${a[1]}/${l.q}</span>` : ""; })()}${rec && rec.at && (s || wip(l)) ? ` · ${esc(wip(l) ? t.wk[wip(l)] : t.S[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${dwgBtn(l.mark)}${m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(WIP.includes(s + 1) && !wip(l) ? t.wk[s + 1] : t.nx[s])}</button>` : `<button class="next" disabled>✓ ${esc(t.nx[LAST - 1])}</button>`}</div>
       ${m ? `<div class="why">${esc(t.fixq)} ${esc(why(l))}</div>` : ""}
@@ -370,15 +373,18 @@ function renderPlates(t) {
   const k = nrm(Q);
   const vis = vis0.filter((p) => (!k || nrm(p.mark).startsWith(k)) && (filter === "all" || filter === "mod" || (filter === "todo" ? pstage(p) < PLAST : pstage(p) === +filter.slice(1))));
   let h = FOUND ? `<div class="found">${FOUND}</div>` : "", g = null;
+  const pk = (x) => "P|" + x.thk + "|" + x.grade, po = {}; PL.forEach((x, i) => { if (!(pk(x) in po)) po[pk(x)] = i; });
+  const secTag = M.sections.length > 1 && !SEC;
+  vis.sort((a, b) => po[pk(a)] - po[pk(b)] || PL.indexOf(a) - PL.indexOf(b));
   for (const p of vis) {
-    const gk = "P|" + p.sec + "|" + p.thk + "|" + p.grade;
-    if (gk !== g) { g = gk; const gp = PL.filter((x) => "P|" + x.sec + "|" + x.thk + "|" + x.grade === gk);
-      h += groupHead(t, gk, `${M.sections.length > 1 && !SEC ? p.sec + " · " : ""}${p.thk} mm ${p.grade.toUpperCase().startsWith("ALUM") ? "AL" : p.grade} · ${gp.reduce((a, x) => a + (pstage(x) === PLAST ? x.q : 0), 0)}/${gp.reduce((a, x) => a + x.q, 0)}`,
+    const gk = pk(p);
+    if (gk !== g) { g = gk; const gp = vis0.filter((x) => pk(x) === gk);
+      h += groupHead(t, gk, `${p.thk} mm ${p.grade.toUpperCase().startsWith("ALUM") ? "AL" : p.grade} · ${gp.reduce((a, x) => a + (pstage(x) === PLAST ? x.q : 0), 0)}/${gp.reduce((a, x) => a + x.q, 0)}`,
         [1, 2, 3].map((i) => [i, t.PS[i]]), gOpen(gk, gp)); }
     if (!gOpen(gk, null)) continue;
     const s = pstage(p), rec = st[p.id], nx = s < PLAST ? pnext(p, s) : null;
     h += `<div class="row${sel === p.id ? " sel" : ""}${OPEN === p.id ? " open" : ""}" data-p="${esc(p.id)}" style="--c:${PCOL[s]}">
-      <div class="top"><div class="info" data-a="psee"><div class="mk">${CHEV}${esc(p.mark)}${p.q > 1 ? `<em>×${p.q}</em>` : ""}${p.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}</div>
+      <div class="top"><div class="info" data-a="psee"><div class="mk">${CHEV}${esc(p.mark)}${p.q > 1 ? `<em>×${p.q}</em>` : ""}${secTag ? `<span>${esc(p.sec)}</span>` : ""}${p.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}</div>
         <div class="dt">${esc(p.size)} · ${esc(p.comp.replace(/^#\d+\s*/, ""))}${s && rec && rec.at ? ` · ${esc(t.PS[s])} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${dwgBtn(p.mark)}${nx ? `<button class="next" data-a="pnext">→ ${esc(t.PS[nx])}</button>` : `<button class="next" disabled>✓ ${esc(t.PS[PLAST])}</button>`}</div>
       <div class="dots">${psteps(p).map((i) => `<button data-a="pset" data-s="${i}" class="${s >= i ? "on" : ""}">${esc(t.PS[i])}</button>`).join("")}</div></div>`;
