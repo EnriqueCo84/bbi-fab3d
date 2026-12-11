@@ -104,6 +104,16 @@ h2.gh .gpi{font:700 14px "Open Sans",sans-serif;font-style:normal;background:var
 .mh{display:flex;align-items:baseline;gap:8px}.mh b{font:800 18px Montserrat,'Segoe UI',sans-serif}.mh span{color:var(--grey);font-size:13px}
 .mbuy{margin-top:6px;font-size:16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.mbuy em{font-style:normal;font-weight:800;background:#EAF7E3;border-radius:6px;padding:2px 8px}.mbuy span{color:var(--grey);font-size:14px}
 .mlong{color:var(--mod);font-weight:700;margin-top:4px;font-size:14px}
+.mchips button.op{border:2px solid var(--ink)}.mchips button b{margin-left:4px}
+.mlist{margin:8px 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.mlh{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--off)}.mlh b{flex:1;font:700 15px Montserrat,'Segoe UI',sans-serif}.mlh button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:15px;background:var(--card);font-size:13px}
+.mrow{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:14px;color:var(--ink)}
+.mrow i{width:20px;height:20px;border:2px solid var(--grey);border-radius:5px;flex:none}.mrow.on i{background:#A43BD6;border-color:#A43BD6;box-shadow:inset 0 0 0 3px #fff}.mrow.on{background:#F4ECFA}
+.mrow b{font:700 15px Montserrat,'Segoe UI',sans-serif}.mrow em{font-style:normal;font-size:12px;background:var(--ink);color:var(--bg);border-radius:5px;padding:0 6px}.mrow span{color:var(--grey);flex:1}.mrow[disabled]{opacity:.5}.mrow .mdone{flex:none;color:#E0529C;font-weight:700}
+.mmore{margin-left:auto;height:30px;padding:0 14px;border:1px solid var(--line);border-radius:15px;background:var(--card);font-size:13px;font-weight:700}
+.msub{margin-top:10px;font-size:12.5px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+.mcuts div{font-size:14px;padding:3px 0}.mcuts em{font-style:normal;font-weight:800}.mcuts span{color:var(--grey);font-size:13px;margin-left:6px}
+.mone{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mone span{font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}.mone span.best{border:2px solid var(--green);font-weight:700}
+.mstk{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mstk button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:14px;color:var(--grey)}.mstk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .mpc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:13.5px;color:var(--grey)}.mpc b{color:var(--ink)}
 
 .chev{width:14px;height:14px;margin-right:4px;vertical-align:-1px;transition:transform .15s;color:var(--grey);flex:none}
@@ -141,7 +151,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v28</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v29</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -177,7 +187,7 @@ let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } ca
 const T = {
   en:{howmany:"How many",of:"of",allq:"all",cancel:"cancel",sure:"Tap again:",dwg:"Drawing",nodwg:"The drawing could not be opened",load:"Loading the model…",S:["Awaiting production","Material ordered","Material arrived","Cut","Fabricated","At galv / paint","Sent to site"],
       nx:["Material ordered","Material arrived","Cut","Fabricated","Sent to galv/paint","Sent to site"],back:"sent to site",
-      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",tM:"Steel to order",mtip:"Pick what you are going to order",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download list",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
+      CATS:["Awaiting production","Production","Sent to site"],PS:["To cut","Cut","Folded","Done"],pdone:"plates done",folds:"folds",tA:"Assemblies",tP:"Plates",kit:"What it takes",kith:"To make",kea:"each",ksend:"Send",kcopy:"Copy",kdone:"List copied - paste it in a message",kno:"not ordered",mdet:"Cuts",mcuts:"How each bar is cut",mleft:"left",mone:"With one length only (bars · offcut)",msold:"Lengths it is sold in - tap to use or not",mreset:"Default",madd:"Length in metres (e.g. 10.5)",msall:"All",msnone:"None",tM:"Steel to order",mtip:"Pick a type, then tap the pieces to buy (or tap them in the 3D)",mpend:"Not ordered yet",mall:"Everything",mbuy:"Buy",mlen:"made to length",mlong:"longer than the longest bar - check",mwaste:"offcut",mcsv:"Download list",mnone:"Nothing left to order here",mof:"pieces from",mmk:"marks",bysteps:"Colour by step",bycat:"Colour by category",allsec:"All sections",
       all:"All marks",todo:"Not back yet",modf:"To modify",gone:"Not in the model any more",grp:"Whole group to…",
       fixed:"Modified ✓",fixq:"Changed in the model:",gonet:"Already started - not in the model any more",nowis:"now it is",move:"Move to",remove:"Remove",
       ro:"View only - you can't change the steps in this SharePoint site.",offline:"Can't reach SharePoint - showing the last steps loaded",
@@ -188,7 +198,7 @@ const T = {
       hint:"Left: turn · Wheel: zoom · Wheel pressed: move · Double-click a piece: turn around it",model:"Model",ver:"page",setup:"Setup not finished: ",plate:"plate",goesin:"goes in",notin:"not in this model",nofind:"No mark found",nolist:"the list \"{0}\" is not in the SharePoint site",nofolder:"the folder \"{0}\" with jobs.json is not in the site's Documents",nosite:"the SharePoint site in config.js was not found"},
   es:{howmany:"Cuántas",of:"de",allq:"todas",cancel:"cancelar",sure:"Tocá de nuevo:",dwg:"Plano",nodwg:"No se pudo abrir el plano",load:"Cargando el modelo…",S:["Esperando producción","Material pedido","Material llegó","Cortada","Fabricada","En galv / pintura","Enviada a obra"],
       nx:["Material pedido","Material llegó","Cortada","Fabricada","Enviada a galv/pint.","Enviada a obra"],back:"enviadas a obra",
-      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",tM:"Acero a pedir",mtip:"Elegí lo que vas a pedir",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar la lista",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
+      CATS:["Esperando producción","Producción","Enviada a obra"],PS:["Por cortar","Cortada","Plegada","Lista"],pdone:"plates listas",folds:"se pliega",tA:"Ensambles",tP:"Plates",kit:"Qué lleva",kith:"Para hacer",kea:"c/u",ksend:"Mandar",kcopy:"Copiar",kdone:"Lista copiada - pegala en un mensaje",kno:"sin pedir",mdet:"Cortes",mcuts:"Cómo se corta cada barra",mleft:"sobra",mone:"Con un solo largo (barras · sobrante)",msold:"Largos en que se vende - tocá para usarlo o no",mreset:"Volver",madd:"Largo en metros (ej. 10.5)",msall:"Todas",msnone:"Ninguna",tM:"Acero a pedir",mtip:"Elegí un tipo y tocá las piezas a comprar (o tocalas en el 3D)",mpend:"Sin pedir",mall:"Todo",mbuy:"Comprar",mlen:"a medida",mlong:"más largo que la barra más larga - revisar",mwaste:"sobrante",mcsv:"Bajar la lista",mnone:"No queda nada por pedir acá",mof:"piezas de",mmk:"marcas",bysteps:"Color por paso",bycat:"Color por categoría",allsec:"Todas las secciones",
       all:"Todas las marcas",todo:"Las que faltan",modf:"A modificar",gone:"Ya no están en el modelo",grp:"Todo el grupo a…",
       fixed:"Modificada ✓",fixq:"Cambió en el modelo:",gonet:"Ya empezada - no está más en el modelo",nowis:"ahora es",move:"Pasar a",remove:"Quitar",
       ro:"Solo lectura: no tenés permiso para cambiar pasos en este sitio de SharePoint.",offline:"No se llega a SharePoint - se muestran los últimos pasos cargados",
@@ -256,7 +266,7 @@ const cntOf = (l) => { const r = st[l.id]; if (r && Array.isArray(r.cnt) && r.cn
   const s = stage(l); return COL.map((_, i) => (i <= s ? l.q : 0)); };
 const ahead = (l) => { const c = cntOf(l); for (let i = LAST; i > 0; i--) if (c[i] > 0 && c[i] < l.q) return [i, c[i]]; return null; };
 let KIT = null;                                            // the piece whose "what it takes" list is open
-let STICK = new Set(), MATSEL = new Set(), MATG = new Set(), MATALL = false;   // steel tab: pieces counted, types picked, include ordered ones
+let STICK = new Set(), MATSEL = new Set(), MATG = new Set(), MATL = new Set(), MATOPEN = new Set(), MATALL = false;   // steel tab: pieces counted, types open, rows picked, cut plans open   // steel tab: pieces counted, types picked, include ordered ones
 let XSTICK;                                    // pieces changed while a filter is on: they stay in view
 let GPILL = "", GOPEN = new Set(), GSHUT = new Set();                // groups opened / closed by hand                                    // groups opened by hand (all start closed)
 let PICK = null, SURE = null, SURET = 0;                  // the "how many" row open; the group button waiting for a 2nd tap
@@ -325,7 +335,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v28";
+const VER = "v29";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -394,15 +404,20 @@ function groupHead(t, gk, label, steps, open) {
       ? `<button class="sure" data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(t.sure)} ${esc(nm)}</button>`
       : `<button data-a="gto" data-grp="${esc(gk)}" data-s="${i}">${esc(nm)}</button>`).join("")}</div>` : "");
 }
-// steel to order: the bought lengths (UB, PFC, EA, SHS...) of the types picked, nested into stock bars
+// steel to order: the bought lengths (UB, PFC, EA, SHS...) of the pieces picked, nested into the lengths they are sold in
 const STK = {UB: [9, 10.5, 12, 13.5, 15, 16.5, 18], UC: [9, 10.5, 12, 13.5, 15, 16.5, 18], PFC: [9, 10.5, 12, 13.5, 15, 16.5, 18],
   EA: [7.5, 9, 12], UEA: [7.5, 9, 12], RHS: [8, 12], SHS: [8, 12], CHS: [6.5]}, KERF = 5;
-function stockOf(prof) {                                   // Blackbird's buying list (steel-order-optimiser); C/Z come made to length
-  const f = (prof.match(/^[A-Z]+/i) || [""])[0].toUpperCase(), d = +(prof.match(/\d+(\.\d+)?/) || [0])[0];
-  if (f === "SHS" && d <= 50 || f === "RHS" && d <= 75) return [8000];
-  return (STK[f] || []).map((x) => x * 1000);
+let MYSTK = {}; try { MYSTK = JSON.parse(localStorage.getItem("bbi-stock") || "{}"); } catch (e) {}   // lengths changed by hand, per profile (metres)
+const famOf = (pf) => (pf.match(/^[A-Z]+/i) || [""])[0].toUpperCase();
+function stockAll(pf) {                                    // the lengths a profile is sold in: Blackbird's buying list (steel-order-optimiser)
+  const f = famOf(pf), d = +(pf.match(/\d+(\.\d+)?/) || [0])[0];
+  if (f === "SHS" && d <= 50 || f === "RHS" && d <= 75) return [8];
+  return STK[f] || [];
 }
-function nest(pcs, stk) {                                   // pieces (mm) -> bars: each time the stock length that is used best
+const stockOn = (pf) => MYSTK[pf] ? MYSTK[pf].on : stockAll(pf);                       // ticked lengths (m)
+const stockList = (pf) => [...new Set([...stockAll(pf), ...((MYSTK[pf] || {}).add || [])])].sort((a, b) => a - b);
+function saveStk() { try { localStorage.setItem("bbi-stock", JSON.stringify(MYSTK)); } catch (e) {} }
+function nest(pcs, stk) {                                   // pieces (mm) -> bars [{L, cut:[...]}]: each time the stock length that is used best
   const rem = pcs.slice().sort((a, b) => b - a), bars = [], long = [];
   while (rem.length) {
     let best = null;
@@ -410,49 +425,85 @@ function nest(pcs, stk) {                                   // pieces (mm) -> ba
       if (!take.length) continue; const u = take.reduce((a, i) => a + rem[i], 0) / L;
       if (!best || u > best.u + 1e-9 || (Math.abs(u - best.u) < 1e-9 && L > best.L)) best = {L, take, u}; }
     if (!best) { long.push(rem.shift()); continue; }
-    bars.push(best.L); for (const i of best.take.reverse()) rem.splice(i, 1);
+    bars.push({L: best.L, cut: best.take.map((i) => rem[i])}); for (const i of best.take.slice().reverse()) rem.splice(i, 1);
   }
-  return {bars, long};
+  return {bars, long, bm: bars.reduce((a, b) => a + b.L, 0)};
 }
 const mlen = (mm) => (mm / 1000).toFixed(mm % 100 ? 3 : 1);
+const pend = (l) => MATALL ? l.q : l.q - cntOf(l)[1];                                    // pieces still to order
 function matData() {
   const by = new Map(), nm = new Set(); MATSEL = new Set(); let np = 0;
-  for (const l of LN) { if (!inSec(l) || !MATG.has(l.m.group) || !(l.m.bar || []).length) continue;
-    const n = MATALL ? l.q : l.q - cntOf(l)[1]; if (n <= 0) continue; MATSEL.add(l.id); nm.add(l.mark);
+  for (const l of LN) { if (!inSec(l) || !MATL.has(l.id) || !(l.m.bar || []).length) continue;
+    const n = pend(l); if (n <= 0) continue; MATSEL.add(l.id); nm.add(l.mark);
     for (const [pf, len, gr] of l.m.bar) { const k = pf + "|" + gr; if (!by.has(k)) by.set(k, {pf, gr, pcs: []}); for (let i = 0; i < n; i++) by.get(k).pcs.push(len); np += n; } }
   const out = [...by.values()].sort((a, b) => a.pf.localeCompare(b.pf, undefined, {numeric: true}));
-  for (const r of out) { r.stk = stockOf(r.pf); r.n = r.stk.length ? nest(r.pcs, r.stk) : null; r.tot = r.pcs.reduce((a, b) => a + b, 0); }
+  for (const r of out) { r.stk = stockOn(r.pf).map((x) => Math.round(x * 1000)); r.n = stockAll(r.pf).length || MYSTK[r.pf] ? nest(r.pcs, r.stk) : null; r.tot = r.pcs.reduce((a, b) => a + b, 0); }
   return {out, np, nm: nm.size};
 }
 function renderMat(t) {
   const gs = []; for (const l of LN) if (inSec(l) && (l.m.bar || []).length && !gs.includes(l.m.group)) gs.push(l.m.group);
   const {out, np, nm} = matData();
-  let h = `<div class="mtop"><div class="mtip">${esc(t.mtip)}</div><div class="mchips">${gs.map((g) => `<button data-mg="${esc(g)}" class="${MATG.has(g) ? "on" : ""}">${esc(g)}</button>`).join("")}</div>
+  const nsel = (g) => LN.filter((l) => l.m.group === g && MATSEL.has(l.id)).length;
+  let h = `<div class="mtop"><div class="mtip">${esc(t.mtip)}</div><div class="mchips">${gs.map((g) => { const k = nsel(g);
+      return `<button data-mg="${esc(g)}" class="${MATG.has(g) ? "op" : ""}${k ? " on" : ""}">${esc(g)}${k ? ` <b>${k}</b>` : ""}</button>`; }).join("")}</div>
     <div class="mtog"><button data-mall="0" class="${MATALL ? "" : "on"}">${esc(t.mpend)}</button><button data-mall="1" class="${MATALL ? "on" : ""}">${esc(t.mall)}</button>${out.length ? `<button class="mcsv" data-mcsv="1">${esc(t.mcsv)}</button>` : ""}</div></div>`;
-  if (MATG.size && !out.length) h += `<div class="empty">${esc(t.mnone)}</div>`;
+  for (const g of gs) { if (!MATG.has(g)) continue;                                      // the marks of an open type: tap the ones to buy
+    const ls = LN.filter((l) => inSec(l) && l.m.group === g && (l.m.bar || []).length);
+    h += `<div class="mlist"><div class="mlh"><b>${esc(g)}</b><button data-mgall="${esc(g)}">${esc(t.msall)}</button><button data-mgnone="${esc(g)}">${esc(t.msnone)}</button></div>`
+      + ls.map((l) => { const n = pend(l), b = l.m.bar.find((x) => x[0] === l.m.prof) || l.m.bar[0];
+        return `<button class="mrow${MATL.has(l.id) && n > 0 ? " on" : ""}" data-ml="${esc(l.id)}"${n > 0 ? "" : " disabled"}><i></i><b>${esc(l.mark)}</b>${l.q > 1 ? `<em>×${n}${n < l.q ? "/" + l.q : ""}</em>` : ""}<span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(b[0])} · ${mlen(b[1])} m${l.m.bar.length > 1 ? ` +${l.m.bar.length - 1}` : ""}</span>${n > 0 ? "" : `<span class="mdone">${esc(t.S[1])}</span>`}</button>`; }).join("") + `</div>`; }
+  if (MATL.size && !out.length) h += `<div class="empty">${esc(t.mnone)}</div>`;
   if (out.length) h += `<div class="msum">${np} ${esc(t.mof)} ${nm} ${esc(t.mmk)}</div>`;
   for (const r of out) {
-    const pc = {}; r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
+    const pc = {}, op = MATOPEN.has(r.pf); r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
     const pl = Object.entries(pc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<span>${mlen(+x)} m <b>×${q}</b></span>`).join("");
-    let buy;
-    if (r.n) { const bc = {}; r.n.bars.forEach((x) => (bc[x] = (bc[x] || 0) + 1)); const bm = r.n.bars.reduce((a, b) => a + b, 0);
+    let buy, more = "";
+    if (r.n) { const bc = {}; r.n.bars.forEach((x) => (bc[x.L] = (bc[x.L] || 0) + 1));
       buy = `<div class="mbuy"><b>${esc(t.mbuy)}:</b> ${Object.entries(bc).sort((a, b) => b[0] - a[0]).map(([x, q]) => `<em>${q} × ${mlen(+x)} m</em>`).join(" ")}`
-        + `<span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mwaste)} ${bm ? Math.round(100 * (bm - r.tot) / bm) : 0}%</span></div>`
-        + (r.n.long.length ? `<div class="mlong">${r.n.long.map((x) => mlen(x) + " m").join(", ")}: ${esc(t.mlong)}</div>` : ""); }
+        + `<span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mwaste)} ${r.n.bm ? Math.round(100 * (r.n.bm - r.tot) / r.n.bm) : 0}%</span><button class="mmore" data-mo="${esc(r.pf)}">${op ? "−" : esc(t.mdet)}</button></div>`
+        + (r.n.long.length ? `<div class="mlong">${r.n.long.map((x) => mlen(x) + " m").join(", ")}: ${esc(t.mlong)}</div>` : "");
+      if (op) {
+        const pat = {}; r.n.bars.forEach((b) => { const k = b.L + "|" + b.cut.join("+"); pat[k] = (pat[k] || {L: b.L, cut: b.cut, q: 0}); pat[k].q++; });
+        more += `<div class="msub">${esc(t.mcuts)}</div><div class="mcuts">${Object.values(pat).sort((a, b) => b.q - a.q).map((p) => { const left = p.L - p.cut.reduce((a, x) => a + x + KERF, 0);
+          return `<div><em>${p.q} ×</em> <b>${mlen(p.L)} m</b> → ${(() => { const c = {}; p.cut.forEach((x) => (c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((a, b) => b[0] - a[0]).map(([x, q]) => `${q > 1 ? q + " × " : ""}${mlen(+x)}`).join(" + "); })()} <span>${esc(t.mleft)} ${mlen(Math.max(0, left))} m</span></div>`; }).join("")}</div>`;
+        const one = stockList(r.pf).map((m) => { const L = Math.round(m * 1000), z = nest(r.pcs, [L]); return {m, n: z.bars.length, w: z.bm ? Math.round(100 * (z.bm - r.tot) / z.bm) : 0, bad: z.long.length}; }).filter((x) => !x.bad && x.n);
+        const bw = Math.min(...one.map((x) => x.w));
+        more += `<div class="msub">${esc(t.mone)}</div><div class="mone">${one.map((x) => `<span class="${x.w === bw ? "best" : ""}">${mlen(x.m * 1000)} m → <b>${x.n}</b> · ${x.w}%</span>`).join("")}</div>`
+          + `<div class="msub">${esc(t.msold)}</div><div class="mstk">${stockList(r.pf).map((m) => `<button data-stk="${esc(r.pf)}" data-m="${m}" class="${stockOn(r.pf).includes(m) ? "on" : ""}">${mlen(m * 1000)} m</button>`).join("")}<button data-stkadd="${esc(r.pf)}">+</button>${MYSTK[r.pf] ? `<button data-stkreset="${esc(r.pf)}">${esc(t.mreset)}</button>` : ""}</div>`;
+      } }
     else buy = `<div class="mbuy"><span>${(r.tot / 1000).toFixed(1)} m · ${esc(t.mlen)}</span></div>`;
-    h += `<div class="mcard"><div class="mh"><b>${esc(r.pf)}</b><span>${esc(r.gr)}</span></div>${buy}<div class="mpc">${pl}</div></div>`;
+    h += `<div class="mcard"><div class="mh"><b>${esc(r.pf)}</b><span>${esc(r.gr)}</span></div>${buy}<div class="mpc">${pl}</div>${more}</div>`;
   }
   $("#rows").innerHTML = h;
+}
+function matClick(e) {                                      // taps in the steel tab
+  const d = (s) => e.target.closest(s); let b;
+  if ((b = d("[data-mg]"))) { const g = b.dataset.mg; MATG.has(g) ? MATG.delete(g) : MATG.add(g); }
+  else if ((b = d("[data-mgall]"))) LN.forEach((l) => { if (inSec(l) && l.m.group === b.dataset.mgall && (l.m.bar || []).length && pend(l) > 0) MATL.add(l.id); });
+  else if ((b = d("[data-mgnone]"))) LN.forEach((l) => { if (l.m.group === b.dataset.mgnone) MATL.delete(l.id); });
+  else if ((b = d("[data-ml]"))) { const k = b.dataset.ml; MATL.has(k) ? MATL.delete(k) : MATL.add(k); }
+  else if ((b = d("[data-mall]"))) MATALL = b.dataset.mall === "1";
+  else if ((b = d("[data-mo]"))) { const k = b.dataset.mo; MATOPEN.has(k) ? MATOPEN.delete(k) : MATOPEN.add(k); }
+  else if ((b = d("[data-stk]"))) { const pf = b.dataset.stk, m = +b.dataset.m, on = stockOn(pf).slice(), i = on.indexOf(m);
+    if (i >= 0) { if (on.length > 1) on.splice(i, 1); } else on.push(m);
+    MYSTK[pf] = {...(MYSTK[pf] || {}), on: on.sort((a, b) => a - b)}; saveStk(); }
+  else if ((b = d("[data-stkadd]"))) { const pf = b.dataset.stkadd, v = parseFloat(String(prompt(T[L].madd, "") || "").replace(",", "."));
+    if (!(v > 0 && v < 30)) return true; const m = v > 100 ? v / 1000 : v, c = MYSTK[pf] || {on: stockOn(pf).slice()};
+    MYSTK[pf] = {add: [...new Set([...(c.add || []), m])], on: [...new Set([...c.on, m])].sort((a, b) => a - b)}; saveStk(); }
+  else if ((b = d("[data-stkreset]"))) { delete MYSTK[b.dataset.stkreset]; saveStk(); }
+  else if (d("[data-mcsv]")) { matCsv(); return true; }
+  else return false;
+  render(); return true;
 }
 function matCsv() {
   const t = T[L], {out} = matData(), rows = [["Profile", "Grade", "Length (mm)", "Qty", "Buy"]];
   for (const r of out) { const pc = {}; r.pcs.forEach((x) => (pc[x] = (pc[x] || 0) + 1));
-    const bc = {}; (r.n ? r.n.bars : []).forEach((x) => (bc[x] = (bc[x] || 0) + 1));
+    const bc = {}; (r.n ? r.n.bars : []).forEach((x) => (bc[x.L] = (bc[x.L] || 0) + 1));
     const buy = r.n ? Object.entries(bc).map(([x, q]) => `${q} x ${mlen(+x)} m`).join(" + ") : t.mlen;
     Object.entries(pc).sort((a, b) => b[0] - a[0]).forEach(([x, q], i) => rows.push([r.pf, r.gr, x, q, i ? "" : buy])); }
   const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
-  a.download = `${JOB.job} steel to order - ${[...MATG].join(", ")}${SEC ? " - " + SEC : ""}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  a.download = `${JOB.job} steel to order${SEC ? " - " + SEC : ""}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function renderPlates(t) {
   const vis0 = PL.filter((p) => !SEC || p.sec === SEC), n = [0, 0, 0, 0]; let tot = 0;
@@ -565,9 +616,7 @@ function act(l, a, el) {
   if (a === "fix") put([[l.id, rec(l, s, o, true, now)]], `${l.mark} ${t.fixed}`);
 }
 $("#rows").addEventListener("click", (e) => {
-  const mg = e.target.closest("[data-mg]"); if (mg) { const g = mg.dataset.mg; MATG.has(g) ? MATG.delete(g) : MATG.add(g); render(); return; }
-  const ma = e.target.closest("[data-mall]"); if (ma) { MATALL = ma.dataset.mall === "1"; render(); return; }
-  if (e.target.closest("[data-mcsv]")) { matCsv(); return; }
+  if (MODE === "mat" && matClick(e)) return;
   const gh = e.target.closest("h2[data-gh]"); if (gh) { const k = gh.dataset.gh; if (gOpen(k, null)) { GOPEN.delete(k); GSHUT.add(k); } else { GOPEN.add(k); GSHUT.delete(k); } render(); return; }
   const b = e.target.closest("[data-a]"); if (!b) return;
   const t = T[L], now = new Date().toISOString(), A = b.dataset.a;
@@ -632,7 +681,7 @@ function paint() {
   for (const me of objs) {
     const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (HL && HL.has(l.id));
     const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l);
-    if (MODE === "mat") { const on = MATSEL.has(l.id); overlay(me, on ? "mat" : null, br, MAT.hit); me.material = on ? MAT.ghost : MAT.far; continue; }
+    if (MODE === "mat") { const on = MATSEL.has(l.id), av = inSec(l) && br.length && MATG.has(l.m.group); overlay(me, on ? "mat" : null, br, MAT.hit); me.material = on ? MAT.ghost : av ? MAT.s0 : MAT.far; continue; }
     const bo = !pr && !HL && !BYCAT && !m && inSec(l) && passA(l) && sh >= 1 && sh <= 3 && s <= 3 && br.length;   // ordered .. cut (and fabricating): only the bought steel is coloured; the whole piece once fabricated
     if (pr) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
     else if (bo) { const w = wip(l), mt = w ? MAT.w[w] : ahead(l) ? MAT.w[sh] : (on ? MAT.sel : MAT.s)[sh]; overlay(me, "b:" + sh + (w ? "f" + w : ahead(l) ? "w" : "") + (on ? "o" : ""), br, mt); }
@@ -675,6 +724,7 @@ function popup() {
     if (a === "dwg") openDwg(e.currentTarget.dataset.mk); else act(l, a, e.currentTarget); }));
 }
 function select(k, fly) { GSHUT.clear();
+  if (MODE === "mat") { const l = LN.find((x) => x.id === k); if (l && (l.m.bar || []).length && pend(l) > 0) { MATL.has(k) ? MATL.delete(k) : MATL.add(k); MATG.add(l.m.group); render(); } return; }   // steel tab: tap a piece to add it
   sel = sel === k && !fly ? null : k; render();
   if (sel && fly) flyTo(sel);
   if (sel && !fly) { if (filter !== "all") { filter = "all"; texts(); render(); } $(`.row[data-k="${CSS.escape(sel)}"]`)?.scrollIntoView({block: "nearest", behavior: "smooth"}); }
