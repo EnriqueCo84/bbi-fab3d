@@ -48,7 +48,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--grey);font-size:15px;text-align:center;padding:20px;overflow-wrap:anywhere}
 .flt{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
 .flt input{flex:1 1 100%;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
-.flt select{flex:1;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
+.flt select{flex:1;min-width:0;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
 h2{font:700 14px Montserrat,'Segoe UI',sans-serif;margin:12px 12px 5px;display:flex;align-items:center;gap:8px;color:var(--char)}
 @media (prefers-color-scheme:dark){h2{color:var(--off)}}
 h2 span{flex:1}
@@ -118,10 +118,10 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v18</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v19</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
-  <div class="pick"><select id="job" aria-label="Job"></select><select id="sec" aria-label="Section" hidden></select><span id="mdate" class="mdate"></span></div>
+  <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
   <div class="big" id="cnt">– <span></span></div>
   <div class="who"><span id="me"></span><br><button id="lang" title="English / Español">ES</button> · <button id="out">Sign out</button></div>
 </header>
@@ -138,7 +138,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
-    <div class="flt"><div class="tabs" id="tabs"><button data-m="asm"></button><button data-m="pl"></button></div><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="flt" aria-label="Show"></select></div>
+    <div class="flt"><div class="tabs" id="tabs"><button data-m="asm"></button><button data-m="pl"></button></div><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="sec" aria-label="Section" hidden></select><select id="flt" aria-label="Show"></select></div>
     <div id="rows"></div>
   </section>
 </main>
@@ -295,7 +295,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${n[i]}</b></span>`).join("");
 }
-const VER = "v18";
+const VER = "v19";
 function render() {
   if (!M) return; const t = T[L];
   const md = M.modelDate ? new Date(M.modelDate) : null;
