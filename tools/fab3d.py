@@ -120,10 +120,10 @@ def build(path, job="", title="", lists=None):
     for x in track:
         s = [s for s in secs if x["mark"] in lists[s]]
         if len(s) == 1: only[s[0]].append(x["c"])
-    box = {s: (np.min(only[s], 0), np.max(only[s], 0)) for s in secs if only[s]}
+    pts = {s: np.array(only[s])[:, :2] for s in secs if only[s]}   # distance to the nearest piece that is only in that section (a box was thrown out by one stray piece)
     def dist(c, s):
-        if s not in box: return 1e12
-        lo, hi = box[s]; return float(np.linalg.norm(np.maximum(0, np.maximum(lo - c, c - hi))[:2]))
+        if s not in pts: return 1e12
+        return float(np.min(np.linalg.norm(pts[s] - np.asarray(c)[:2], axis=1)))
     lines, moved = collections.OrderedDict(), [0]
     for mk, xs in by.items():
         if mk in extra and mk not in secm and mk in marks:
