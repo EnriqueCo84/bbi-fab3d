@@ -264,7 +264,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v68</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v69</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -534,7 +534,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v68";
+const VER = "v69";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -1339,8 +1339,8 @@ async function start3d() {
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
       const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
       if (hit) { const id = hit.object.userData.id, ii = hit.instanceId ?? null;
-        if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); flyTo(id, ii); return; }   // another one of the same row
-        TAP3D = true; select(id, false); TAP3D = false; if (sel === id) { SELI = ii; render(); if (MODE !== "mat") flyTo(sel, ii); } }
+        if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); return; }   // another one of the same row
+        TAP3D = true; select(id, false); TAP3D = false; if (sel === id) { SELI = ii; render(); } }   // a tap in the 3D only paints it: the view stays where it is
       else if (sel && !unlay("sel")) { sel = null; SELI = null; render(); }
     });
     $("#fit").onclick = () => { sel = null; render(); fitAll(); };
