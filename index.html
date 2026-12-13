@@ -264,7 +264,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v65</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v66</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -533,7 +533,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v65";
+const VER = "v66";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -1402,13 +1402,15 @@ async function start3d() {
   flyTo = (k) => {                                          // close to the piece, isometric, always from outside the shed
     const im = objs.find((x) => x.userData.id === k); if (!im) return;
     if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-    const mx = new THREE.Matrix4(); im.getMatrixAt(0, mx); const bb = im.geometry.boundingBox.clone().applyMatrix4(mx);   // the first of its pieces
+    const mk = im.userData.mark, same = objs.filter((o) => o.userData.mark === mk && (o === im || !SEC || inSec(o.userData)));   // a mark x5: every one of them in the picture
+    const mx = new THREE.Matrix4(), bb = new THREE.Box3();
+    for (const o of same) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mx); bb.union(o.geometry.boundingBox.clone().applyMatrix4(mx)); } }
     const c = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3()), r = Math.max(0.6, z.length() / 2);
     const all = boxOf(objs.filter((o) => inSec(o.userData))), mc = all.getCenter(new THREE.Vector3()), ms = all.getSize(new THREE.Vector3());
     const ox = (c.x - mc.x) / Math.max(1, ms.x / 2), oy = (c.y - mc.y) / Math.max(1, ms.y / 2);   // which side of the shed it is on
     const sx = Math.abs(ox) > 0.15 ? Math.sign(ox) : (ox >= 0 ? 1 : -1) * (Math.abs(oy) > 0.15 ? 1 : -1), sy = Math.abs(oy) > 0.15 ? Math.sign(oy) : -1;
     const d = new THREE.Vector3(sx, sy, Math.SQRT2 * Math.tan(35.264 * Math.PI / 180)).normalize();   // isometric: 45° round, 35° up
-    const dist = Math.max(4, r / Math.sin(Math.min(cam.fov * Math.PI / 180, 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) / 2) * 1.6);
+    const dist = Math.max(4, r / Math.sin(Math.min(cam.fov * Math.PI / 180, 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) / 2) * (same.length > 1 || im.count > 1 ? 2.1 : 1.6));
     ctr.target.copy(c); cam.position.copy(c.clone().addScaledVector(d, dist)); cam.near = Math.max(0.01, dist / 300); cam.far = dist * 400; cam.updateProjectionMatrix(); ctr.update(); };
   $("#load")?.remove(); paint(); fitAll();
 }
