@@ -264,7 +264,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v66</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v67</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -301,6 +301,7 @@ const C = window.FAB_CONFIG;
 const COL = ["#C9CCC6", "#E0529C", "#13A89E", "#7FB2E5", "#8D6E63", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
 // the office's 3 categories: Awaiting production (not started, material ordered) · Production (cut .. galv/paint done) · Sent to site
 const CAT = (s) => s <= 2 ? 0 : s < LAST ? 1 : 2, CCOL = ["#A9AEA7", "#2F6FD6", "#19D42F"];
+let SELI = null, TAP3D = false, HLM = null;                   // the one piece tapped in the 3D (instance), else the whole row
 let ONLY = null;                                              // report pictures: l => {s} / {w} to draw it in that colour, null to leave it out
 let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } catch (e) {}
 const T = {
@@ -533,7 +534,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v66";
+const VER = "v67";
 function render() {
   if (!M) return; const t = T[L];
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
@@ -992,11 +993,13 @@ function overlay(me, pm, r, mat) {                          // pm: a key for wha
 }
 function paint() {
   if (!MAT) return;
-  const sm = !SEC && sel ? (LN.find((x) => x.id === sel) || {}).mark : null;    // All sections: the same mark in every section lights up
+  const sm = !SEC && sel && SELI == null ? (LN.find((x) => x.id === sel) || {}).mark : null;    // All sections: the same mark in every section lights up
+  if (HLM) HLM.visible = false;
   for (const me of objs) {
     if (ONLY) { const k = inSec(me.userData) ? ONLY(me.userData) : null; me.visible = true; overlay(me, null); me.material = k ? (k.w ? MAT.w[k.w] : MAT.s[k.s]) : MAT.far; me.userData.onlyOn = !!k; continue; }   // the shed in grey, only that step in colour
     me.visible = true;
-    const l = me.userData, s = stage(l), m = mod(l), on = sel === l.id || (sm && l.mark === sm) || (HL && HL.has(l.id));
+    const l = me.userData, s = stage(l), m = mod(l), one = SELI != null && sel === l.id, on = (sel === l.id && !one) || (sm && l.mark === sm) || (HL && HL.has(l.id));
+    if (one && HLM && SELI < me.count) { const mx = new THREE.Matrix4(); me.getMatrixAt(SELI, mx); HLM.geometry = me.geometry; HLM.matrix.copy(mx); HLM.visible = true; }   // only the piece tapped
     const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l);
     if (MODE === "mat") { const on = MATSEL.has(l.id), av = inSec(l) && br.length && MATG.has(l.m.group); overlay(me, on ? "mat" : null, br, MAT.hit); me.material = on ? MAT.ghost : av ? MAT.s0 : MAT.far; continue; }
     const bo = !pr && !HL && !BYCAT && !m && inSec(l) && passA(l) && sh >= 1 && sh <= 4 && s <= 4 && br.length;   // ordered .. cut (and fabricating): only the bought steel is coloured; the whole piece once fabricated
@@ -1295,7 +1298,7 @@ function popupOld() {
     if (a === "kshare" || a === "kcopy") { kitSend(l, a === "kshare"); return; }
     if (a === "dwg") openDwg(e.currentTarget.dataset.mk); else act(l, a, e.currentTarget); }));
 }
-function select(k, fly) { GSHUT.clear(); if (k !== sel) GOPEN.clear();   // a piece picked: only its group open
+function select(k, fly) { GSHUT.clear(); if (!TAP3D) SELI = null; if (k !== sel) GOPEN.clear();   // a piece picked: only its group open
   if (MODE === "mat") { const l = LN.find((x) => x.id === k); if (l && (l.m.bar || []).length && pend(l) > 0) { MATL.has(k) ? MATL.delete(k) : MATL.add(k); MATG.add(l.m.group); render(); } return; }   // steel tab: tap a piece to add it
   if (sel === k && !fly) { if (!unlay("sel")) { sel = null; GOPEN.clear(); render(); } return; }
   sel = k; lay("sel"); render();
@@ -1333,7 +1336,10 @@ async function start3d() {
       const r = cv.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
       const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
-      if (hit) { select(hit.object.userData.id, false); if (sel === hit.object.userData.id && MODE !== "mat") flyTo(sel); } else if (sel && !unlay("sel")) { sel = null; render(); }
+      if (hit) { const id = hit.object.userData.id, ii = hit.instanceId ?? null;
+        if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); flyTo(id, ii); return; }   // another one of the same row
+        TAP3D = true; select(id, false); TAP3D = false; if (sel === id) { SELI = ii; render(); if (MODE !== "mat") flyTo(sel, ii); } }
+      else if (sel && !unlay("sel")) { sel = null; SELI = null; render(); }
     });
     $("#fit").onclick = () => { sel = null; render(); fitAll(); };
     $("#rep").onclick = () => { if (M) openReport(); };
@@ -1348,6 +1354,7 @@ async function start3d() {
     const im = new THREE.InstancedMesh(geo(l.mark), MAT.s0, l.inst.length);
     l.inst.forEach((t, i) => { mx.set(t[0], t[3], t[6], t[9], t[1], t[4], t[7], t[10], t[2], t[5], t[8], t[11], 0, 0, 0, 1); im.setMatrixAt(i, mx); });
     im.computeBoundingSphere(); im.userData = l; scene.add(im); objs.push(im);
+    if (!HLM) { HLM = new THREE.Mesh(im.geometry, MAT.hit.clone()); HLM.material.polygonOffset = true; HLM.material.polygonOffsetFactor = -2; HLM.matrixAutoUpdate = false; HLM.visible = false; HLM.renderOrder = 3; scene.add(HLM); }
   }
   const look = (box, k) => { const c = box.getCenter(new THREE.Vector3()), r = Math.max(2, box.getSize(new THREE.Vector3()).length() * k);
     cam.position.set(c.x - r * 1.2, c.y - r * 1.35, c.z + r * 0.85); ctr.target.copy(c); cam.near = r / 300; cam.far = r * 80; cam.updateProjectionMatrix(); ctr.update(); };
@@ -1399,18 +1406,24 @@ async function start3d() {
     ({SEC, BYCAT, sel, HL, HLP, filter, MODE} = keep); cam.position.copy(keep.p); ctr.target.copy(keep.tg); cam.near = keep.n; cam.far = keep.f; cam.updateProjectionMatrix(); ctr.update(); paint();
     return url; };
   flyToMany = (ks) => { const ims = objs.filter((x) => ks.includes(x.userData.id)); if (!ims.length) return; const b = boxOf(ims); b.expandByScalar(Math.max(...ims.map((im) => im.geometry.boundingSphere ? im.geometry.boundingSphere.radius : 1))); look(b, 0.8); };
-  flyTo = (k) => {                                          // close to the piece, isometric, always from outside the shed
+  flyTo = (k, ii) => {                                      // isometric, from outside the shed; one piece (ii) or every one of that mark, filling the screen
     const im = objs.find((x) => x.userData.id === k); if (!im) return;
     if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-    const mk = im.userData.mark, same = objs.filter((o) => o.userData.mark === mk && (o === im || !SEC || inSec(o.userData)));   // a mark x5: every one of them in the picture
+    const mk = im.userData.mark, same = ii != null ? [im] : objs.filter((o) => o.userData.mark === mk && (o === im || !SEC || inSec(o.userData)));
     const mx = new THREE.Matrix4(), bb = new THREE.Box3();
-    for (const o of same) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mx); bb.union(o.geometry.boundingBox.clone().applyMatrix4(mx)); } }
-    const c = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3()), r = Math.max(0.6, z.length() / 2);
+    for (const o of same) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); for (let i = 0; i < o.count; i++) { if (ii != null && i !== ii) continue; o.getMatrixAt(i, mx); bb.union(o.geometry.boundingBox.clone().applyMatrix4(mx)); } }
+    const c = bb.getCenter(new THREE.Vector3());
     const all = boxOf(objs.filter((o) => inSec(o.userData))), mc = all.getCenter(new THREE.Vector3()), ms = all.getSize(new THREE.Vector3());
     const ox = (c.x - mc.x) / Math.max(1, ms.x / 2), oy = (c.y - mc.y) / Math.max(1, ms.y / 2);   // which side of the shed it is on
     const sx = Math.abs(ox) > 0.15 ? Math.sign(ox) : (ox >= 0 ? 1 : -1) * (Math.abs(oy) > 0.15 ? 1 : -1), sy = Math.abs(oy) > 0.15 ? Math.sign(oy) : -1;
     const d = new THREE.Vector3(sx, sy, Math.SQRT2 * Math.tan(35.264 * Math.PI / 180)).normalize();   // isometric: 45° round, 35° up
-    const dist = Math.max(4, r / Math.sin(Math.min(cam.fov * Math.PI / 180, 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect)) / 2) * (same.length > 1 || im.count > 1 ? 2.1 : 1.6));
+    const cs = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) cs.push(new THREE.Vector3(x, y, z));
+    let dist = Math.max(3, bb.getSize(new THREE.Vector3()).length());
+    const lim = ii != null ? 0.55 : 0.88;                                     // one piece: some of the shed round it; several: as big as they fit
+    for (let n = 0; n < 8; n++) {                                             // move in / out until the box fills the screen
+      ctr.target.copy(c); cam.position.copy(c.clone().addScaledVector(d, dist)); cam.near = Math.max(0.01, dist / 300); cam.far = dist * 400; cam.lookAt(c); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      let m = 0; for (const q of cs) { const p = q.clone().project(cam); m = Math.max(m, Math.abs(p.x), Math.abs(p.y)); }
+      if (!isFinite(m) || m <= 0) break; dist = Math.max(ii != null ? 3 : 2, dist * m / lim); }
     ctr.target.copy(c); cam.position.copy(c.clone().addScaledVector(d, dist)); cam.near = Math.max(0.01, dist / 300); cam.far = dist * 400; cam.updateProjectionMatrix(); ctr.update(); };
   $("#load")?.remove(); paint(); fitAll();
 }
