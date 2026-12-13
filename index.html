@@ -275,7 +275,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v77</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v78</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -415,13 +415,14 @@ let JOBS = [], JOB = null, M = null, LN = [], st = {}, ids = {}, filter = "all",
 const stage = (l) => l.mem ? Math.min(...l.mem.map(stage)) : (st[l.id] && st[l.id].stage) || 0;
 let VMAP = new Map(); const lineOf = (id) => LN.find((x) => x.id === id) || VMAP.get(id);   // a mark in several sections shows as one row (All sections)
 const WIP = [3, 5];                                        // steps that have "working on it" (cutting, fabricating)
-const wkOf = (l) => { if (l.mem || l.q <= 1) return {}; const r = st[l.id], o = (r && r.wk) || {}, c = cntOf(l), w = {};   // a mark x5: how many pieces are being cut / fabricated now
+const wkOf = (l) => { if (l.mem) { const w = {}; for (const m of l.mem) for (const [i, n] of Object.entries(wkOf(m))) w[i] = (w[i] || 0) + n; return w; }   // a row of several sections: all of theirs
+ const r = st[l.id], o = (r && r.wk) || {}, c = cntOf(l), w = {};   // a mark x5: how many pieces are being cut / fabricated now
   for (const i of WIP) { const pv = prevIn(l, i), v = Math.min(o[i] || 0, (pv ? c[pv] : l.q) - c[i]); if (v > 0) w[i] = v; } return w; };
 const pieces = (l) => { const c = cntOf(l), wk = wkOf(l), out = [];                 // each piece: the last step it has (k) and the one it is being worked on (w)
   for (let j = 0; j < l.q; j++) { let k = 0; for (let i = LAST; i >= 1; i--) if (c[i] > j) { k = i; break; } out.push({k, w: 0}); }
   for (const i of WIP) { let n = wk[i] || 0; const pv = prevIn(l, i); for (let j = 0; j < l.q && n; j++) if (out[j].k >= pv && out[j].k < i && !out[j].w) { out[j].w = i; n--; } }
   return out; };
-const wip = (l) => { if (l.mem) return Math.max(0, ...l.mem.map(wip)); if (l.q > 1) { const w = wkOf(l); return Math.max(0, ...Object.keys(w).map(Number)); } const r = st[l.id], s = stage(l); return r && r.wip === s + 1 && WIP.includes(s + 1) ? s + 1 : 0; };
+const wip = (l) => { if (l.mem) return Math.max(0, ...l.mem.map(wip)); if (l.q > 1 || (st[l.id] && st[l.id].wk)) { const w = wkOf(l); return Math.max(0, ...Object.keys(w).map(Number)); } const r = st[l.id], s = stage(l); return r && r.wip === s + 1 && WIP.includes(s + 1) ? s + 1 : 0; };
 const catOf = (l) => wip(l) ? 1 : CAT(shown(l));
 const shown = (l) => { const a = ahead(l); return a ? a[0] : stage(l); };      // a mark x5 with 4 ordered shows as ordered
 const passA = (l) => filter === "all" || STICK.has(l.id) || (filter === "need" ? !!needOf(l) : (filter === "todo" ? stage(l) < LAST : filter === "mod" ? mod(l) : filter[0] === "c" ? catOf(l) === +filter.slice(1) : filter[0] === "w" ? wip(l) === +filter.slice(1) : cntOf(l)[+filter.slice(1)] > 0));   // a step: everything that got that far (also what has gone on to galv, site...)
@@ -553,7 +554,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v77";
+const VER = "v78";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
@@ -645,7 +646,7 @@ function renderAsm(t) {
           : `<div class="kst ok rst">✓ ${esc(t.kready)}</div>`; })() : ""}
       <div class="dots">${(() => { const c = cntOf(l), ro = routeOf(l); return t.S.slice(1).map((x, i) => { if (!ro.includes(i + 1)) return ""; const k = c[i + 1], pa = k > 0 && k < l.q;
         const fn = i + 1 === 6 ? finOf(l.mark) : "";
-        return `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : wip(l) === i + 1 ? "wip" : pa ? "pa" : ""}" style="--w:${COL[i + 1]};--p:${Math.round(100 * k / l.q)}%" title="${esc(x)}">${esc(wip(l) === i + 1 ? t.wk[i + 1] : fn === "g" ? t.ngalv : fn === "p" ? t.npaint : t.nx[i])}${l.q > 1 && k ? ` <b>${k}/${l.q}</b>` : ""}${l.q > 1 && wkOf(l)[i + 1] ? ` <b>⚙${wkOf(l)[i + 1]}</b>` : ""}</button>`; }).join(""); })()}</div>
+        return `<button data-a="set" data-s="${i + 1}" class="${s >= i + 1 ? "on" : wip(l) === i + 1 ? "wip" : pa ? "pa" : ""}" style="--w:${COL[i + 1]};--p:${Math.round(100 * k / l.q)}%" title="${esc(x)}">${esc(wip(l) === i + 1 && l.q === 1 && !l.mem ? t.wk[i + 1] : fn === "g" ? t.ngalv : fn === "p" ? t.npaint : t.nx[i])}${l.q > 1 && k ? ` <b>${k}/${l.q}</b>` : ""}${l.q > 1 && wkOf(l)[i + 1] ? ` <b>⚙${wkOf(l)[i + 1]}</b>` : ""}</button>`; }).join(""); })()}</div>
       ${PICK && PICK.id === l.id ? stepPanel(l, t) : ""}</div>`;
   }
   $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;
@@ -938,7 +939,7 @@ function pcsHtml(l, t) {                                   // a mark x5: where e
   const sq = ps.length <= 40 ? ps.slice().sort((a, b) => (b.k + (b.w ? .5 : 0)) - (a.k + (a.w ? .5 : 0))).map((p) => `<i class="${p.w ? "w" : p.k ? "" : "o"}" style="--c:${COL[p.w || p.k]}"></i>`).join("") : "";
   return `<div class="pcs" title="${esc(lab)}">${sq}<span>${esc(lab)}</span></div>`; }
 function stepPanel(l, t) {                                 // a mark x5: one step, how many are to do / being done / done; buttons with a quantity
-  const S = PICK.step, c = cntOf(l), pv = prevIn(l, S), isw = WIP.includes(S) && !l.mem, w = isw ? (wkOf(l)[S] || 0) : 0;
+  const S = PICK.step, c = cntOf(l), pv = prevIn(l, S), isw = WIP.includes(S), w = isw ? (wkOf(l)[S] || 0) : 0;
   const reach = pv ? c[pv] : l.q, ready = Math.max(0, reach - c[S] - w), later = l.q - reach, room = l.q - c[S] - w;
   const box = (lab, n, cls, minus) => `<div class="spn ${cls}"><span>${esc(lab)}</span><b>${n}${minus && n ? ` <button data-a="${minus}" aria-label="−1">−</button>` : ""}</b></div>`;
   const row = (lab, a, all, go) => `<div class="spr"><span>${esc(lab)}</span><button data-a="${a}" data-n="1">+1</button>${all > 5 ? `<button data-a="${a}" data-n="5">+5</button>` : ""}<button data-a="${a}" data-n="${all}">${esc(t.allq)} ${all}</button><input type="number" min="1" max="${all}" inputmode="numeric" placeholder="n.º"><button class="go" data-a="${a}" data-n="in">OK</button></div>`;
@@ -951,7 +952,15 @@ function act(l, a, el) {
   const qn = () => { const v = el.dataset.n === "in" ? parseInt((el.closest(".spr")?.querySelector("input") || {}).value || "0", 10) : +el.dataset.n; return Math.max(0, v || 0); };
   if (l.mem) {                                              // one mark in several sections: the count is shared out over the sections
     const m0 = l.mem[0];
-    if (a === "pfin" || a === "pdm") { const c = cntOf(l)[PICK.step], k = a === "pdm" ? c - 1 : c + qn(); act(l, "cnt", {dataset: {n: String(Math.min(l.q, Math.max(0, k)))}}); return; }
+    if (["pst", "pfin", "pwm", "pdm"].includes(a)) { const S = PICK.step, isw = WIP.includes(S); let n = a === "pwm" || a === "pdm" ? 1 : qn(); if (!n) return;   // shared out over the sections
+      const ch = new Map(), cur = (m) => ch.get(m.id) ? {c: (ch.get(m.id).cnt || COL.map((_, i) => (i <= ch.get(m.id).stage ? m.q : 0)))[S], w: (ch.get(m.id).wk || {})[S] || 0} : {c: cntOf(m)[S], w: wkOf(m)[S] || 0};
+      const fin = (m, k) => { const {c, w} = cur(m), r = cntRec(m, S, c + k, now); if (isw) { const nw = {...(r.wk || {})}, left = Math.max(0, w - k); if (left) nw[S] = left; else delete nw[S]; if (Object.keys(nw).length) r.wk = nw; else delete r.wk; } ch.set(m.id, r); };
+      if (a === "pst") for (const m of l.mem) { if (!n) break; const {c, w} = cur(m), k = Math.min(n, m.q - c - w); if (k > 0) { ch.set(m.id, wkRec(m, S, k, now)); n -= k; } }
+      if (a === "pwm") { const m = l.mem.find((x) => (wkOf(x)[S] || 0) > 0); if (m) ch.set(m.id, wkRec(m, S, -1, now)); }
+      if (a === "pdm") { const m = [...l.mem].reverse().find((x) => cntOf(x)[S] > 0); if (m) ch.set(m.id, cntRec(m, S, cntOf(m)[S] - 1, now)); }
+      if (a === "pfin") { for (const m of l.mem) { if (!n) break; const k = Math.min(n, cur(m).w); if (k > 0) { fin(m, k); n -= k; } }   // the ones being worked on first
+        for (const m of l.mem) { if (!n) break; const {c} = cur(m), k = Math.min(n, m.q - c); if (k > 0) { fin(m, k); n -= k; } } }
+      if (ch.size) put([...ch.entries()], `${l.mark}: ${a === "pst" || a === "pwm" ? t.wk[S] : t.S[S]}`); return; }
     if (a === "see") { select(m0.id, true); return; }
     if (a === "kit") { KQ = false; NF = null; KIT = KIT === l.id ? null : l.id; select(m0.id, true); return; }
     if (a === "miss") { KQ = true; NF = {id: l.id, parts: new Set(kitRows(l).filter((r) => r.ok === false).map((r) => r.ref)), why: "", lvl: 1, txt: "", to: ""}; KIT = l.id; select(m0.id, true); return; }
