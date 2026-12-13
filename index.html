@@ -157,6 +157,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pipe{display:flex;gap:4px;margin-top:8px}.pipe .pc{flex:1;min-width:0;border:2px solid transparent;border-radius:8px;background:var(--w);color:#fff;padding:3px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15;font-family:Montserrat,'Segoe UI',sans-serif}
 .pipe .pc b{font-size:17px;font-weight:800}.pipe .pc span{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pipe .pc em{font-style:normal;font-size:10px;font-weight:700;margin-top:1px;padding:0 4px;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 3px,rgba(255,255,255,.25) 3px 6px);color:var(--ink)}
 .ptot{margin-top:4px;font-size:11.5px;color:var(--grey);line-height:1.35}.ptot span{white-space:nowrap}.ptot b{color:var(--ink);font-weight:700}.ptot .ok b{color:#0f9a22}
+.pipe .pc i.pv{font-style:normal;font-size:10px;font-weight:700;opacity:.9}.pipe .pc.z.ps{background:color-mix(in srgb,var(--w) 16%,#fff);color:var(--ink);opacity:1}.pipe .pc.ps b{color:var(--grey);font-weight:600}.pipe .pc.ps i.pv{color:var(--ink)}
 .pipe .pc.z{background:var(--line);color:var(--grey);cursor:default;opacity:.6}.pipe .pc.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.pipe .pc:first-child:not(.z){color:var(--ink)}
 .spanel.pp .sph span{font-size:14px;color:var(--grey);margin-left:6px}.ppr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,#fff);margin-top:8px}
 .ppr.wk{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#fff) 0 8px,color-mix(in srgb,var(--c) 10%,#fff) 8px 16px)}.ppr span{font:700 14px Montserrat,sans-serif;color:var(--ink)}.ppr b{font:800 22px Montserrat,sans-serif;min-width:28px;text-align:center}
@@ -286,7 +287,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v87</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v88</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -565,7 +566,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v87";
+const VER = "v88";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
@@ -656,7 +657,7 @@ function renderAsm(t) {
         if (stage(l) >= 5) return `<div class="kst ok rst">✓ ${esc(t.kfabd)}</div>`;
         return miss.length ? `<div class="kst no rst"><span>✗ ${esc(t.kmiss)}: ${miss.map((r) => `${esc(r.ref)} → ${esc(r.nx)}`).join(" · ")}</span>${canWrite && !needOf(l) ? `<button data-a="miss">${BELL}${esc(t.kaskm)}</button>` : ""}</div>`
           : `<div class="kst ok rst">✓ ${esc(t.kready)}</div>`; })() : ""}
-      ${mod(l) ? oldDots(l, t, s) : `<div class="pipe">${pipeHtml(l, t)}</div>${pipeTot(l, t)}`}
+      ${mod(l) ? oldDots(l, t, s) : `<div class="pipe">${pipeHtml(l, t)}</div>`}
       ${PICK && PICK.id === l.id ? (PICK.col != null ? pipePanel(l, t) : stepPanel(l, t)) : ""}</div>`;
   }
   $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;
@@ -961,8 +962,10 @@ function pipeTot(l, t) {                                    // totals so far: ho
   const n = pieces(l).length; if (n < 2) return ""; const R = routeOf(l), c = cntOf(l);
   return `<div class="ptot">${esc(t.totof.replace("{n}", n))} ${R.map((i, j) => { const v = Math.min(n, Math.max(...R.slice(j).map((x) => c[x] || 0))); return `<span${v === n ? ' class="ok"' : ""}>${esc(i === 6 ? (finOf(l.mark) === "p" ? t.totp : t.totg) : t.tot[i])} <b>${v}</b></span>`; }).join(" · ")}</div>`; }
 function pipeHtml(l, t) {
-  return pipeCols(l).map((k) => { const z = !k.at && !k.w, on = PICK && PICK.id === l.id && PICK.col === k.i;
-    return `<button data-a="pip" data-i="${k.i}" class="pc${z ? " z" : ""}${on ? " on" : ""}" style="--w:${COL[k.i]}"${z ? " disabled" : ""}><b>${k.at}</b><span>${esc(PK(t, l, k.i))}</span>${k.w ? `<em>⚙ ${k.w} ${esc(t.wk[k.i].toLowerCase())}</em>` : ""}</button>`; }).join(""); }
+  const R = routeOf(l), c = cntOf(l), n = pieces(l).length;
+  const cum = (i) => { const j = R.indexOf(i); return j < 0 ? 0 : Math.min(n, Math.max(...R.slice(j).map((x) => c[x] || 0))); };   // how many ever reached this step
+  return pipeCols(l).map((k) => { const v = k.i ? cum(k.i) : 0, z = !k.at && !k.w, ps = z && v > 0, on = PICK && PICK.id === l.id && PICK.col === k.i;
+    return `<button data-a="pip" data-i="${k.i}" class="pc${z ? " z" : ""}${ps ? " ps" : ""}${on ? " on" : ""}" style="--w:${COL[k.i]}"${z ? " disabled" : ""} title="${v ? esc(t.totof.replace("{n}", n) + " " + v) : ""}"><b>${k.at}</b><span>${esc(PK(t, l, k.i))}</span>${v ? `<i class="pv${v === n ? " all" : ""}">✓ ${v}</i>` : ""}${k.w ? `<em>⚙ ${k.w} ${esc(t.wk[k.i].toLowerCase())}</em>` : ""}</button>`; }).join(""); }
 function pipePanel(l, t) {                                  // a step tapped: what you can do with the pieces there
   const k = pipeCols(l).find((x) => x.i === PICK.col); if (!k) return "";
   const n = Math.max(1, Math.min(k.at, PICK.n || k.at)), nxW = k.nx != null && WIP.includes(k.nx);
