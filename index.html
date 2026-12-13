@@ -179,7 +179,7 @@ h2.gh .gmv{flex:none;width:34px;height:34px;border:1px solid var(--line);border-
 #pfl[hidden]{display:none}#pfl{display:flex;gap:6px;flex:0 0 100%}#pfl select.on{border-color:var(--green);background:#EAF7E3;font-weight:700}
 .flt select{flex:1;min-width:0;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
 h2{font:700 14px Montserrat,'Segoe UI',sans-serif;margin:12px 12px 5px;display:flex;align-items:center;gap:8px;color:var(--char)}
-h2.gh{font-size:18px;margin:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;user-select:none}
+h2.gh{position:sticky;top:var(--flth,0px);z-index:1;box-shadow:0 -9px 0 var(--bg);font-size:18px;margin:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;user-select:none}
 h2.gh .gchev{width:18px;height:18px;flex:none;color:var(--grey);transition:transform .15s}h2.gh.op .gchev{transform:rotate(90deg)}
 @media (prefers-color-scheme:dark){h2{color:var(--off)}}
 h2 span{flex:1}
@@ -285,7 +285,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v83</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v84</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -564,7 +564,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v83";
+const VER = "v84";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
@@ -595,6 +595,7 @@ function render() {
   $("#pfl").hidden = MODE !== "pl";
   if (MODE === "pl") renderPlates(t); else renderAsm(t);
   paint(); popup(); fitMain(); hbell();
+  const fl = $(".flt"); if (fl) document.documentElement.style.setProperty("--flth", fl.offsetHeight + "px");   // group titles stay under the search bar while scrolling
 }
 function fitMain() {                                       // the 3D and the list fill the screen below the bars, so the piece box at the bottom of the 3D is always in view
   const m = $("#main"); if (innerWidth < 900) { m.style.height = ""; return; }
