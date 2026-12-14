@@ -287,7 +287,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v93</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v94</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -527,7 +527,7 @@ function search(q) { GSHUT.clear();
   let parts = Object.entries(M.parts || {}).filter(([pm]) => !asm.has(pm) && nrm(pm) === k);
   if (parts.some(([pm]) => exact(pm))) parts = parts.filter(([pm]) => exact(pm));
   if (!parts.length && !hit.length && /[a-z]{3}/i.test(Q)) {                         // words: clip, sliding door, painted... (type, name, drawing title, finish, plates' folder)
-    const ws = Q.toLowerCase().split(/\s+/).filter(Boolean), hay = (l) => [l.mark, l.m.group, l.m.name, l.m.prof, ...dinf(l.mark), ...(PLBY.get(l.sec + "|" + l.mark) || []).map((p) => p.comp)].join(" ").toLowerCase();
+    const ws = Q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.length > 4 ? w.replace(/(es|s)$/, "") : w), hay = (l) => [l.mark, l.m.group, l.m.name, l.m.prof, ...dinf(l.mark), ...(PLBY.get(l.sec + "|" + l.mark) || []).map((p) => p.comp)].join(" ").toLowerCase();
     const kh = LN.filter((l) => !isPl(l) && ws.every((w) => hay(l).includes(w)));
     if (kh.length) { HL = new Set(kh.map((l) => l.id)); FOUND = `<b>“${esc(Q)}”</b> · ${new Set(kh.map((l) => l.mark)).size} ${esc(t.rmk)}`; if (SEC && !kh.some((l) => l.sec === SEC)) { SEC = ""; texts(); }
       render(); flyToMany([...HL]); return; } }
@@ -567,7 +567,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v93";
+const VER = "v94";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
