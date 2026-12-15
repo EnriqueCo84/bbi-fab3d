@@ -67,7 +67,9 @@ function blTap(ray, e) {                                          // a tap in th
     if (!pm && !Object.keys(pp).length) pm = [...info.pms][0];
     if (!pm || !info.pms.has(pm)) continue;                   // a plate or a C-section of the mark: look behind it
     const ii = h.instanceId ?? null;
-    if (BLS.multi || (e && (e.ctrlKey || e.metaKey || e.shiftKey))) {   // several: each tap adds or takes out one piece
+    const key = e && (e.ctrlKey || e.metaKey || e.shiftKey);
+    if (BLS.multi && !key) { BLS.multi = false; BLS.ms.clear(); BLS.sel = null; BLS.one = null; }   // a plain tap: back to one piece
+    if (key) {   // several: each tap adds or takes out one piece
       if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); BLS.sel = null; BLS.one = null; }
       const k = l.id + "|" + ii + "|" + pm; if (BLS.ms.has(k)) BLS.ms.delete(k); else blMsAdd(l.id, ii, pm);
       BLS.spm = pm; BLS.scroll = true; render(); return; }
@@ -115,7 +117,7 @@ function blList() {                                           // like the 3D scr
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let h = `<div class="bm-head"><div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div>
     <div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}</div>
-    <div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}${canWrite ? `<button class="bm-mul${BLS.multi ? " on" : ""}" data-bmm="1" title="${es ? "Seleccionar varias (o Ctrl + clic en el 3D)" : "Select several (or Ctrl + click in the 3D)"}">☑ ${es ? "Varias" : "Several"}</button>` : ""}</div></div>`;
+    <div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const pfs = [...new Set(show.map((p) => p.pf))], many = q || pfs.length === 1;
   for (const pf of pfs) {
     const g = show.filter((x) => x.pf === pf), all = ps.filter((x) => x.pf === pf), op = many || BLS.open.has(pf);
@@ -130,7 +132,7 @@ function blList() {                                           // like the 3D scr
       ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; } }
   if (!show.length) h += `<div class="blempty">${esc(BLS.st === "t" ? t.blalldone : t.blnone)}</div>`;
   if (BLS.multi) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
-    h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Tocá piezas en el 3D o filas de la lista" : "Tap pieces in the 3D or rows in the list")}</span>${n ? `<button class="bm-mz" data-bmz="1">${es ? "Limpiar" : "Clear"}</button><button class="bm-mx" data-bmx="1">✓ ${es ? "Cortar" : "Cut"} ${n}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
+    h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Ctrl + clic en el 3D o en la lista para sumar piezas" : "Ctrl + click in the 3D or the list to add pieces")}</span>${n ? `<button class="bm-mx" data-bmx="1">✓ ${es ? "Cortar" : "Cut"} ${n}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
   $("#rows").innerHTML = h;
   if (BLS.scroll) { BLS.scroll = false; const r = BLS.multi && BLS.spm ? $(`#rows .bm-r[data-bmp="${CSS.escape(BLS.spm)}"]`) : $("#rows .bm-r.on"); let sc = r && r.parentElement;   // only the list moves, never the page
     while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
@@ -149,7 +151,9 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.t
   if (b.dataset.bmf) { blFly(b.dataset.bmf); return; }
   if (b.dataset.bmn) { BL = {sel: b.dataset.bmn, all: false, q: "", n: 1, follow: false, pos: 0, play: false, sim: true, pv: true, dat: false}; BLSEC = SEC; const m = $("#blm"); m.hidden = false; document.body.classList.add("bling"); blRender(); return; }
   if (b.dataset.bmc) { const p = P(b.dataset.bmc); if (p && canWrite) blCut(p, 1); return; }
-  if (b.dataset.bmp && BLS.multi) { const P = P_(b.dataset.bmp); if (P) blMsRow(P); render(); return; }
+  if (b.dataset.bmp && (e.ctrlKey || e.metaKey || e.shiftKey)) { const P = P_(b.dataset.bmp);   // Ctrl / Shift + click: the row's pieces into the selection
+    if (P) { if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.sel && BLS.sel !== P.pm) { const S = P_(BLS.sel); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); else if (S) blMsRow(S); } BLS.sel = null; BLS.one = null; } blMsRow(P); } render(); return; }
+  if (b.dataset.bmp && BLS.multi) { BLS.multi = false; BLS.ms.clear(); }
   if (b.dataset.bmp) blFly(b.dataset.bmp); }, true);   // like the 3D screen: a row picked = lit and the view goes to it
 $("#rows").addEventListener("change", (e) => { if (BLMODE && e.target.id === "bmsec") { const x = $("#sec"); x.value = e.target.value; x.dispatchEvent(new Event("change")); } });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
