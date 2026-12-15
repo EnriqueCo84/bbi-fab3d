@@ -14,8 +14,22 @@ TOK = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9]+")
 LIMIT = 6_000_000
 
 
+def title_no(pg):
+    """The drawing's own number, read from the title block: the mark right of "DRAWING No." / "ASSEMBLY No." (None if cut, e.g. 2N-CP***)."""
+    W = pg.get_text("words")
+    for w in W:
+        if w[4] not in ("DRAWING", "ASSEMBLY"): continue
+        nx = [v for v in W if v[4] == "No." and 0 <= v[0] - w[2] < 6 and abs(v[1] - w[1]) < 3]
+        if not nx: continue
+        e = nx[0]; y = (e[1] + e[3]) / 2
+        c = [v for v in W if TOK.fullmatch(v[4]) and 0 <= v[0] - e[2] < 250 and abs((v[1] + v[3]) / 2 - y) < 14]
+        if c: return min(c, key=lambda v: v[0])[4]
+    return None
+
+
 def pages_by_mark(model, root):
     asm = set(model["marks"]); pl = {p["mark"] for p in model.get("plates", [])}
+    parts = {k[0] for m in model["marks"].values() for k in m.get("kit", [])}      # fittings too (ab/8 in SP/1): their own drawing
     out = collections.defaultdict(list)
     fs = sorted(glob.glob(os.path.join(root, "**", "*.pdf"), recursive=True))
     rel = lambda f: os.path.relpath(f, root).replace("\\", "/")
@@ -25,6 +39,10 @@ def pages_by_mark(model, root):
         if kind is None: continue
         d = pymupdf.open(f)
         for i, pg in enumerate(d):
+            tn = title_no(pg)                                                             # the title block says whose drawing it is: that wins
+            if tn and tn in (asm | pl | parts):                                           # (a part drawing lists its assemblies in "In Assembly")
+                if (f, i) not in out[tn]: out[tn].append((f, i))
+                continue
             c = collections.Counter(t for t in TOK.findall(pg.get_text()) if t in kind)
             if not c: continue
             top = c.most_common(1)[0][1]
@@ -39,6 +57,7 @@ def build(model_path, root, out_dir, prefix=None):
     pm = pages_by_mark(model, root)
     os.makedirs(out_dir, exist_ok=True)
     order = [m for m in model["marks"] if m in pm] + [p["mark"] for p in model.get("plates", []) if p["mark"] in pm and p["mark"] not in model["marks"]]
+    order += [m for m in pm if m not in order]                                            # part drawings of fittings
     books, index, cur, n, src = [], {}, None, 0, {}
 
     def close():

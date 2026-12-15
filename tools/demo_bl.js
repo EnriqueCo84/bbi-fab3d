@@ -19,7 +19,7 @@ function blRender(keep3d) {                                  // DEMO beamline: a
     if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } return; }
   if (BL.pv) {                                                 // NC preview: the part as the NC file makes it, to turn round and compare with the drawing (simulator paused)
     const nc = P.nc, FN = t.blface, nd = {}; if (nc) for (let i = 0; i < nc.ho.length; i += 4) nd[nc.ho[i + 3]] = (nd[nc.ho[i + 3]] || 0) + 1;
-    const a = [...P.asm.keys()].find((k) => dwgOf(k)), bad = P.warn.filter((x) => x !== "nonc");
+    const a = dwgOf(P.pm) ? P.pm : [...P.asm.keys()].find((k) => dwgOf(k)), bad = P.warn.filter((x) => x !== "nonc");
     let tb = "";
     if (nc && BL.raw) { const R = NCRAW && NCRAW[P.pm];
       tb = `<div class="bl-dat bl-raw"><div class="bl-dh">${R ? esc(R.f) : (NCRAW ? (es ? "No está el archivo" : "File not found") : (es ? "Cargando…" : "Loading…"))}${R ? ` <a data-ncdl="${esc(P.pm)}" href="#">⤓ ${es ? "Descargar" : "Download"}</a>` : ""}</div>${R ? `<pre>${esc(R.t)}</pre>` : ""}</div>`;
