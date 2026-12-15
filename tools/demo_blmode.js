@@ -76,6 +76,11 @@ function blTap(ray, e) {                                          // a tap in th
     if (BLS.q && !pm.toLowerCase().includes(BLS.q.trim().toLowerCase())) BLS.q = "";
     render(); return; }
   if (!BLS.multi && BLS.sel) { BLS.sel = null; BLS.one = null; render(); } }
+function blUncut(P) {                                          // undo one cut: the piece picked in the 3D if it is cut, else the last one marked
+  if (P.main && BLS.one && BLS.sel === P.pm) { const l = P.lines.find((x) => x.id === BLS.one.id);
+    if (l) { const c3 = Math.min(l.q, cntOf(l)[3] || 0), a = blCutArr(l, c3);
+      if (a.includes(BLS.one.ii)) { const r = cntRec(l, 3, c3 - 1, new Date().toISOString()); r.bi = a.filter((i) => i !== BLS.one.ii); put([[l.id, r]], `${P.pm}: ${P.cut - 1}/${P.need} ${T[L].blcutd}`); return; } } }
+  blCut(P, -1); }
 function blFly(pm) {                                          // pick a part from the list and fly to it (all its copies in the section shown)
   const ids = LN.filter((l) => inSec(l) && (BLMAP.get(l.id) || {pms: new Set()}).pms.has(pm)).map((l) => l.id);
   BLS.sel = pm; BLS.one = null; sel = null; render(); if (ids.length === 1) flyTo(ids[0]); else if (ids.length) flyToMany(ids); }
@@ -121,7 +126,7 @@ function blList() {                                           // like the 3D scr
       const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
       h += `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
       <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
-      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}</span>
+      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
       ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; } }
   if (!show.length) h += `<div class="blempty">${esc(BLS.st === "t" ? t.blalldone : t.blnone)}</div>`;
   if (BLS.multi) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
@@ -132,10 +137,11 @@ function blList() {                                           // like the 3D scr
     if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }
   const qi = $("#bmq"); if (BLS.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BLS.focusQ = false; } }
 function blSkip(l) { return /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
-$("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
+$("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmu],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
   const P = (pm) => blParts().find((p) => p.pm === pm), P_ = P;
   if (b.dataset.bmm) { BLS.multi = !BLS.multi; BLS.ms.clear(); BLS.sel = null; BLS.one = null; render(); return; }
   if (b.dataset.bmx) { blCutMany(); return; }
+  if (b.dataset.bmu) { const P = P_(b.dataset.bmu); if (P && canWrite) blUncut(P); return; }
   if (b.dataset.bmz) { BLS.ms.clear(); render(); return; }
   if (b.dataset.bmst) { BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); return; }
   if (b.dataset.bmg) { const g = b.dataset.bmg; BLS.open.has(g) ? BLS.open.delete(g) : BLS.open.add(g); render(); return; }
