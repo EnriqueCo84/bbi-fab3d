@@ -91,3 +91,4 @@ body.blmode #rows{container-type:inline-size}
 @container (max-width:560px){.bm-r{grid-template-columns:64px 1fr 22px auto}}
 body.noportal #hmb,body.noportal #jtabs,body.noportal #hm{display:none!important}
 body.blmode.noportal .flt{display:flex!important}body.blmode.noportal .flt>:not(#tabs){display:none!important}
+body.noportal .blm{inset:5vh 5vw;border-radius:14px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.4),0 12px 40px rgba(0,0,0,.3)}

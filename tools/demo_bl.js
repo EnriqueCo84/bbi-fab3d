@@ -3,7 +3,7 @@ function blRender(keep3d) {                                  // DEMO beamline: a
   const es = L === "es", tx = {all: es ? "Todos los trabajos" : "All jobs", back: es ? "← Lista" : "← List", d3: es ? "3D y simulador" : "3D and simulator", plan: es ? "Plano" : "Drawing", soonp: es ? "pronto" : "soon"};
   const m = $("#blm"), P = BL.sel ? ps.find((p) => p.pm === BL.sel) : null;
   const secSel = M.sections.length > 1 ? `<select id="blsec" class="blsecs"><option value="">${esc(t.allsec)}</option>${M.sections.map((s) => `<option${s === BLSEC ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>` : "";
-  const bar = BLALL ? `<div class="jt"><button class="jtb" data-jback="1">← ${esc(dtx().back)}</button><b>${esc(t.bltitle)} · ${esc(dtx().byst)}</b></div>` : tabsHtml("bl");
+  const bar = !PORTAL ? "" : BLALL ? `<div class="jt"><button class="jtb" data-jback="1">← ${esc(dtx().back)}</button><b>${esc(t.bltitle)} · ${esc(dtx().byst)}</b></div>` : tabsHtml("bl");
   if (!P) {
     const show = ps.filter((p) => (BL.all || p.cut < p.need) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
     const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0); let h = "", last = null;
@@ -25,7 +25,7 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       tb = `<div class="bl-dat"><div class="bl-dh">${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}${nc.gr ? " · " + esc(nc.gr) : ""}</div>
         <table><tr><th>${es ? "Cara" : "Face"}</th><th>X</th><th>Y</th><th>Ø</th></tr>${r.map(([f, x, y, d]) => `<tr><td>${esc(FN[f] || f)}</td><td>${Math.round(x * 10) / 10}</td><td>${Math.round(y * 10) / 10}</td><td>${d}</td></tr>`).join("") || `<tr><td colspan="4">${esc(t.blnoholes)}</td></tr>`}</table>
         ${nc.mk.length ? `<div class="bl-dh">${nc.mk.length} ${esc(t.blmarks)}</div>` : ""}</div>`; }
-    m.innerHTML = bar + `<div class="bld"><div class="blhd"><button class="blback" data-bla="back">← ${es ? "Lista" : "List"}</button><div class="blmk">${esc(P.pm)}</div>
+    m.innerHTML = bar + `<div class="bld"><div class="blhd"><button class="blback" data-bla="back">✕ ${es ? "Cerrar" : "Close"}</button><div class="blmk">${esc(P.pm)}</div>
       <div class="bldt"><b>${esc(P.pf)}</b> · ${esc(P.gr)} · <b>${Math.round(P.len)} mm</b><br><span>${es ? "Archivo NC" : "NC file"}: ${nc ? `${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}` : "—"}</span></div>
       ${nc ? `<span class="tag"><i style="background:#222"></i>${nc.ho.length ? Object.entries(nd).map(([d, k]) => `${k} × Ø${d}`).join(" · ") : esc(t.blnoholes)}</span>${nc.mk.length ? `<span class="tag"><i style="background:#8A3FD1"></i>${nc.mk.length} ${esc(t.blmarks)}</span>` : ""}` : ""}
       <span class="tag ${bad.length ? "bad" : "good"}">${bad.length ? "⚠ " + bad.map((x) => esc(t["blw_" + x].replace("{nc}", x === "qty" ? nc.q : x === "len" ? nc.d[0] : nc.prof).replace("{m}", x === "qty" ? P.tot : x === "len" ? P.len : P.pf))).join(" · ") : "✓ " + esc(t.blok)}</span></div>
