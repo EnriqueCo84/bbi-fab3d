@@ -251,12 +251,13 @@ function plPaint1(me, icOff) {
   if (lo) { plOv(me, null); const mt = plCol(lo, false); me.material = HL && HL.has(l.id) ? MAT.hit : (P["m" + mt] || (P["m" + mt] = new THREE.MeshLambertMaterial({color: mt}))); return; }   // a plate on its own: the whole piece
   const pp = l.m.pp || {}, by = new Map();
   for (const p of PLBY.get(l.sec + "|" + l.mark) || []) { const r = pp[p.mark]; if (!r) continue; const c = HL && HLP === p.mark && HL.has(l.id) ? 0xA43BD6 : plCol(p, mcut); if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
+  for (const p of PLBUY) { if (p.sec !== l.sec || !(p.asm || {})[l.mark]) continue; const r = pp[p.mark]; if (!r) continue; const c = 0xD9C27A; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }   // bought plates: sand
   plOv(me, [...by].map(([c, r]) => [c, r])); }
 function plLegend() { const on = MODE === "pl" && !BLMODE && !!M; let d = $("#pllg");
   if (!on) { if (d) d.hidden = true; if (POV.size) plClear(); return; }
   if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
   const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-  d.innerHTML = it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut"); d.hidden = false; }
+  d.innerHTML = it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut") + it("#D9C27A", es ? "Comprada" : "Bought"); d.hidden = false; }
 function plTap(ray) {                                          // Plates tab: tap a plate = that plate everywhere it goes; tap the steel = that assembly and its plates; empty = all
   const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
   if (!hit) { if (HL) { HL = null; HLP = null; FOUND = ""; sel = null; render(); } return; }
@@ -291,7 +292,7 @@ function legend3d() {                                          // the colour key
   const bt = (k, c, tx, n) => `<button class="${BLS.st === k ? "on" : BLS.st !== "t" ? "off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${tx}<b>${n}</b></button>`;
   d.classList.toggle("bl", md === "bl");
   d.innerHTML = md === "bl" ? bt("ta", "#13A89E", es ? "Con material" : "Steel here", (BLS.nav || [0, 0])[0]) + bt("tn", "#8F948D", es ? "Sin material" : "No steel yet", (BLS.nav || [0, 0])[1])
-    : md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
+    : md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut") + it("#D9C27A", es ? "Comprada" : "Bought")
     : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
   d.hidden = false; }
 // ---------- DEMO: bought / standard - a type (or a mark) that comes bought: not cut here, not ordered as steel, still followed to site ----------
@@ -306,7 +307,7 @@ function plBought(p) { const a = Object.keys(p.asm || {}); return a.length > 0 &
 function buyBtn(g) { const on = buyv().groups.includes(g), es = L === "es";
   return `<button class="gmv bm-buy${on ? " on" : ""}" data-buyg="${esc(g)}" title="${esc(on ? (es ? "Comprado / estándar · tocar para volver a fabricarlo" : "Bought / standard · tap to make it again") : (es ? "Marcar como comprado / estándar" : "Mark as bought / standard"))}">🛒</button>`; }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-buyg]"); if (!b || !canWrite) return; e.stopPropagation(); e.preventDefault();
-  const g = b.dataset.buyg, o = buyv(), v = {marks: o.marks.slice(), groups: o.groups.slice()}, on = v.groups.includes(g), es = L === "es";
+  const g = b.dataset.buyg, o = buyv(), v = {...o, marks: o.marks.slice(), groups: o.groups.slice()}, on = v.groups.includes(g), es = L === "es";
   v.groups = on ? v.groups.filter((x) => x !== g) : [...v.groups, g];
   put([[BUYK, v]], `${g}: ${on ? (es ? "se fabrica" : "made here") : (es ? "comprado / estándar" : "bought / standard")}`); }, true);
 function plVid(p) { return "V__" + ((p.moved ? "M" : "P") + "|" + p.mark).replace(/[^A-Za-z0-9_|-]/g, "_"); }   // the row of a plate when all sections are shown together
@@ -534,3 +535,18 @@ function plNeed(E) {                                            // a plate: how 
       const n = ((l.m.kit || []).find((r) => r[0] === p.mark) || [])[4] || 1; need += n * c3; at.add(l.mark); } }
   const k = need - cut; if (k <= 0) return ""; const es = L === "es";
   return ` · <span class="pneed">${es ? "hacen falta ya" : "needed now"}: ${k} (${esc([...at].join(", "))})</span>`; }
+
+// ---------- a plate that comes bought (e.g. stair treads): out of the plasma list, still shown where it goes ----------
+let PLBUY = [], PLBO = false;
+const plBuySelf = (p) => (buyv().plates || []).includes(p.mark);
+function plBuyBtn(E) { if (!canWrite) return ""; const es = L === "es", on = plBuySelf(E);
+  return `<button class="dwg plbuy${on ? " on" : ""}" data-plbuy="${esc(E.mark)}" title="${esc(on ? (es ? "Comprada · tocar para cortarla acá" : "Bought · tap to cut it here") : (es ? "Marcar como comprada" : "Mark as bought"))}">🛒</button>`; }
+function plBuyList() { if (!PLBUY.length) return ""; const es = L === "es", by = new Map();
+  for (const p of PLBUY) { const e = by.get(p.mark) || {mark: p.mark, size: p.size, comp: p.comp, q: 0}; e.q += p.q || 0; by.set(p.mark, e); }
+  let h = `<h2 class="gh plbuyh${PLBO ? " op" : ""}" data-plbo="1"><span>🛒 ${es ? "Compradas" : "Bought"} · ${by.size}</span></h2>`;
+  if (PLBO) for (const e of by.values()) h += `<div class="row plbr"><div class="top"><div class="info"><div class="mk">${esc(e.mark)}${e.q > 1 ? `<em>×${e.q}</em>` : ""}</div><div class="dt">${esc(e.size)} · ${esc(String(e.comp || "").replace(/^#\d+\s*/, ""))}</div></div>${plBuyBtn(e)}</div></div>`;
+  return h; }
+document.addEventListener("click", (e) => { const b = e.target.closest("#rows [data-plbuy],#rows [data-plbo]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+  if (b.dataset.plbo) { PLBO = !PLBO; render(); return; } if (!canWrite) return;
+  const mk = b.dataset.plbuy, o = buyv(), pl = (o.plates || []).slice(), on = pl.includes(mk), es = L === "es";
+  put([[BUYK, {...o, plates: on ? pl.filter((x) => x !== mk) : [...pl, mk]}]], `${mk}: ${on ? (es ? "se corta acá" : "cut here") : (es ? "comprada" : "bought")}`); }, true);

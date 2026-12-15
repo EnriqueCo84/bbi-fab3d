@@ -173,3 +173,5 @@ body.matmode #rows{padding-bottom:80px}
 #pllg.bl button b{font-family:Montserrat,'Segoe UI',sans-serif}#pllg.bl button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}#pllg.bl button.off{opacity:.45}
 .dwg.prt.own{border-color:#A43BD6;color:#A43BD6;box-shadow:0 0 0 1px #A43BD6}
 .pneed{color:#C0620F;font-weight:700}
+.dwg.plbuy{font-size:15px;opacity:.55}.dwg.plbuy.on{opacity:1;border-color:#B8953A;box-shadow:0 0 0 1px #B8953A}
+.plbuyh{cursor:pointer}.row.plbr{background:#FBF7EA}

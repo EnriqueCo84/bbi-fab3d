@@ -67,7 +67,7 @@ rep('if (ref === l.mark || BARRE.test(pf) || !PLRE.test(pf) || have.has(l.sec + 
 rep('folded: false, fin: false, asm: {}, id: "P__" + lid(l.sec, ref), kit: true}', 'folded: ref === l.mark && /step|stair/i.test(l.m.group || ""), fin: false, asm: {}, id: "P__" + lid(l.sec, ref), kit: true}')
 rep('data-to="p" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>` : "");', 'data-to="p" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>${buyBtn(gk)}` : "");')   # DEMO: bought / standard
 rep("  if (!M) return; const t = T[L];\n  PLA = PL.concat(", "  if (!M) return; const t = T[L]; buyApply();\n  PLA = PL.concat(")
-rep("  PLBY = new Map(); for (const p of PLA) if (!p.moved)", "  PLA = PLA.filter((p) => !plBought(p));   // DEMO: plates of bought pieces are not cut here\n  PLBY = new Map(); for (const p of PLA) if (!p.moved)")
+rep("  PLBY = new Map(); for (const p of PLA) if (!p.moved)", "  PLBUY = PLA.filter((p) => !plBought(p) && plBuySelf(p)); PLA = PLA.filter((p) => !plBought(p) && !plBuySelf(p));   // DEMO: plates of bought pieces, and plates bought themselves, are not cut here\n  PLBY = new Map(); for (const p of PLA) if (!p.moved)")
 rep('function gOpen(gk, gp) { if (gp) GA[gk] = !!(Q.trim() || HL || filter !== "all" || (sel && gp.some((x) => x.id === sel || (x.mem && x.mem.some((m) => m.id === sel)))));',
     'function gOpen(gk, gp) { if (gp) GA[gk] = !!(Q.trim() || (HL && !sel) || filter !== "all" || (sel && gp.some((x) => x.id === sel || plVid(x) === sel || (x.mem && x.mem.some((m) => m.id === sel)))));')   # DEMO: a piece picked opens only its group
 rep("  const d = dwgOf(mark); if (!d) return;\n  pdfView(mark, null, d.p);", "  const d = dwgPick(dwgOf(mark)); if (!d) return;   // DEMO: one drawing - the assembly one in Assemblies, the part one in Plates\n  pdfView(mark, null, d.p);")
@@ -92,7 +92,8 @@ rep("    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL && !hl ? MAT.far :", " 
 rep("  render(); if (sel) flyTo(sel); else fitAll(); };\n$(\"#pfl\")",
     "  if (HL) for (const x of LN) if (HL.has(x.id)) GSHUT.delete(x.m.group);   // a search on: its groups stay open\n  render(); const hs = HL ? hlInSec() : []; if (sel) flyTo(sel); else if (hs.length) flyToMany(hs); else fitAll(); };\n$(\"#pfl\")")
 rep("const psteps = (p) => [1, 2, 3, 4].filter(", "const psteps = (p) => { const o = (st[\"X__prt\"] || {})[p.mark]; return Array.isArray(o) && o.length ? o : psteps0(p); };   // a plate's own steps, picked by hand\nconst psteps0 = (p) => [1, 2, 3, 4].filter(")
-rep("${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)", "${plRtBtn(E)}${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)")
+rep("${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)", "${plBuyBtn(E)}${plRtBtn(E)}${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)")
 rep('<div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\\d+\\s*/, ""))}${rec ?', '<div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\\d+\\s*/, ""))}${plNeed(E)}${rec ?')   # needed now, and for which assemblies
+rep('  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");', '  h += plBuyList();   // the plates bought\n  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");')
 out = root / ("index.html" if LIVE else "demo/index.html"); out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
 print(out.relative_to(root), len(s) // 1024, "KB")
