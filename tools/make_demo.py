@@ -1,9 +1,12 @@
-"""Build demo/index.html from index.html: the same app, plus a home screen of tiles (what each person sees),
+"""Build demo/index.html from tools/base.html (the app as it was before the demo work, v102): the same app, plus a home screen of tiles (what each person sees),
 the beamline as a simple list, and its own rows in the list ("demo-<job>__..."), so the real app and its data
-are never touched. Run again after changing index.html:  python tools/make_demo.py"""
-import pathlib, re
+are never touched. Run again after changing tools/base.html or the demo files:  python tools/make_demo.py
+  python tools/make_demo.py --live v103  ->  index.html, the real app: the same features, its real rows, no demo banner
+  (change tools/base.html, never index.html by hand: index.html is made from it)"""
+import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
-s = (root / "index.html").read_text(encoding="utf-8")
+LIVE = "--live" in sys.argv
+s = (root / "tools" / "base.html").read_text(encoding="utf-8")
 
 
 def rep(a, b, n=1):
@@ -12,13 +15,22 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 
-rep('<head>\n', '<head>\n<base href="../">\n')
+def drep(a, b, n=1):                                           # only in the demo
+    if not LIVE: rep(a, b, n)
+
+
+if LIVE:
+    V = sys.argv[sys.argv.index("--live") + 1]
+    rep('const VER = "v102";', 'const VER = "' + V + '";'); rep('<p style="font-size:12px;margin-top:18px">v102</p>', '<p style="font-size:12px;margin-top:18px">' + V + '</p>')
+
+
+drep('<head>\n', '<head>\n<base href="../">\n')
 rep('if (!BLRE.test(pf) && !ncOf(pm)) return; if (/^[CZ]\\d/i.test(pf)) return;', 'if (!BLRE.test(pf) && !ncOf(pm)) return; if (/^(CC|[CZ])\\d/i.test(pf)) return;   // C and Z: cut in the plasma sector')
-rep('<title>BBI Fabrication 3D</title>', '<title>BBI Fabrication · DEMO</title>')
+drep('<title>BBI Fabrication 3D</title>', '<title>BBI Fabrication · DEMO</title>')
 # its own rows: reads the real ones as a starting point, writes only its own
-rep('const title = k[0] === "@" ? "_all__" + k.slice(1) : JOB.job + "__" + k;',
+drep('const title = k[0] === "@" ? "_all__" + k.slice(1) : JOB.job + "__" + k;',
     'const title = k[0] === "@" ? "demo_all__" + k.slice(1) : "demo-" + JOB.job + "__" + k;   // DEMO: its own rows')
-rep('''      if (ti.startsWith("_all__")) { idx[ti] = it.id; try { o["@" + ti.slice(6)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
+drep('''      if (ti.startsWith("_all__")) { idx[ti] = it.id; try { o["@" + ti.slice(6)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
       if (!ti.startsWith(job + "__")) continue;
       idx[ti] = it.id; try { o[ti.slice(job.length + 2)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} }''',
     '''      if (ti.startsWith("demo_all__")) { idx[ti] = it.id; try { od["@" + ti.slice(10)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
@@ -26,13 +38,13 @@ rep('''      if (ti.startsWith("_all__")) { idx[ti] = it.id; try { o["@" + ti.sl
       if (ti.startsWith("demo-" + job + "__")) { idx[ti] = it.id; try { od[ti.slice(job.length + 7)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
       if (!ti.startsWith(job + "__")) continue;
       try { o[ti.slice(job.length + 2)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} }''')
-rep("  const job = JOB.job, o = {}, idx = {};", "  const job = JOB.job, o = {}, od = {}, idx = {};")
-rep("  if (JOB.job !== job) return;\n  for (const [k, v] of Object.entries(o))", "  if (JOB.job !== job) return; Object.assign(o, od);   // DEMO: what was loaded here wins over the real state\n  for (const [k, v] of Object.entries(o))")
-rep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "bbi-fab-demo2-" + JOB.job;')
+drep("  const job = JOB.job, o = {}, idx = {};", "  const job = JOB.job, o = {}, od = {}, idx = {};")
+drep("  if (JOB.job !== job) return;\n  for (const [k, v] of Object.entries(o))", "  if (JOB.job !== job) return; Object.assign(o, od);   // DEMO: what was loaded here wins over the real state\n  for (const [k, v] of Object.entries(o))")
+drep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "bbi-fab-demo2-" + JOB.job;')
 
 # home screen + demo banner + a home button in the header
 rep('<header>\n  <img src="logo.png" alt="Blackbird Industries">',
-    '<div class="dmb">DEMO · '+__import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Australia/Adelaide")).strftime("versión %d/%m %H:%M")+' · what you load here does not change the real app</div>\n<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
+    ('' if LIVE else '<div class="dmb">DEMO · '+__import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Australia/Adelaide")).strftime("versión %d/%m %H:%M")+' · what you load here does not change the real app</div>\n')+'<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
 rep('</header>\n', '</header>\n<div class="jtabs" id="jtabs" hidden></div>\n')
 rep('<button data-m="mat"></button></div>', '<button data-m="mat"></button><button data-blt="1">Beamline</button></div>')   # DEMO: the beamline as one more tab of the same screen
 rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
@@ -68,5 +80,6 @@ rep("  if (!canWrite) { note(T[L].ro); return; }\n  const before = changes.map("
 rep("      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);\n      const hit = ray.intersectObjects(objs.filter", "      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);\n      if (BLMODE) { blTap(ray, e); return; }\n      if (MODE === \"pl\") { plTap(ray); return; }   // DEMO: plates tab\n      if (MODE === \"mat\") { matTap(ray); return; }   // DEMO: steel tab, one bar   // DEMO: beamline tab\n      const hit = ray.intersectObjects(objs.filter")
 rep("    me.visible = true;\n    const l = me.userData, s = stage(l)", "    me.visible = true;\n    if (BLMODE) { blPaint1(me, icOff); continue; }   // DEMO: beamline tab\n    if (MODE === \"pl\") { plPaint1(me, icOff); continue; }   // DEMO: plates tab\n    if (MODE === \"mat\") { matPaint1(me, icOff); continue; }   // DEMO: steel tab, ordered or not always shown\n    const l = me.userData, s = stage(l)")
 rep('${E.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}</div>', '${E.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}${caseDup(E.mark)}</div>')   # marks that only differ in capitals
-out = root / "demo" / "index.html"; out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
-print("demo/index.html", len(s) // 1024, "KB")
+if LIVE: rep('NAV = {view: "job", tab: "ws"}; canWrite = drole().write;', 'NAV = {view: "job", tab: "ws"};')   # the real app: who can write is the app's own, not the demo roles
+out = root / ("index.html" if LIVE else "demo/index.html"); out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
+print(out.relative_to(root), len(s) // 1024, "KB")
