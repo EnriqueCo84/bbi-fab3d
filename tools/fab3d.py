@@ -78,7 +78,10 @@ def build(path, job="", title="", lists=None):
                         L=round(float(d.get("LENGTH") or 0)), pos=str(d.get("Assembly/Cast unit position code") or d.get("ASSEMBLY_POSITION_CODE") or ""), steel=material(parts[0]).upper().startswith("STEEL")))
     lists = dict(lists or {}); extra = lists.pop("*", {}); secm = set()         # whole-job lists (bracing): each piece goes to its nearest section
     if lists:
-        secm = {m for q in lists.values() for m in q}; want = secm | set(extra)
+        secm = {m for q in lists.values() for m in q}
+        for x in asm:                                                # steel in the model but in no list (stairs, handrails, gates...): kept too, each piece in its nearest section
+            if x["steel"] and x["mark"] and "ANCHOR" not in x["name"].upper() and x["mark"] not in secm: extra[x["mark"]] = extra.get(x["mark"], 0) + 1
+        want = secm | set(extra)
         track = [x for x in asm if x["mark"] in want]
     else:
         track = [x for x in asm if x["steel"] and "ANCHOR" not in x["name"].upper() and len(x["parts"]) >= 2]
