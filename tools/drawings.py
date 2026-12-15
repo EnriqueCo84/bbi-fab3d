@@ -27,6 +27,14 @@ def title_no(pg):
     return None
 
 
+KIND = {}                                                                                 # (file, page) -> "a" assembly drawing / "d" part drawing
+
+
+def sheet_kind(pg):
+    W = [w[4] for w in pg.get_text("words")]
+    return "a" if any(W[i] == "ASSEMBLY" and W[i + 1] == "No." for i in range(len(W) - 1)) else "d"
+
+
 def pages_by_mark(model, root):
     asm = set(model["marks"]); pl = {p["mark"] for p in model.get("plates", [])}
     parts = {k[0] for m in model["marks"].values() for k in m.get("kit", [])}      # fittings too (ab/8 in SP/1): their own drawing
@@ -41,6 +49,8 @@ def pages_by_mark(model, root):
         for i, pg in enumerate(d):
             tn = title_no(pg)                                                             # the title block says whose drawing it is: that wins
             if tn and tn in (asm | pl | parts):                                           # (a part drawing lists its assemblies in "In Assembly")
+                k = sheet_kind(pg); KIND[(f, i)] = k
+                if any(KIND.get(x) == k and x[0] != f for x in out[tn]): continue          # the same sheet again from another folder: once
                 if (f, i) not in out[tn]: out[tn].append((f, i))
                 continue
             c = collections.Counter(t for t in TOK.findall(pg.get_text()) if t in kind)
@@ -75,7 +85,7 @@ def build(model_path, root, out_dir, prefix=None):
             if f not in src: src[f] = pymupdf.open(f)
             cur.insert_pdf(src[f], from_page=i, to_page=i)
         size = len(cur.tobytes(garbage=1)) if len(cur) % 20 == 0 else size
-        index[mk] = {"b": len(books), "p": list(range(first + 1, len(cur) + 1))}
+        index[mk] = {"b": len(books), "p": list(range(first + 1, len(cur) + 1)), "k": [KIND.get(x) or sheet_kind(src[x[0]][x[1]]) for x in pm[mk]]}   # k: which sheet is the assembly / the part drawing
         if size > LIMIT: close()
     close()
     for mk in index: index[mk]["b"] = books[index[mk]["b"]]

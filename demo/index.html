@@ -530,7 +530,7 @@ const dwgOf = (mark) => (!DEMO && M && M.dwg && M.dwg[mark]) || null;
 const dwgBtn = (mark) => dwgOf(mark) ? `<button class="dwg" data-a="dwg" data-mk="${esc(mark)}" title="${esc(T[L].dwg)}" aria-label="${esc(T[L].dwg)}">${DOC}</button>` : "";
 const BOOKS = {};
 async function openDwg(mark) {                            // the drawing's own sheet(s), in a window inside the app
-  const d = dwgOf(mark); if (!d) return;
+  const d = dwgPick(dwgOf(mark)); if (!d) return;   // DEMO: one drawing - the assembly one in Assemblies, the part one in Plates
   pdfView(mark, null, d.p);
   try {
     if (!BOOKS[d.b]) BOOKS[d.b] = await (await G(fileUrl(d.b), {}, true)).arrayBuffer();
@@ -2375,6 +2375,9 @@ function plVid(p) { return "V__" + ((p.moved ? "M" : "P") + "|" + p.mark).replac
 function listTo(q) { requestAnimationFrame(() => { const r = $("#rows " + q); let sc = r && r.parentElement;   // bring a row into view: only the list moves, never the page
   while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
   if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }); }
+function dwgPick(d) {                                          // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
+  if (!d || !d.k || d.k.length !== d.p.length) return d; const want = MODE === "pl" && !BLMODE ? "d" : "a", p = d.p.filter((_, i) => d.k[i] === want);
+  return p.length ? {...d, p} : d; }
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }

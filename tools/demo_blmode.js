@@ -256,3 +256,6 @@ function plVid(p) { return "V__" + ((p.moved ? "M" : "P") + "|" + p.mark).replac
 function listTo(q) { requestAnimationFrame(() => { const r = $("#rows " + q); let sc = r && r.parentElement;   // bring a row into view: only the list moves, never the page
   while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
   if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }); }
+function dwgPick(d) {                                          // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
+  if (!d || !d.k || d.k.length !== d.p.length) return d; const want = MODE === "pl" && !BLMODE ? "d" : "a", p = d.p.filter((_, i) => d.k[i] === want);
+  return p.length ? {...d, p} : d; }
