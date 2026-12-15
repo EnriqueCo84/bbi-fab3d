@@ -117,7 +117,8 @@ function blList() {                                           // like the 3D scr
   const TY = new Map(); for (const p of ps) TY.set(p.fam, (TY.get(p.fam) || 0) + Math.max(0, p.need - p.cut));
   if (BLS.ty && !TY.has(BLS.ty)) BLS.ty = null;
   const fit = (p) => (!BLS.ty || p.fam === BLS.ty) && (!BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0));
-  const show = ps.filter((p) => (fit(p) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
+  const fxOn = (p) => BLS.fx && Date.now() - BLS.fx.t < 3000 && BLS.fx.pms.has(p.pm);
+  const show = ps.filter((p) => (fit(p) || fxOn(p) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
   BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm));
   const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.grp);
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
@@ -127,10 +128,11 @@ function blList() {                                           // like the 3D scr
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {
       const ok = p.cut >= p.need, a = dwgOf(p.pm) ? p.pm : [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
-    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm<br><small>${esc(blWhere(p))}</small></span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
-      <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
+    const fx = fxOn(p) ? BLS.fx.k : "", fresh = fx && Date.now() - BLS.fx.t < 900;
+    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}${fresh ? " fx-" + fx : ""}${fx && Date.now() - BLS.fx.t > 2300 ? " leaving" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm<br><small>${esc(blWhere(p))}</small></span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
+      <span class="bm-bx"><span class="t${fresh && fx === "un" ? " bmpop" : ""}" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c${fresh && fx === "cut" ? " bmpop" : ""}" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
-      ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; };
+      ${!ok && canWrite ? `<button class="bm-ok${on && !BLS.multi ? "" : " off"}" data-bmc="${esc(p.pm)}" title="${esc(on && !BLS.multi ? t.blcut1 : (es ? "Primero elegí la pieza" : "Pick the piece first"))}">✓</button>` : `<span class="bm-done">${ok ? (fx === "cut" ? `✓ <small>${es ? "Cortada" : "Cut"}</small>` : "✓") : ""}</span>`}</div>`; };
   const SEL = BLS.multi ? show.filter((p) => blMsN(p.pm)) : [];   // several picked: all together on top, easy to see
   if (SEL.length) { h += `<h2 class="gh bm-gh op bm-selg"><span>${es ? "Seleccionadas" : "Selected"} · ${SEL.reduce((a, p) => a + blMsN(p.pm), 0)}</span></h2>`; for (const p of SEL) h += rowH(p); }
   const rest = SEL.length ? show.filter((p) => !SEL.includes(p)) : show;
@@ -143,7 +145,7 @@ function blList() {                                           // like the 3D scr
     for (const p of g) h += rowH(p); }
   if (!show.length) h += `<div class="blempty">${esc(BLS.st === "t" ? t.blalldone : t.blnone)}</div>`;
   if (BLS.multi) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
-    h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Ctrl + clic en el 3D o en la lista para sumar piezas" : "Ctrl + click in the 3D or the list to add pieces")}</span>${n ? `<button class="bm-mx" data-bmx="1">✓ ${es ? "Cortar" : "Cut"} ${n}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
+    h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Ctrl + clic en el 3D o en la lista para sumar piezas" : "Ctrl + click in the 3D or the list to add pieces")}</span>${n ? `<button class="bm-mx${BLS.sure ? " sure" : ""}" data-bmx="1">${BLS.sure ? (es ? `¿Seguro? Tocá otra vez para cortar ${n}` : `Sure? Tap again to cut ${n}`) : `✓ ${es ? "Cortar" : "Cut"} ${n}`}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
   $("#rows").innerHTML = h;
   if (BLS.scroll) { BLS.scroll = false; const r = BLS.multi && BLS.spm ? $(`#rows .bm-r[data-bmp="${CSS.escape(BLS.spm)}"]`) : $("#rows .bm-r.on"); let sc = r && r.parentElement;   // only the list moves, never the page
     while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
@@ -154,15 +156,19 @@ function blSkip(l) { return isBought(l) || /hand ?rail|top rail/i.test(l.m.group
 $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmu],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
   const P = (pm) => blParts().find((p) => p.pm === pm), P_ = P;
   if (b.dataset.bmm) { BLS.multi = !BLS.multi; BLS.ms.clear(); BLS.sel = null; BLS.one = null; render(); return; }
-  if (b.dataset.bmx) { blCutMany(); return; }
-  if (b.dataset.bmu) { const P = P_(b.dataset.bmu); if (P && canWrite) blUncut(P); return; }
+  if (b.dataset.bmx) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
+    if (n > 5 && !BLS.sure) { BLS.sure = true; clearTimeout(BLS.sureT); BLS.sureT = setTimeout(() => { BLS.sure = false; render(); }, 4000); render(); return; }   // many at once: tap twice
+    BLS.sure = false; fxSet([...new Set([...BLS.ms.values()].map((v) => v.pm))], "cut", null, [...BLS.ms.values()]); blCutMany(); return; }
+  if (b.dataset.bmu) { const P = P_(b.dataset.bmu); if (P && canWrite) { fxSet([P.pm], "un", BLS.sel === P.pm ? BLS.one : null); blUncut(P); } return; }
   if (b.dataset.bmz) { BLS.ms.clear(); render(); return; }
   if (b.dataset.bmst) { BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); return; }
   if (b.dataset.bmg) { const g = b.dataset.bmg; BLS.open.has(g) ? BLS.open.delete(g) : BLS.open.add(g); render(); return; }
   if (b.dataset.bmd) { openDwg(b.dataset.bmd); return; }
   if (b.dataset.bmf) { blFly(b.dataset.bmf); return; }
   if (b.dataset.bmn) { BL = {sel: b.dataset.bmn, all: false, q: "", n: 1, follow: false, pos: 0, play: false, sim: true, pv: true, dat: false}; BLSEC = SEC; const m = $("#blm"); m.hidden = false; document.body.classList.add("bling"); blRender(); return; }
-  if (b.dataset.bmc) { const p = P(b.dataset.bmc); if (p && canWrite) blCut(p, 1); return; }
+  if (b.dataset.bmc) { const pm = b.dataset.bmc, p = P(pm); if (!p || !canWrite) return;
+    if (BLS.multi || BLS.sel !== pm) { blFly(pm); return; }       // the tick only works on the piece picked: a first tap picks it
+    const one = BLS.one; fxSet([pm], "cut", one); blCut(p, 1); return; }
   if (b.dataset.bmp && (e.ctrlKey || e.metaKey || e.shiftKey)) { const P = P_(b.dataset.bmp);   // Ctrl / Shift + click: the row's pieces into the selection
     if (P) { if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.sel && BLS.sel !== P.pm) { const S = P_(BLS.sel); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); else if (S) blMsRow(S); } BLS.sel = null; BLS.one = null; } blMsRow(P); } render(); return; }
   if (b.dataset.bmp && BLS.multi) { BLS.multi = false; BLS.ms.clear(); }
@@ -266,3 +272,28 @@ function blWhere(p) {                                          // capitals = the
   const es = L === "es", a = [...p.asm.keys()];
   if (p.main) return (es ? "principal de " : "main of ") + a.join(", ");
   return (es ? "va en " : "goes in ") + a.slice(0, 3).join(", ") + (a.length > 3 ? ` +${a.length - 3}` : ""); }
+// ---------- DEMO: feedback - every change shows: the row flashes, the number pops, the piece blinks in the 3D; the row stays 3 s before it goes ----------
+function fxSet(pms, k, one, many) {
+  BLS.fx = {pms: new Set(pms), k, t: Date.now()}; clearTimeout(BLS.fxT1); clearTimeout(BLS.fxT2);
+  BLS.fxT1 = setTimeout(() => { document.querySelectorAll("#rows .bm-r").forEach((r) => { if (BLS.fx && BLS.fx.pms.has(r.dataset.bmp)) r.classList.add("leaving"); }); }, 2300);
+  BLS.fxT2 = setTimeout(() => { BLS.fx = null; if (BLMODE) render(); }, 3000);
+  blFlash3d(pms, k, one, many); }
+function blFlash3d(pms, k, one, many) {                         // the pieces changed blink a few times in the 3D (blue = cut, grey = undone)
+  if (!scene || !THREE) return; const set = new Set(pms), ms = [], mx = new THREE.Matrix4(), mt = new THREE.MeshBasicMaterial({color: k === "un" ? 0x8F948D : 0x2F7FE0, transparent: true, opacity: 0, depthTest: false});
+  const only = new Map(); for (const v of many || []) if (v.id != null) { if (!only.has(v.id)) only.set(v.id, []); only.get(v.id).push(v.ii); }
+  if (one) only.set(one.id, [one.ii]);
+  for (const o of objs) { const l = o.userData, info = BLMAP.get(l.id); if (!info || !inSec(l)) continue;
+    for (const pm of info.pms) { if (!set.has(pm)) continue; const r = (l.m.pp || {})[pm] || l.m.br; if (!r || !r.length) continue;
+      const iis = only.size ? only.get(l.id) : null; if (only.size && !iis) continue;
+      const ix = o.geometry.index.array, out = []; for (let i = 0; i < r.length; i += 2) for (let q = r[i]; q < r[i] + r[i + 1]; q++) out.push(ix[q]);
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", o.geometry.getAttribute("position")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
+      const im = new THREE.InstancedMesh(g, mt, iis ? iis.length : o.count); if (iis) iis.forEach((j, n) => { o.getMatrixAt(j, mx); im.setMatrixAt(n, mx); }); else im.instanceMatrix.copy(o.instanceMatrix);
+      im.renderOrder = 9; scene.add(im); ms.push(im); } }
+  if (!ms.length) return; const t0 = performance.now();
+  const step = (tm) => { const u = (tm - t0) / 1300; if (u >= 1) { for (const m of ms) { m.parent && m.parent.remove(m); m.geometry.dispose(); } mt.dispose(); return; }
+    mt.opacity = 0.9 * Math.max(0, Math.sin(u * Math.PI * 3)); requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function fxPut(changes) {                                       // Assemblies / Plates: the row changed flashes once it is drawn again
+  const ks = changes.map((c) => c[0]); requestAnimationFrame(() => { for (const k of ks) {
+    let r = document.querySelector(`#rows .row[data-k="${CSS.escape(k)}"], #rows .row[data-p="${CSS.escape(k)}"]`);
+    if (!r && k.startsWith("P__")) { const p = PLA.find((x) => x.id === k); if (p) r = document.querySelector(`#rows .row[data-p="${CSS.escape(plVid(p))}"]`); }
+    if (r) { r.classList.remove("fx"); void r.offsetWidth; r.classList.add("fx"); } } }); }
