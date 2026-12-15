@@ -165,3 +165,6 @@ body.matmode #rows{padding-bottom:80px}
 .cdup{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#FFF1DC;border:1px solid #F0B35B;color:#9A5B00;font:700 11px 'Open Sans',sans-serif;white-space:nowrap;vertical-align:middle}
 .bm-l .cdup{margin:0 6px 0 0}
 .bm-mk .cdup{display:block;margin:3px 0 0;padding:0 5px;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+.found:has(.fbt){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.found .fbt{margin-left:auto;display:inline-flex;gap:6px}
+.found .fbt button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:17px;color:var(--ink);cursor:pointer}
+.found .fbt button svg{width:18px;height:18px}

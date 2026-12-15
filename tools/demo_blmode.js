@@ -490,3 +490,11 @@ function caseDup(mark) {                                       // two marks that
     DUPC = {m: M, map: by}; }
   const o = [...(DUPC.map.get(String(mark).toLowerCase()) || [])].filter((x) => x !== mark); if (!o.length) return "";
   const es = L === "es"; return `<span class="cdup" title="${esc(es ? `${mark} y ${o.join(", ")} son piezas distintas (otros agujeros) - no las mezcles` : `${mark} and ${o.join(", ")} are different pieces (other holes) - don't mix them up`)}">⚠ ${es ? "no es" : "not"} ${esc(o.join(", "))}</span>`; }
+
+function hlInSec() { return HL ? [...HL].filter((id) => { const x = LN.find((y) => y.id === id); return x && (!SEC || x.sec === SEC); }) : []; }   // what a search lit, in the section picked
+function foundBtns(mark) { const es = L === "es";                // on the "found" line: the part drawing, and go to it in the 3D
+  return `<span class="fbt">${dwgOf(mark) ? `<button data-fdwg="${esc(mark)}" title="${es ? "Plano" : "Drawing"}">${DOC}</button>` : ""}<button data-ffly="1" title="${es ? "Ver en el 3D" : "Show in the 3D"}">◎</button></span>`; }
+document.addEventListener("click", (e) => { const b = e.target.closest(".found [data-fdwg],.found [data-ffly]"); if (!b) return; e.stopPropagation();
+  if (b.dataset.fdwg) { const d = dwgOf(b.dataset.fdwg); if (!d) return; const p = d.k && d.k.length === d.p.length ? d.p.filter((_, i) => d.k[i] === "d") : [];
+    pdfView(b.dataset.fdwg, null, p.length ? p : d.p); return; }
+  const hs = hlInSec(); if (hs.length === 1) flyTo(hs[0]); else if (hs.length) flyToMany(hs); }, true);

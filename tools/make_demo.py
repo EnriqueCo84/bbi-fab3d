@@ -81,5 +81,15 @@ rep("      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) 
 rep("    me.visible = true;\n    const l = me.userData, s = stage(l)", "    me.visible = true;\n    if (BLMODE) { blPaint1(me, icOff); continue; }   // DEMO: beamline tab\n    if (MODE === \"pl\") { plPaint1(me, icOff); continue; }   // DEMO: plates tab\n    if (MODE === \"mat\") { matPaint1(me, icOff); continue; }   // DEMO: steel tab, ordered or not always shown\n    const l = me.userData, s = stage(l)")
 rep('${E.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}</div>', '${E.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}${caseDup(E.mark)}</div>')   # marks that only differ in capitals
 if LIVE: rep('NAV = {view: "job", tab: "ws"}; canWrite = drole().write;', 'NAV = {view: "job", tab: "ws"};')   # the real app: who can write is the app's own, not the demo roles
+
+# a piece found by search (p/86): drawing + go-to buttons, the piece in purple inside solid assemblies, the section picked stays visible
+rep("      FOUND = `<b>${esc(ref)}</b>${kr ? ` · ${esc(kr[1])}` : \"\"} · ${esc(t.goesin)} ${Object.entries(per).map(([a, q]) => `${esc(a)} ×${q}`).join(\", \")}`;",
+    "      FOUND = `<b>${esc(ref)}</b>${kr ? ` · ${esc(kr[1])}` : \"\"} · ${esc(t.goesin)} ${Object.entries(per).map(([a, q]) => `${esc(a)} ×${q}`).join(\", \")}${foundBtns(ref)}`;")
+rep("      render(); const ids_ = [...HL]; if (ids_.length === 1) flyTo(ids_[0]); else flyToMany(ids_); return; } }",
+    "      render(); const ids_ = hlInSec(); if (ids_.length === 1) flyTo(ids_[0]); else flyToMany(ids_); return; } }")
+rep("    if (pr) overlay(me, \"p:\" + HLP, l.m.pp[HLP], MAT.hit);", "    if (pr && (!SEC || inSec(l))) overlay(me, \"p:\" + HLP, l.m.pp[HLP], MAT.hit);")
+rep("    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL && !hl ? MAT.far :", "    me.material = pr ? (SEC && !inSec(l) ? MAT.far : MAT.s0) : bo ? MAT.s0 : HL && !hl ? (SEC && inSec(l) ? MAT.ghost : MAT.far) :")
+rep("  render(); if (sel) flyTo(sel); else fitAll(); };\n$(\"#pfl\")",
+    "  if (HL) for (const x of LN) if (HL.has(x.id)) GSHUT.delete(x.m.group);   // a search on: its groups stay open\n  render(); const hs = HL ? hlInSec() : []; if (sel) flyTo(sel); else if (hs.length) flyToMany(hs); else fitAll(); };\n$(\"#pfl\")")
 out = root / ("index.html" if LIVE else "demo/index.html"); out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
 print(out.relative_to(root), len(s) // 1024, "KB")
