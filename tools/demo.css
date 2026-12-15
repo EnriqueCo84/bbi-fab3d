@@ -156,3 +156,7 @@ body.matmode #rows{padding-bottom:80px}
 .bm-q.bmpop{animation:pop .45s ease-out both}
 @container (max-width:760px){.bm-r{grid-template-columns:76px minmax(0,1fr) 40px}}
 .bm-r{grid-template-columns:92px minmax(150px,1fr) 80px 222px 196px 40px}
+/* To cut: steel here (teal) / no steel yet (dark grey) */
+.bm-bx .t.av{background:#13A89E;color:#fff}
+.bm-bx .t.avp{background:linear-gradient(90deg,#13A89E var(--avp),#C9CCC6 var(--avp));color:#fff;text-shadow:0 0 3px rgba(0,0,0,.35)}
+.mt-stk{font-style:normal;font-size:11px;font-weight:700;background:#F4F4F4;border:1px solid #C9CCC6;border-radius:8px;padding:1px 6px;color:#5C5C5B}

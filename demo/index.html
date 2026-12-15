@@ -476,6 +476,10 @@ body.matmode #rows{padding-bottom:80px}
 .bm-q.bmpop{animation:pop .45s ease-out both}
 @container (max-width:760px){.bm-r{grid-template-columns:76px minmax(0,1fr) 40px}}
 .bm-r{grid-template-columns:92px minmax(150px,1fr) 80px 222px 196px 40px}
+/* To cut: steel here (teal) / no steel yet (dark grey) */
+.bm-bx .t.av{background:#13A89E;color:#fff}
+.bm-bx .t.avp{background:linear-gradient(90deg,#13A89E var(--avp),#C9CCC6 var(--avp));color:#fff;text-shadow:0 0 3px rgba(0,0,0,.35)}
+.mt-stk{font-style:normal;font-size:11px;font-weight:700;background:#F4F4F4;border:1px solid #C9CCC6;border-radius:8px;padding:1px 6px;color:#5C5C5B}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -484,7 +488,7 @@ body.matmode #rows{padding-bottom:80px}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 16/12 06:04 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 16/12 06:24 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -1128,6 +1132,7 @@ function showPlate(p) {                                  // a plate: light up th
 }
 async function put(changes, msg) {
   if (!canWrite) { note(T[L].ro); return; }
+  if (BLMODE) changes = blMatAfter(changes);   // DEMO: a cut means the steel was here (stock if never ordered)
   const before = changes.map(([k]) => [k, st[k] ? JSON.parse(JSON.stringify(st[k])) : null]);
   for (const [k, v] of changes) { if (v) st[k] = v; else delete st[k]; }
   last = before; render(); if (BL) blRender(); if (msg) toast(msg, changes.length > 1); fxPut(changes);
@@ -1416,7 +1421,7 @@ function overlay(me, pm, r, mat) {                          // pm: a key for wha
 }
 function paint() {
   if (!MAT) return;
-  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); legend3d();   // DEMO
+  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); BLAV = null; legend3d();   // DEMO
   const sm = !SEC && sel && SELI == null ? (LN.find((x) => x.id === sel) || {}).mark : null;    // All sections: the same mark in every section lights up
   if (HLM) HLM.visible = false;
   const TC = new THREE.Color(), WH = new THREE.Color(0xffffff);
@@ -2188,16 +2193,21 @@ const SAW = '<svg class="saw" viewBox="0 0 24 24" fill="none" stroke="currentCol
 let BLMODE = false; const BLS = {qty: {}, sureN: 0, stick: new Set(), stickK: "", sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, ty: null, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(), BLPMF = new Map(), BLCUT = new Map();
 function blFam(pf) { const m = String(pf).toUpperCase().match(/^[A-Z]+/); return m ? m[0] : String(pf); }   // UB, UC, PFC, EA, SHS, RHS, CHS...
 let BLMAP = new Map(), BLMAT = null;
-function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0})}; return BLMAT; }
+function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0}), av: new THREE.MeshLambertMaterial({color: 0x13A89E})}; return BLMAT; }
 function blPaint1(me, icOff) {                                 // one mark in the 3D: only its beamline steel, grey = to cut, blue = cut; the rest of the shed see-through
   const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
-  const stOk = !BLS.st || [...info ? info.pms : []].some((pm) => { const c = BLCUT.get(pm); return c && (BLS.st === "c" ? c.cut > 0 : c.cut < c.need); });
+  const stOk = !BLS.st || [...info ? info.pms : []].some((pm) => { const c = BLCUT.get(pm); return c && blStOk(c); });
   if (!info || !inSec(l) || !Bm || !stOk || (BLS.ty && ![...info.pms].some((pm) => BLPMF.get(pm) === BLS.ty))) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
-  const c = Math.min(l.q, cntOf(l)[3] || 0), mt = c >= l.q ? Bm.cut : c ? Bm.part : Bm.todo, key = c >= l.q ? "blc" : c ? "blp" : "blt";
-  const part = c > 0 && c < l.q && info.main;                 // some cut: paint the very pieces cut, not the first ones
-  if (part && br.length) { overlay(me, null); blInstOv(me, br, new Set(blCutArr(l, c))); me.material = MAT.ghost; }
-  else if (part) { overlay(me, null); blInstOv(me, null); const S = new Set(blCutArr(l, c)), C = new THREE.Color(); for (let j = 0; j < me.count; j++) me.setColorAt(j, C.setHex(S.has(j) ? 0x2F7FE0 : 0x8F948D)); me.instanceColor.needsUpdate = true; me.userData._ic = true; me.material = Bm.inst || (Bm.inst = new THREE.MeshLambertMaterial({color: 0xffffff})); }
-  else if (br.length) { blInstOv(me, null); overlay(me, key, br, mt); me.material = MAT.ghost; } else { blInstOv(me, null); overlay(me, null); me.material = mt; }
+  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, S = info.main ? new Set(blCutArr(l, c)) : null;
+  // each copy: cut (blue), to cut with its steel here (teal), to cut with no steel yet (dark grey); the To cut filters hide the others
+  const hc = BLS.st === "t" || BLS.st === "ta" || BLS.st === "tn", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
+  let av = info.main ? blAvail().get(l.id) || 0 : ((blAvail().get("f|" + l.sec + "|" + [...info.pms][0]) || 0) > 0 ? n : 0); const cols = [];
+  for (let j = 0; j < n; j++) { const isCut = S ? S.has(j) : c >= l.q; let k;
+    if (isCut) k = hc ? null : CU; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
+  const same = cols.every((x) => x === cols[0]) && cols[0] != null, mt = same ? (cols[0] === CU ? Bm.cut : cols[0] === AV ? Bm.av : Bm.todo) : null;
+  if (same && br.length) { blInstOv(me, null); overlay(me, "bl" + cols[0], br, mt); me.material = MAT.ghost; }
+  else if (same) { blInstOv(me, null); overlay(me, null); me.material = mt; }
+  else { overlay(me, null); blInstOv(me, br.length ? br : null, cols); me.material = br.length ? MAT.ghost : MAT.far; }
   const pp = (l.m.pp || {})[BLS.sel], one = BLS.one && BLS.one.id === l.id ? BLS.one.ii : null;
   let spec = null;
   if (BLS.multi) { const by = new Map();
@@ -2219,17 +2229,27 @@ function blSelOv(me, spec) {                                   // the picked par
     im.computeBoundingSphere(); im.renderOrder = 4; scene.add(im); ms.push(im); }
   SOV.set(me, {k: key, m: ms}); }
 const BOV = new Map();
-function blInstOv(me, r, S) {                                  // the beamline steel of a mark, each copy grey (to cut) or blue (cut)
-  const key = r ? r.join(",") + "|" + [...S].sort((a, b) => a - b).join(",") : null, o = BOV.get(me);
+function blInstOv(me, r, cols) {                               // the beamline steel of a mark, each copy in its own colour (null = not drawn); r: faces or null = the whole piece
+  const key = cols ? (r ? r.join(",") : "all") + "|" + cols.join(",") : null, o = BOV.get(me);
   if (o && o.userData.k === key && o.parent === scene) return;
   if (o) { o.parent && o.parent.remove(o); o.geometry.dispose(); BOV.delete(me); }
   if (!key || !scene) return;
-  const ix = me.geometry.index.array, out = []; for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]);
+  const ix = me.geometry.index.array; let out = [];
+  if (r) { for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]); } else out = ix;
   const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
   const Bm = blMat(); Bm.inst = Bm.inst || new THREE.MeshLambertMaterial({color: 0xffffff});
-  const im = new THREE.InstancedMesh(g, Bm.inst, me.count), C = new THREE.Color(); im.instanceMatrix.copy(me.instanceMatrix);
-  for (let j = 0; j < me.count; j++) im.setColorAt(j, C.setHex(S.has(j) ? 0x2F7FE0 : 0x8F948D));
+  const js = cols.map((c, j) => (c == null ? -1 : j)).filter((j) => j >= 0), im = new THREE.InstancedMesh(g, Bm.inst, Math.max(1, js.length)), C = new THREE.Color(), mx = new THREE.Matrix4();
+  js.forEach((j, n) => { me.getMatrixAt(j, mx); im.setMatrixAt(n, mx); im.setColorAt(n, C.setHex(cols[j])); }); if (!js.length) im.count = 0;
   im.computeBoundingSphere(); im.userData = {k: key}; im.renderOrder = 2; scene.add(im); BOV.set(me, im); }
+let BLAV = null;
+function blAvail() {                                            // the steel here and not cut yet: line id -> copies that can be cut now; "f|sec|piece" -> pieces (fittings)
+  if (BLAV) return BLAV; BLAV = new Map();
+  for (const e of matPartsMap().values()) { let r = matNumP(e).arr; BLAV.set("f|" + e.k, r);
+    for (const {l, n, main} of e.lines) { if (!main || r <= 0) continue; const u = l.q - Math.min(l.q, cntOf(l)[3] || 0), g = Math.min(u, Math.floor(r / (n || 1)));
+      if (g > 0) { BLAV.set(l.id, (BLAV.get(l.id) || 0) + g); r -= g * (n || 1); } } }
+  return BLAV; }
+function blStNext(k) { return BLS.st === k ? (k[0] === "t" ? "t" : null) : k; }   // a To cut chip: only that one; tapped again: both To cut
+function blStOk(c) { const left = c.need - c.cut; return BLS.st === "c" ? c.cut > 0 : BLS.st === "ta" ? c.av > 0 : BLS.st === "tn" ? left - c.av > 0 : left > 0; }
 function blCutArr(l, c) {                                      // which copies of the row are cut (kept with the count; if missing, the first ones)
   const a = [], seen = new Set(); for (const i of ((st[l.id] || {}).bi || [])) if (i >= 0 && i < l.q && !seen.has(i)) { seen.add(i); a.push(i); }
   a.length = Math.min(a.length, c); for (let i = 0; a.length < c && i < l.q; i++) if (!a.includes(i)) a.push(i); return a; }
@@ -2298,22 +2318,24 @@ function blList() {                                           // like the 3D scr
   const t = T[L], es = L === "es"; BLSEC = SEC; const ps = blParts(), q = BLS.q.trim().toLowerCase();
   const PMS = new Set(ps.map((p) => p.pm)); BLMAP = new Map();
   for (const l of LN) { const k = (l.m.kit || []).map((x) => x[0]).filter((pm) => PMS.has(pm)); if (k.length) BLMAP.set(l.id, {pms: new Set(k), main: PMS.has(l.mark) || PMS.has(((l.m.kit || [])[0] || [])[0])}); }
-  const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done;
+  const AVP = new Map(); for (const e of matLines()) AVP.set(e.pm, (AVP.get(e.pm) || 0) + matNumP(e).arr);   // steel here, not cut yet
+  for (const p of ps) p.av = Math.min(Math.max(0, p.need - p.cut), AVP.get(p.pm) || 0);
+  const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done, lav = ps.reduce((a, p) => a + p.av, 0);
   BLPMF = new Map(); const GORD = [];                           // like the Workshop list: one group per kind of element (Column, Rafter...); the material (UB, PFC...) on top
   for (const l of LN) { const g = l.m.group || "—"; if (!GORD.includes(g)) GORD.push(g); }
   for (const p of ps) { let best = null, bn = -1; for (const [a, n] of p.asm) if (n > bn) { bn = n; best = (M.marks[a] || {}).group || "—"; } p.grp = best; p.fam = blFam(p.pf); BLPMF.set(p.pm, p.fam); }
   const TY = new Map(); for (const p of ps) TY.set(p.fam, (TY.get(p.fam) || 0) + Math.max(0, p.need - p.cut));
   if (BLS.ty && !TY.has(BLS.ty)) BLS.ty = null;
-  const fit = (p) => (!BLS.ty || p.fam === BLS.ty) && (!BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0));
+  const fit = (p) => (!BLS.ty || p.fam === BLS.ty) && (!BLS.st || blStOk(p));
   const sk = `${BLS.st}|${BLS.ty}|${SEC}|${BLS.q}`; if (sk !== BLS.stickK) { BLS.stick.clear(); BLS.stickK = sk; }   // cut in this sitting: stays listed until the filter changes
   const fxOn = (p) => BLS.fx && Date.now() - BLS.fx.t < 3000 && BLS.fx.pms.has(p.pm);
   const show = ps.filter((p) => (fit(p) || fxOn(p) || BLS.stick.has(p.pm) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
-  BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm)); BLCUT = new Map(ps.map((p) => [p.pm, {cut: p.cut, need: p.need}]));
+  BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm)); BLCUT = new Map(ps.map((p) => [p.pm, {cut: p.cut, need: p.need, av: p.av}]));
   const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.grp);
-  const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
+  const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k || (BLS.st === "t" && k[0] === "t") ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
-  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
+  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("ta", "#13A89E", es ? "Con material" : "Steel here", lav)}${chip("tn", "#8F948D", es ? "Sin material" : "No steel yet", left - lav)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {                                         // mark + total | piece, where it goes | drawing, NC | to cut, cut | how many + Cut | undo
     const ok = p.cut >= p.need, left = Math.max(0, p.need - p.cut), a = dwgOf(p.pm) ? p.pm : [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
@@ -2326,7 +2348,7 @@ function blList() {                                           // like the 3D scr
       <span class="bm-mk"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b></span>
       <span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm${bad.length ? ` <i class="blw" title="${esc(bad.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}<br><small>${esc(blWhere(p))}</small></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}</span>
-      <span class="bm-bx"><span class="n"><small>Total</small>${p.need}</span><span class="t${fresh && fx === "un" ? " bmpop" : ""}"><small>${es ? "Faltan" : "To cut"}</small>${left}</span><span class="c${fresh && fx === "cut" ? " bmpop" : ""}"><small>${es ? "Cortadas" : "Cut"}</small>${p.cut}</span>${fresh && BLS.fx.n ? `<i class="bm-plus ${fx}">${fx === "cut" ? "+" : "−"}${BLS.fx.n}</i>` : ""}</span>
+      <span class="bm-bx"><span class="n"><small>Total</small>${p.need}</span><span class="t${fresh && fx === "un" ? " bmpop" : ""}${left && p.av >= left ? " av" : left && p.av ? " avp" : ""}" style="--avp:${left ? (100 * p.av / left).toFixed(0) : 0}%" title="${left ? `${p.av} ${es ? "con material" : "with steel here"} · ${left - p.av} ${es ? "sin material" : "no steel yet"}` : ""}"><small>${es ? "Faltan" : "To cut"}</small>${left}</span><span class="c${fresh && fx === "cut" ? " bmpop" : ""}"><small>${es ? "Cortadas" : "Cut"}</small>${p.cut}</span>${fresh && BLS.fx.n ? `<i class="bm-plus ${fx}">${fx === "cut" ? "+" : "−"}${BLS.fx.n}</i>` : ""}</span>
       <span class="bm-act">${act}</span>
       <span class="bm-u">${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : ""}</span></div>`; };
   const SEL = BLS.multi ? show.filter((p) => blMsN(p.pm)) : [];   // several picked: all together on top, easy to see
@@ -2339,7 +2361,7 @@ function blList() {                                           // like the 3D scr
     h += `<h2 class="gh bm-gh${op ? " op" : ""}" data-bmg="${esc(pf)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(pf)} · ${gc}/${gn}</span></h2>`;
     if (!op) continue;
     for (const p of g) h += rowH(p); }
-  if (!show.length) h += `<div class="blempty">${esc(BLS.st === "t" ? t.blalldone : t.blnone)}</div>`;
+  if (!show.length) h += `<div class="blempty">${esc(BLS.st && BLS.st[0] === "t" ? t.blalldone : t.blnone)}</div>`;
   if (BLS.multi) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
     h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Ctrl + clic en el 3D o en la lista para sumar piezas" : "Ctrl + click in the 3D or the list to add pieces")}</span>${n ? `<button class="bm-mx${BLS.sure ? " sure" : ""}" data-bmx="1">${BLS.sure ? (es ? `¿Seguro? Tocá otra vez para cortar ${n}` : `Sure? Tap again to cut ${n}`) : `${SAW}<span>${es ? "Cortar" : "Cut"} ${n}</span>`}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
   $("#rows").innerHTML = h;
@@ -2358,7 +2380,7 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; if (e.target.
     BLS.sure = false; fxSet([...new Set([...BLS.ms.values()].map((v) => v.pm))], "cut", null, [...BLS.ms.values()]); blCutMany(); return; }
   if (b.dataset.bmu) { const P = P_(b.dataset.bmu); if (P && canWrite) { fxSet([P.pm], "un", BLS.sel === P.pm ? BLS.one : null); blUncut(P); } return; }
   if (b.dataset.bmz) { BLS.ms.clear(); render(); return; }
-  if (b.dataset.bmst) { BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); return; }
+  if (b.dataset.bmst) { BLS.st = blStNext(b.dataset.bmst); render(); return; }
   if (b.dataset.bmg) { const g = b.dataset.bmg; BLS.open.has(g) ? BLS.open.delete(g) : BLS.open.add(g); render(); return; }
   if (b.dataset.bmd) { openDwg(b.dataset.bmd); return; }
   if (b.dataset.bmf) { blFly(b.dataset.bmf); return; }
@@ -2378,7 +2400,7 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; if (e.target.
   if (b.dataset.bmp && BLS.multi) { BLS.multi = false; BLS.ms.clear(); }
   if (b.dataset.bmp) blFly(b.dataset.bmp); }, true);   // like the 3D screen: a row picked = lit and the view goes to it
 document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest("#bmtop [data-bmst],#bmtop [data-bmty]"); if (!b) return;
-  if (b.dataset.bmty) BLS.ty = BLS.ty === b.dataset.bmty ? null : b.dataset.bmty; else BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); });
+  if (b.dataset.bmty) BLS.ty = BLS.ty === b.dataset.bmty ? null : b.dataset.bmty; else BLS.st = blStNext(b.dataset.bmst); render(); });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.classList.contains("bm-q")) { const pm = e.target.dataset.bmq, n = parseInt(e.target.value, 10) || 1; BLS.qty[pm] = n;
   const sp = document.querySelector(`.bm-cut[data-bmc="${CSS.escape(pm)}"]:not(.sure) span`); if (sp) sp.textContent = (L === "es" ? "Cortar" : "Cut") + (n > 1 ? " " + n : ""); } });
 $("#rows").addEventListener("keydown", (e) => { if (BLMODE && e.key === "Enter" && e.target.classList.contains("bm-q")) { const b = document.querySelector(`.bm-cut[data-bmc="${CSS.escape(e.target.dataset.bmq)}"]`); if (b) b.click(); } });
@@ -2523,7 +2545,8 @@ const oKey = (e) => "O__" + lid(e.sec, e.pm);
 function matNumP(e) {                                          // to order / ordered / arrived / cut, in pieces
   const r = st[oKey(e)] || {}; let lo = 0, la = 0, lc = 0;
   for (const {l, n, main} of e.lines) { const c = cntOf(l); lo += Math.min(l.q, c[1]) * n; la += Math.min(l.q, c[2]) * n; if (main) lc += Math.min(l.q, c[3]) * n; }
-  if (!e.lines.some((x) => x.main)) lc = Math.min(e.need, ((st["N__" + e.pm] || {}).cut) || 0);
+  if (!e.lines.some((x) => x.main)) { let N = ((st["N__" + e.pm] || {}).cut) || 0;   // a piece counted for the whole job: shared out section by section
+    for (const x of matPartsMap().values()) { if (x === e) break; if (x.pm === e.pm) N -= x.need; } lc = Math.max(0, Math.min(e.need, N)); }
   const cut = Math.min(e.need, lc), o = Math.min(e.need, Math.max(r.o || 0, lo, cut)), a = Math.min(o, Math.max(r.a || 0, la, cut));
   return {no: e.need - o, ord: o - a, arr: a - cut, cut, o, a}; }
 const matLines = () => [...matPartsMap().values()].filter((e) => !SEC || e.sec === SEC);
@@ -2588,9 +2611,22 @@ function matStList() {                                         // what is ordere
   else h += matRowsByGrp(ls, (e) => matStRow(e, k));
   if (!ls.length) h += `<div class="blempty">${es ? "Nada en este estado" : "Nothing at this step"}</div>`;
   $("#rows").innerHTML = h; }
+function blMatAfter(changes) {                                 // a cut on the beamline: its steel was here. Not ordered -> "from stock"; assemblies whose steel is all here -> Material arrived
+  const ids = new Set(changes.map(([k]) => k)), LID = new Set(LN.map((l) => l.id));
+  if (![...ids].some((k) => k.startsWith("N__") || LID.has(k))) return changes;
+  const PM = matPartsMap(), b4 = new Map(); for (const e of PM.values()) b4.set(e, matNumP(e));
+  const keep = changes.map(([k]) => [k, st[k]]); for (const [k, v] of changes) { if (v) st[k] = v; else delete st[k]; }
+  const now = new Date().toISOString(), ex = [], e2a = new Map();
+  try {
+    for (const e of PM.values()) { const a = b4.get(e), z = matNumP(e), d = z.cut - a.cut; if (d <= 0) continue;
+      e2a.set(e, z.a); const sk = Math.max(0, d - a.arr - a.ord);           // cut first from what arrived, then from what was ordered, the rest from stock
+      if (sk > 0) { const r = st[oKey(e)] || {}; ex.push([oKey(e), {...r, sec: e.sec, mark: e.pm, o: z.o, a: z.a, stock: (r.stock || 0) + sk, at: now, by: me(), log: [...(r.log || []), {stock: sk, at: now, by: me()}].slice(-20)}]); } }
+    if (e2a.size) for (const c of matSync(e2a, now, 2)) if (!ids.has(c[0])) ex.push(c);
+  } finally { for (const [k, v] of keep) { if (v) st[k] = v; else delete st[k]; } }
+  return ex.length ? [...changes, ...ex] : changes; }
 function matPo(e) { const r = st[oKey(e)] || {}, p = Object.keys(r.pos || {}); if (p.length) return p[p.length - 1]; for (const {l} of e.lines) { const x = st[l.id]; if (x && x.po) return x.po; } return ""; }
 function matStRow(e, k) { const es = L === "es", r = st[oKey(e)] || {}, n = matNumP(e)[k];
-  return `<div class="mrow mt-r" data-mtk="${esc(e.k)}"><b>${esc(e.pm)}</b><em>×${n}</em><span>${esc(M.sections.length > 1 && !SEC ? e.sec + " · " : "")}${esc(e.pf)} · ${Math.round(e.len)} mm</span><span class="mt-po">${r.at ? esc(when(r.at)) : ""}</span>${k === "ord" && canWrite ? `<button class="mt-arr1" data-mtarr1="${esc(e.k)}" title="${es ? "Llegó" : "Arrived"}">✓ ${es ? "Llegó" : "Arrived"}</button>` : ""}</div>`; }
+  return `<div class="mrow mt-r" data-mtk="${esc(e.k)}"><b>${esc(e.pm)}</b><em>×${n}</em><span>${esc(M.sections.length > 1 && !SEC ? e.sec + " · " : "")}${esc(e.pf)} · ${Math.round(e.len)} mm</span><span class="mt-po">${r.stock ? `<i class="mt-stk">${es ? "stock" : "from stock"} ${r.stock}</i> ` : ""}${r.at ? esc(when(r.at)) : ""}</span>${k === "ord" && canWrite ? `<button class="mt-arr1" data-mtarr1="${esc(e.k)}" title="${es ? "Llegó" : "Arrived"}">✓ ${es ? "Llegó" : "Arrived"}</button>` : ""}</div>`; }
 document.addEventListener("click", (e) => { if (MODE !== "mat" || BLMODE) return;
   if (e.target.closest("#rows .bm-q")) { e.stopPropagation(); return; }
   const b = e.target.closest("#mttop [data-mtst],#mttop [data-mtty],#rows [data-mtclr],#rows [data-mtk],#rows [data-mtp],#rows [data-mtg],#rows [data-mtall],#rows [data-mtnone],#rows [data-mtarr],#rows [data-mtarr1]"); if (!b) return; e.stopPropagation();
