@@ -87,3 +87,5 @@ body.blmode #rows{container-type:inline-size}
 .bq-act{display:flex;gap:4px;justify-content:flex-end}.bq-act button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:800}.bq-act button[disabled]{opacity:.3}.bq-act button.sure{width:auto;padding:0 8px;background:#E02424;color:#fff;border-color:#E02424}
 .bq-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bq-add select,.bq-add input{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:var(--card);color:var(--ink)}
 .hms .jtb{margin-left:auto}#bqmsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#5C5C5B;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:200}
+.jrow2.bq-row{}.bm-r{grid-template-columns:70px minmax(150px,220px) 24px 1fr auto auto}.bm-pfn{color:var(--ink);font-weight:700}
+@container (max-width:560px){.bm-r{grid-template-columns:64px 1fr 22px auto}}

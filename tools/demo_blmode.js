@@ -1,9 +1,11 @@
 // ---------- DEMO: the beamline tab = the same screen as the 3D, showing only cutting: the job's 3D painted by cut / to cut, and the list of sections to cut ----------
-let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, ty: null, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(); let BLMAP = new Map(), BLMAT = null;
+let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, ty: null, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(), BLPMF = new Map();
+function blFam(pf) { const m = String(pf).toUpperCase().match(/^[A-Z]+/); return m ? m[0] : String(pf); }   // UB, UC, PFC, EA, SHS, RHS, CHS...
+let BLMAP = new Map(), BLMAT = null;
 function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0})}; return BLMAT; }
 function blPaint1(me, icOff) {                                 // one mark in the 3D: only its beamline steel, grey = to cut, blue = cut; the rest of the shed see-through
   const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
-  if (!info || !inSec(l) || !Bm || (BLS.ty && l.m.group !== BLS.ty)) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
+  if (!info || !inSec(l) || !Bm || (BLS.ty && ![...info.pms].some((pm) => BLPMF.get(pm) === BLS.ty))) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
   const c = Math.min(l.q, cntOf(l)[3] || 0), mt = c >= l.q ? Bm.cut : c ? Bm.part : Bm.todo, key = c >= l.q ? "blc" : c ? "blp" : "blt";
   const part = c > 0 && c < l.q && info.main;                 // some cut: paint the very pieces cut, not the first ones
   if (part && br.length) { overlay(me, null); blInstOv(me, br, new Set(blCutArr(l, c))); me.material = MAT.ghost; }
@@ -109,30 +111,32 @@ function blList() {                                           // like the 3D scr
   const PMS = new Set(ps.map((p) => p.pm)); BLMAP = new Map();
   for (const l of LN) { const k = (l.m.kit || []).map((x) => x[0]).filter((pm) => PMS.has(pm)); if (k.length) BLMAP.set(l.id, {pms: new Set(k), main: PMS.has(l.mark) || PMS.has(((l.m.kit || [])[0] || [])[0])}); }
   const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done;
-  for (const p of ps) p.grp = new Set([...p.asm.keys()].map((a) => (M.marks[a] || {}).group || "—"));   // the kind of element it goes into: Rafter, Column, Beam...
-  const TY = new Map(); for (const p of ps) for (const g of p.grp) TY.set(g, (TY.get(g) || 0) + Math.max(0, p.need - p.cut));
+  BLPMF = new Map(); const GORD = [];                           // like the Workshop list: one group per kind of element (Column, Rafter...); the material (UB, PFC...) on top
+  for (const l of LN) { const g = l.m.group || "—"; if (!GORD.includes(g)) GORD.push(g); }
+  for (const p of ps) { let best = null, bn = -1; for (const [a, n] of p.asm) if (n > bn) { bn = n; best = (M.marks[a] || {}).group || "—"; } p.grp = best; p.fam = blFam(p.pf); BLPMF.set(p.pm, p.fam); }
+  const TY = new Map(); for (const p of ps) TY.set(p.fam, (TY.get(p.fam) || 0) + Math.max(0, p.need - p.cut));
   if (BLS.ty && !TY.has(BLS.ty)) BLS.ty = null;
-  const fit = (p) => (!BLS.ty || p.grp.has(BLS.ty)) && (!BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0));
+  const fit = (p) => (!BLS.ty || p.fam === BLS.ty) && (!BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0));
   const show = ps.filter((p) => (fit(p) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
   BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm));
-  const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.pf);
+  const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.grp);
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
-  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
+  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {
       const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
-    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
+    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
       <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
       ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; };
   const SEL = BLS.multi ? show.filter((p) => blMsN(p.pm)) : [];   // several picked: all together on top, easy to see
   if (SEL.length) { h += `<h2 class="gh bm-gh op bm-selg"><span>${es ? "Seleccionadas" : "Selected"} · ${SEL.reduce((a, p) => a + blMsN(p.pm), 0)}</span></h2>`; for (const p of SEL) h += rowH(p); }
   const rest = SEL.length ? show.filter((p) => !SEL.includes(p)) : show;
-  const pfs = [...new Set(rest.map((p) => p.pf))], many = q || pfs.length === 1;
+  const pfs = GORD.filter((g) => rest.some((p) => p.grp === g)), many = q || pfs.length === 1;
   for (const pf of pfs) {
-    const g = rest.filter((x) => x.pf === pf), all = ps.filter((x) => x.pf === pf), op = many || BLS.open.has(pf);
+    const g = rest.filter((x) => x.grp === pf), all = ps.filter((x) => x.grp === pf), op = many || BLS.open.has(pf);
     const gc = all.reduce((a, x) => a + Math.min(x.need, x.cut), 0), gn = all.reduce((a, x) => a + x.need, 0);
     h += `<h2 class="gh bm-gh${op ? " op" : ""}" data-bmg="${esc(pf)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(pf)} · ${gc}/${gn}</span></h2>`;
     if (!op) continue;
