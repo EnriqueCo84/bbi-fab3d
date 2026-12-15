@@ -75,12 +75,12 @@ def build(path, job="", title="", lists=None):
         raw = str(d.get("ASSEMBLY_POS") or "")
         asm.append(dict(e=a, guid=a.GlobalId, mark=raw.replace("(?)", "").strip(), old=raw.endswith("(?)"), name=str(a.Name or ""), parts=parts,
                         main=main, M=Mm, c=c, kg=round(float(d.get("Assembly/Cast unit weight") or 0), 1),
-                        L=round(float(d.get("LENGTH") or 0)), pos=str(d.get("Assembly/Cast unit position code") or d.get("ASSEMBLY_POSITION_CODE") or ""), steel=material(parts[0]).upper().startswith("STEEL")))
+                        L=round(float(d.get("LENGTH") or 0)), pos=str(d.get("Assembly/Cast unit position code") or d.get("ASSEMBLY_POSITION_CODE") or ""), steel=material(parts[0]).upper().startswith("STEEL"), alu="ALUMIN" in material(parts[0]).upper()))
     lists = dict(lists or {}); extra = lists.pop("*", {}); secm = set()         # whole-job lists (bracing): each piece goes to its nearest section
     if lists:
         secm = {m for q in lists.values() for m in q}
         for x in asm:                                                # steel in the model but in no list (stairs, handrails, gates...): kept too, each piece in its nearest section
-            if x["steel"] and x["mark"] and "ANCHOR" not in x["name"].upper() and x["mark"] not in secm: extra[x["mark"]] = extra.get(x["mark"], 0) + 1
+            if (x["steel"] or (x["alu"] and len(x["parts"]) >= 2)) and x["mark"] and "ANCHOR" not in x["name"].upper() and x["mark"] not in secm: extra[x["mark"]] = extra.get(x["mark"], 0) + 1   # aluminium stairs too
         want = secm | set(extra)
         track = [x for x in asm if x["mark"] in want]
     else:
