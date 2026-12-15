@@ -212,7 +212,8 @@ function plTap(ray) {                                          // Plates tab: ta
   let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
   const p = looseOf(l) || ps.find((x) => x.mark === pm);
   if (p) { if (HL && (HLP === p.mark || (p.line && HL.has(p.line.id) && HL.size === 1))) { HL = null; HLP = null; FOUND = ""; sel = null; render(); return; }
-    const a = flyTo, b = flyToMany; flyTo = () => {}; flyToMany = () => {}; sel = p.id; try { showPlate(p); } finally { flyTo = a; flyToMany = b; } return; }   // the view stays where it is
+    const a = flyTo, b = flyToMany; flyTo = () => {}; flyToMany = () => {}; sel = !SEC && M.sections.length > 1 ? plVid(p) : p.id; try { showPlate(p); } finally { flyTo = a; flyToMany = b; }   // the view stays where it is
+    listTo(".row.sel"); return; }
   if (HL && HL.size === 1 && HL.has(l.id) && !HLP) { HL = null; FOUND = ""; render(); return; }
   HL = new Set([l.id]); HLP = null; FOUND = `<b>${esc(l.mark)}</b> · ${ps.length} ${L === "es" ? "placas" : "plates"}`; render(); }
 let NCRAW = null;                                              // the NC files as they came out of Tekla, loaded the first time one is opened
@@ -250,3 +251,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-bu
   const g = b.dataset.buyg, o = buyv(), v = {marks: o.marks.slice(), groups: o.groups.slice()}, on = v.groups.includes(g), es = L === "es";
   v.groups = on ? v.groups.filter((x) => x !== g) : [...v.groups, g];
   put([[BUYK, v]], `${g}: ${on ? (es ? "se fabrica" : "made here") : (es ? "comprado / estándar" : "bought / standard")}`); }, true);
+function plVid(p) { return "V__" + ((p.moved ? "M" : "P") + "|" + p.mark).replace(/[^A-Za-z0-9_|-]/g, "_"); }   // the row of a plate when all sections are shown together
+function listTo(q) { requestAnimationFrame(() => { const r = $("#rows " + q); let sc = r && r.parentElement;   // bring a row into view: only the list moves, never the page
+  while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+  if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }); }
