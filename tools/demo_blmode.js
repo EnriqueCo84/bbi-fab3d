@@ -115,9 +115,9 @@ function blList() {                                           // like the 3D scr
   const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.pf);
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
-  let h = `<div class="bm-head"><div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div>
-    <div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}</div>
-    <div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
+  let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
+  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}</div>`;
+  let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const pfs = [...new Set(show.map((p) => p.pf))], many = q || pfs.length === 1;
   for (const pf of pfs) {
     const g = show.filter((x) => x.pf === pf), all = ps.filter((x) => x.pf === pf), op = many || BLS.open.has(pf);
@@ -155,5 +155,6 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.t
     if (P) { if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.sel && BLS.sel !== P.pm) { const S = P_(BLS.sel); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); else if (S) blMsRow(S); } BLS.sel = null; BLS.one = null; } blMsRow(P); } render(); return; }
   if (b.dataset.bmp && BLS.multi) { BLS.multi = false; BLS.ms.clear(); }
   if (b.dataset.bmp) blFly(b.dataset.bmp); }, true);   // like the 3D screen: a row picked = lit and the view goes to it
+document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest("#bmtop [data-bmst]"); if (!b) return; BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); });
 $("#rows").addEventListener("change", (e) => { if (BLMODE && e.target.id === "bmsec") { const x = $("#sec"); x.value = e.target.value; x.dispatchEvent(new Event("change")); } });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
