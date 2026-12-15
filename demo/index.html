@@ -412,6 +412,8 @@ body.blmode #rows{container-type:inline-size}
 body.noportal #hmb,body.noportal #jtabs,body.noportal #hm{display:none!important}
 body.blmode.noportal .flt{display:flex!important}body.blmode.noportal .flt>:not(#tabs){display:none!important}
 body.noportal .blm{inset:5vh 5vw;border-radius:14px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.4),0 12px 40px rgba(0,0,0,.3)}
+#pllg{position:absolute;left:10px;bottom:28px;z-index:3;display:flex;flex-direction:column;gap:4px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink)}#pllg[hidden]{display:none}
+#pllg span{display:flex;align-items:center;gap:7px}#pllg i{width:12px;height:12px;border-radius:3px}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -1345,7 +1347,7 @@ function overlay(me, pm, r, mat) {                          // pm: a key for wha
 }
 function paint() {
   if (!MAT) return;
-  if (!BLMODE && (SOV.size || BOV.size)) blSelClear();   // DEMO
+  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); plLegend();   // DEMO
   const sm = !SEC && sel && SELI == null ? (LN.find((x) => x.id === sel) || {}).mark : null;    // All sections: the same mark in every section lights up
   if (HLM) HLM.visible = false;
   const TC = new THREE.Color(), WH = new THREE.Color(0xffffff);
@@ -1355,6 +1357,7 @@ function paint() {
     if (ONLY) { const k = inSec(me.userData) ? ONLY(me.userData) : null; me.visible = true; overlay(me, null); me.material = k ? (k.w ? MAT.w[k.w] : MAT.s[k.s]) : MAT.far; me.userData.onlyOn = !!k; continue; }   // the shed in grey, only that step in colour
     me.visible = true;
     if (BLMODE) { blPaint1(me, icOff); continue; }   // DEMO: beamline tab
+    if (MODE === "pl") { plPaint1(me, icOff); continue; }   // DEMO: plates tab
     const l = me.userData, s = stage(l), m = mod(l), one = SELI != null && sel === l.id, on = (sel === l.id && !one) || (sm && l.mark === sm) || (HL && HL.has(l.id));
     if (one && HLM && SELI < me.count) { const mx = new THREE.Matrix4(); me.getMatrixAt(SELI, mx); HLM.geometry = me.geometry; HLM.matrix.copy(mx); HLM.visible = true; }   // only the piece tapped
     const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l), hl = HL && HL.has(l.id);
@@ -2234,7 +2237,7 @@ function blList() {                                           // like the 3D scr
       const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
     return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
       <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
-      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
+      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
       ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; };
   const SEL = BLS.multi ? show.filter((p) => blMsN(p.pm)) : [];   // several picked: all together on top, easy to see
   if (SEL.length) { h += `<h2 class="gh bm-gh op bm-selg"><span>${es ? "Seleccionadas" : "Selected"} · ${SEL.reduce((a, p) => a + blMsN(p.pm), 0)}</span></h2>`; for (const p of SEL) h += rowH(p); }
@@ -2276,6 +2279,40 @@ document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest
   if (b.dataset.bmty) BLS.ty = BLS.ty === b.dataset.bmty ? null : b.dataset.bmty; else BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); });
 $("#rows").addEventListener("change", (e) => { if (BLMODE && e.target.id === "bmsec") { const x = $("#sec"); x.value = e.target.value; x.dispatchEvent(new Event("change")); } });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
+
+// ---------- DEMO: Plates tab - the structure stays (light grey, light blue once cut on the beamline) and the plates on top by their step ----------
+const POV = new Map(); let PLM = null;
+function plMats() { if (!PLM) { const lam = (c, x = {}) => new THREE.MeshLambertMaterial({color: c, ...x});
+  PLM = {st: lam(0xC9CCC6, {transparent: true, opacity: 0.35, depthWrite: false}), stc: lam(0x9CC7F5, {transparent: true, opacity: 0.55, depthWrite: false}),
+    todo: 0x5C5C5B, need: 0xE67E22, part: 0x8FB4EE, cut: 0x2F6FD6, fold: 0x13A89E}; } return PLM; }
+function plOv(me, spec) {                                     // the plates of a mark, one mesh per colour: [[colour, faces], ...]
+  const key = spec && spec.length ? JSON.stringify(spec) : null, o = POV.get(me);
+  if (o && o.k === key && o.m.every((x) => x.parent === scene)) return;
+  if (o) { for (const x of o.m) { x.parent && x.parent.remove(x); x.geometry.dispose(); x.material.dispose(); } POV.delete(me); }
+  if (!key || !scene) return;
+  const ix = me.geometry.index.array, ms = [];
+  for (const [c, r] of spec) { const out = []; for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
+    const mt = new THREE.MeshLambertMaterial({color: c, polygonOffset: true, polygonOffsetFactor: -2}), im = new THREE.InstancedMesh(g, mt, me.count);
+    im.instanceMatrix.copy(me.instanceMatrix); im.computeBoundingSphere(); im.renderOrder = 3; scene.add(im); ms.push(im); }
+  POV.set(me, {k: key, m: ms}); }
+function plClear() { for (const o of POV.values()) for (const x of o.m) { x.parent && x.parent.remove(x); x.geometry.dispose(); x.material.dispose(); } POV.clear(); }
+function plCol(p, mcut) { const c = pcnt(p), q = p.q || 1, P = plMats();     // a plate's colour: folded, cut, partly cut, needed now (its steel is cut), to cut
+  if (p.folded && c[2] >= q) return P.fold; if (c[1] >= q) return P.cut; if (c[1] > 0) return P.part; return mcut ? P.need : P.todo; }
+function plPaint1(me, icOff) {
+  const l = me.userData, P = plMats(); icOff(me); overlay(me, null);
+  if (!inSec(l) || (HL && !HL.has(l.id))) { plOv(me, null); me.material = MAT.far; return; }
+  const mcut = Math.min(l.q, cntOf(l)[3] || 0) > 0, lo = looseOf(l);
+  me.material = mcut ? P.stc : P.st;
+  if (lo) { plOv(me, null); const mt = plCol(lo, false); me.material = HL && HL.has(l.id) ? MAT.hit : (P["m" + mt] || (P["m" + mt] = new THREE.MeshLambertMaterial({color: mt}))); return; }   // a plate on its own: the whole piece
+  const pp = l.m.pp || {}, by = new Map();
+  for (const p of PLBY.get(l.sec + "|" + l.mark) || []) { const r = pp[p.mark]; if (!r) continue; const c = HL && HLP === p.mark ? 0xA43BD6 : plCol(p, mcut); if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
+  plOv(me, [...by].map(([c, r]) => [c, r])); }
+function plLegend() { const on = MODE === "pl" && !BLMODE && !!M; let d = $("#pllg");
+  if (!on) { if (d) d.hidden = true; if (POV.size) plClear(); return; }
+  if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
+  const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  d.innerHTML = it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut"); d.hidden = false; }
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }

@@ -92,3 +92,5 @@ body.blmode #rows{container-type:inline-size}
 body.noportal #hmb,body.noportal #jtabs,body.noportal #hm{display:none!important}
 body.blmode.noportal .flt{display:flex!important}body.blmode.noportal .flt>:not(#tabs){display:none!important}
 body.noportal .blm{inset:5vh 5vw;border-radius:14px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.4),0 12px 40px rgba(0,0,0,.3)}
+#pllg{position:absolute;left:10px;bottom:28px;z-index:3;display:flex;flex-direction:column;gap:4px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink)}#pllg[hidden]{display:none}
+#pllg span{display:flex;align-items:center;gap:7px}#pllg i{width:12px;height:12px;border-radius:3px}
