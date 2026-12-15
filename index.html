@@ -303,7 +303,7 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v99</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v100</p></div></div>
 <header>
   <img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -589,7 +589,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v99";
+const VER = "v100";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
@@ -1224,20 +1224,20 @@ function paint() {
     me.visible = true;
     const l = me.userData, s = stage(l), m = mod(l), one = SELI != null && sel === l.id, on = (sel === l.id && !one) || (sm && l.mark === sm) || (HL && HL.has(l.id));
     if (one && HLM && SELI < me.count) { const mx = new THREE.Matrix4(); me.getMatrixAt(SELI, mx); HLM.geometry = me.geometry; HLM.matrix.copy(mx); HLM.visible = true; }   // only the piece tapped
-    const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l);
+    const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l), hl = HL && HL.has(l.id);
     if (MODE === "mat") { const on = MATSEL.has(l.id), av = inSec(l) && br.length && MATG.has(l.m.group); overlay(me, on ? "mat" : null, br, MAT.hit); me.material = on ? MAT.ghost : av ? MAT.s0 : MAT.far; continue; }
-    const pi = !pr && !HL && !BYCAT && !m && !on && inSec(l) && passA(l) && l.q > 1 && (ahead(l) || Object.keys(wkOf(l)).length) && !needOf(l);   // a mark x5 part-way: each piece in the colour of its own step
+    const pi = !pr && (!HL || hl) && !BYCAT && !m && inSec(l) && passA(l) && l.q > 1 && (ahead(l) || Object.keys(wkOf(l)).length) && !needOf(l);   // a mark x5 part-way: each piece in the colour of its own step
     if (pi) { overlay(me, null); const c = cntOf(l), n = Math.min(me.count, l.q);
       const ps = pieces(l), fs = filter[0] === "s" || filter[0] === "w" ? +filter.slice(1) : -1;   // a step filter: only the pieces there now keep their colour
       for (let j = 0; j < n; j++) { const p = ps[j], off = fs >= 0 && (filter[0] === "w" ? p.w !== fs : p.w ? p.w !== fs : p.k !== fs); TC.set(off ? "#EDEFEB" : p.w ? COL[p.w] : p.k ? COL[p.k] : "#D3D6D0"); if (p.w && !off) TC.lerp(WH, 0.45); me.setColorAt(j, TC); }   // being worked on: lighter
       me.instanceColor.needsUpdate = true; me.userData._ic = true; me.material = MAT.inst; continue; }
     icOff(me);
-    const bo = !pr && !HL && !BYCAT && !m && inSec(l) && passA(l) && sh >= 1 && sh <= 4 && s <= 4 && br.length;   // ordered .. cut (and fabricating): only the bought steel is coloured; the whole piece once fabricated
+    const bo = !pr && (!HL || hl) && !BYCAT && !m && inSec(l) && passA(l) && sh >= 1 && sh <= 4 && s <= 4 && br.length;   // ordered .. cut (and fabricating): only the bought steel is coloured; the whole piece once fabricated
     if (pr) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
     else if (bo) { const w = wip(l), mt = w ? MAT.w[w] : ahead(l) ? MAT.w[sh] : (on ? MAT.sel : MAT.s)[sh]; overlay(me, "b:" + sh + (w ? "f" + w : ahead(l) ? "w" : "") + (on ? "o" : ""), br, mt); }
     else overlay(me, null);
     const nd = !pr && !HL && inSec(l) && needOf(l); if (nd) { overlay(me, null); me.material = nd.lvl === 2 ? MAT.nred : MAT.nyel; continue; }
-    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL ? (HL.has(l.id) ? MAT.hit : MAT.far) : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL && !hl ? MAT.far : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 const KITI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>';
