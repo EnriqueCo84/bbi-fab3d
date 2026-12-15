@@ -1,0 +1,48 @@
+"""Build demo/index.html from index.html: the same app, plus a home screen of tiles (what each person sees),
+the beamline as a simple list, and its own rows in the list ("demo-<job>__..."), so the real app and its data
+are never touched. Run again after changing index.html:  python tools/make_demo.py"""
+import pathlib, re
+root = pathlib.Path(__file__).resolve().parent.parent
+s = (root / "index.html").read_text(encoding="utf-8")
+
+
+def rep(a, b, n=1):
+    global s
+    assert s.count(a) == n, (s.count(a), a[:80])
+    s = s.replace(a, b)
+
+
+rep('<head>\n', '<head>\n<base href="../">\n')
+rep('if (!BLRE.test(pf) && !ncOf(pm)) return; if (/^[CZ]\\d/i.test(pf)) return;', 'if (!BLRE.test(pf) && !ncOf(pm)) return; if (/^(CC|[CZ])\\d/i.test(pf)) return;   // C and Z: cut in the plasma sector')
+rep('<title>BBI Fabrication 3D</title>', '<title>BBI Fabrication · DEMO</title>')
+# its own rows: reads the real ones as a starting point, writes only its own
+rep('const title = k[0] === "@" ? "_all__" + k.slice(1) : JOB.job + "__" + k;',
+    'const title = k[0] === "@" ? "demo_all__" + k.slice(1) : "demo-" + JOB.job + "__" + k;   // DEMO: its own rows')
+rep('''      if (ti.startsWith("_all__")) { idx[ti] = it.id; try { o["@" + ti.slice(6)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
+      if (!ti.startsWith(job + "__")) continue;
+      idx[ti] = it.id; try { o[ti.slice(job.length + 2)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} }''',
+    '''      if (ti.startsWith("demo_all__")) { idx[ti] = it.id; try { od["@" + ti.slice(10)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
+      if (ti.startsWith("_all__")) { try { o["@" + ti.slice(6)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
+      if (ti.startsWith("demo-" + job + "__")) { idx[ti] = it.id; try { od[ti.slice(job.length + 7)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} continue; }
+      if (!ti.startsWith(job + "__")) continue;
+      try { o[ti.slice(job.length + 2)] = JSON.parse(it.fields.Data || "null"); } catch (e) {} }''')
+rep("  const job = JOB.job, o = {}, idx = {};", "  const job = JOB.job, o = {}, od = {}, idx = {};")
+rep("  if (JOB.job !== job) return;\n  for (const [k, v] of Object.entries(o))", "  if (JOB.job !== job) return; Object.assign(o, od);   // DEMO: what was loaded here wins over the real state\n  for (const [k, v] of Object.entries(o))")
+rep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "bbi-fab-demo2-" + JOB.job;')
+
+# home screen + demo banner + a home button in the header
+rep('<header>\n  <img src="logo.png" alt="Blackbird Industries">',
+    '<div class="dmb">DEMO · what you load here does not change the real app</div>\n<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
+rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
+css = open(root / "tools" / "demo.css", encoding="utf-8").read()
+rep("</style>\n", css + "</style>\n")
+js = open(root / "tools" / "demo.js", encoding="utf-8").read()
+rep("async function refresh() {", js + "async function refresh() {")
+# open the home screen once the job is loaded (instead of ?bl); closing the beamline goes home
+rep('  if (/[?&]bl\\b/.test(location.search)) { openBeam();', '  homeOpen(); if (false) { openBeam();')
+rep('''    if (a === "x") { closeBeam(); return; }''', '''    if (a === "x") { closeBeam(); homeOpen(); return; }''')
+# the beamline as a simple list (replaces the list + 3D layout)
+a = s.index("function blRender(keep3d) {"); b = s.index("// ---- the 3D of the NC")
+s = s[:a] + open(root / "tools" / "demo_bl.js", encoding="utf-8").read() + s[b:]
+out = root / "demo" / "index.html"; out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
+print("demo/index.html", len(s) // 1024, "KB")

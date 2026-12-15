@@ -1,0 +1,35 @@
+function blRender(keep3d) {                                  // DEMO beamline: a simple list first; tap a part for its page (cut, 3D)
+  const t = T[L], ps = blParts(), q = (BL.q || "").trim().toLowerCase(), job = JOB.job, w = canWrite;
+  const es = L === "es", tx = {all: es ? "Todos los trabajos" : "All jobs", back: es ? "← Lista" : "← List", d3: es ? "3D y simulador" : "3D and simulator", plan: es ? "Plano" : "Drawing", soonp: es ? "pronto" : "soon"};
+  const m = $("#blm"), P = BL.sel ? ps.find((p) => p.pm === BL.sel) : null;
+  const bar = `<div class="blbar"><b>${esc(t.bltitle)}</b><span class="blsum"></span>${M.sections.length > 1 ? `<select id="blsec"><option value="">${esc(t.allsec)}</option>${M.sections.map((s) => `<option${s === BLSEC ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>` : ""}<button class="x" data-bla="x" aria-label="Close">✕</button></div>`;
+  if (!P) {
+    const show = ps.filter((p) => (BL.all || p.cut < p.need) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
+    const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0); let h = "", last = null;
+    for (const p of show) { if (p.pf !== last) { const g = show.filter((x) => x.pf === p.pf); h += `<div class="blg">${esc(p.pf)}<small>${g.reduce((a, x) => a + Math.max(0, x.need - x.cut), 0)} ${esc(t.bltocut)}</small></div>`; last = p.pf; }
+      const ok = p.cut >= p.need;
+      h += `<div class="blr${ok ? " done" : ""}" data-blp="${esc(p.pm)}"><span class="mk">${esc(p.pm)}</span><span class="jb">${esc(job)}</span><span class="ln">${(p.len / 1000).toFixed(3)} m</span>${p.warn.length ? `<i class="blw" title="${esc(p.warn.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}
+        <span class="ct">${ok ? "✓" : `${p.cut} ${esc(t.blof)} ${p.need}`}<small>${esc(t.blcutd)}</small></span>${!ok && w ? `<button class="go" data-blq="${esc(p.pm)}">✓ ${esc(t.blcut1)}</button>` : ""}<u style="width:${p.need ? 100 * p.cut / p.need : 0}%"></u></div>`; }
+    if (!h) h = `<div class="blempty">${esc(BL.all ? t.blnone : t.blalldone)}</div>`;
+    m.innerHTML = bar + `<div class="blj"><button class="on">${esc(tx.all)} · ${left}</button><button class="on">${esc(job)} · ${esc(JOB.title || "")} · ${left}</button></div>
+      <div class="blf"><input id="blq" placeholder="${esc(t.blfind)}" value="${esc(BL.q)}"><div class="bltog"><button data-blall="0" class="${BL.all ? "" : "on"}">${esc(t.bltodo)}</button><button data-blall="1" class="${BL.all ? "on" : ""}">${esc(t.mall)}</button></div></div>
+      <div class="bll">${h}</div>`;
+    const qi = $("#blq"); if (BL.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BL.focusQ = false; }
+    if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } return; }
+  const left = P.need - P.cut, n = Math.max(1, Math.min(left || 1, BL.n || 1)), nc = P.nc, nd = {};
+  if (nc) for (let i = 0; i < nc.ho.length; i += 4) nd[nc.ho[i + 3]] = (nd[nc.ho[i + 3]] || 0) + 1;
+  const where = [...P.asm.entries()].map(([a, k]) => `${esc(a)}${P.main ? "" : " ×" + k}`).join(", ");
+  m.innerHTML = bar + `<div class="bld"><div class="blhd"><button class="blback" data-bla="back">${esc(tx.back)}</button><div class="blmk">${esc(P.pm)}</div><div class="bldt"><b>${esc(P.pf)}</b> · ${esc(P.gr)} · <b>${Math.round(P.len)} mm</b> · <span class="jb">${esc(job)}</span><br><span>${esc(P.main ? t.blinto : t.blfitin)} ${where}</span></div>
+      ${nc ? `<span class="tag"><i style="background:#D9354A"></i>${nc.ho.length ? Object.entries(nd).map(([d, k]) => `${k} × Ø${d}`).join(" · ") : esc(t.blnoholes)}</span><span class="tag"><i style="background:#8A3FD1"></i>${nc.mk.length} ${esc(t.blmarks)}</span>` : ""}
+      <span class="tag ${P.warn.length ? "bad" : "good"}">${P.warn.length ? "⚠ " + P.warn.map((x) => esc(t["blw_" + x].replace("{nc}", x === "qty" ? nc.q : x === "len" ? nc.d[0] : nc ? nc.prof : "").replace("{m}", x === "qty" ? P.tot : x === "len" ? P.len : P.pf))).join(" · ") : "✓ " + esc(t.blok)}</span></div>
+    <div class="blcut"><div class="blcn"><b>${P.cut}</b> ${esc(t.blof)} ${P.need}<small>${esc(t.blcutd)}</small></div>
+      ${!w ? "" : left ? `${left > 1 ? `<button class="sq" data-bla="m">−</button><b class="bln">${n}</b><button class="sq" data-bla="p">+</button>` : ""}<button class="go big" data-bla="cut">✓ ${esc((n > 1 ? t.blcutn : t.blcut1).replace("{n}", n))}</button>` : `<span class="bldone">✓ ${esc(t.blalld)}</span>`}
+      ${w && P.cut ? `<button class="ghost" data-bla="un" title="${esc(t.blun)}">↶</button>` : ""}</div>
+    <div class="bldb"><button disabled title="${esc(tx.soonp)}">📄 ${esc(tx.plan)}</button>${nc ? `<button data-bla="sim" class="${BL.sim ? "on" : ""}">🧊 ${esc(tx.d3)}</button>` : ""}</div>
+    ${nc && BL.sim ? `<div class="blv" id="blv"><div class="blhud" id="blhud"></div><div class="blvb"><button data-blv="all" class="${BL.follow ? "" : "on"}">⤢ ${esc(t.blwhole)}</button><button data-blv="fol" class="${BL.follow ? "on" : ""}">◎ ${esc(t.blfollow)}</button></div></div>
+      <div class="blctl"><button class="go" data-bla="play">${BL.play ? "❚❚" : "▶"} ${esc(t.blsim)}</button><input type="range" id="blsl" min="0" max="1000" value="${Math.round(1000 * (BL.pos || 0) / nc.d[0])}"><b id="blpos">${Math.round(BL.pos || 0)} mm</b></div>` : ""}</div>`;
+  if (BL.sim) blScene(P); else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } }
+$("#blm").addEventListener("click", (e) => { if (!BL) return;                   // DEMO: quick "cut one" from the list, back to the list, 3D on/off
+  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"]');
+  if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
+  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);
