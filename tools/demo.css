@@ -58,3 +58,5 @@ body.blmode #bar,body.blmode #steps,body.blmode .flt,body.blmode #note{display:n
 .dtb{display:flex;gap:4px;padding:6px 12px 0;background:var(--off);border-bottom:1px solid var(--line);overflow-x:auto}
 .dtb button{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:#EBECEA;color:var(--grey);font-weight:700;font-size:14px;white-space:nowrap}
 .dtb button.on{background:var(--card);color:var(--ink);box-shadow:0 -2px 0 var(--green) inset}.dtb span{font-size:16px;color:var(--grey);padding:0 2px;border-radius:4px}.dtb span:hover{background:var(--line);color:var(--ink)}
+.bm-r{display:grid;grid-template-columns:70px 96px 24px 1fr auto auto;gap:10px}.bm-bx{justify-self:end;margin:0}.bm-w{display:flex;justify-content:center}
+.bm-ic .ph{visibility:hidden}
