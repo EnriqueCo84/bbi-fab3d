@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beamline · NC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#19D42F;--ink:#3f3f3e;--grey:#8e8e8d;--line:#e2e3e0;--off:#F4F4F4;--bg:#fff;--card:#fff;--hole:#D9354A;--mark:#8A3FD1}
+@media (prefers-color-scheme:dark){:root{--bg:#2E2E2D;--card:#3A3A39;--ink:#F4F4F4;--line:#4a4a49;--off:#343433;--grey:#b0b0ae}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px 'Open Sans',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:2px solid var(--green)}
+header img{height:34px}header h1{font:800 19px Montserrat,sans-serif;margin:0;flex:1}header h1 small{font:600 12px 'Open Sans';color:var(--grey);margin-left:8px;background:var(--off);padding:3px 8px;border-radius:10px}
+.btn{height:40px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font:700 14px 'Open Sans';cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{display:grid;grid-template-columns:320px 1fr;height:calc(100% - 58px)}
+#side{border-right:1px solid var(--line);overflow:auto;padding:12px}
+#q{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.pf{font:800 15px Montserrat,sans-serif;margin:14px 2px 6px}.pf small{font:600 12px 'Open Sans';color:var(--grey);margin-left:6px}
+.pc{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font-size:14px}
+.pc b{font:800 16px Montserrat,sans-serif;min-width:52px}.pc span{color:var(--grey);flex:1}.pc em{font-style:normal;font-weight:700;font-size:12px;background:var(--off);border-radius:8px;padding:2px 7px}
+.pc.on{border:2px solid var(--green);background:#F2FBEF}@media (prefers-color-scheme:dark){.pc.on{background:#2f4a2c}}
+#empty{padding:30px 10px;color:var(--grey);text-align:center;line-height:1.6}
+#right{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#info{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+#info .mk{font:800 26px Montserrat,sans-serif}#info .dt{color:var(--grey);font-size:14px}#info .dt b{color:var(--ink)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;padding:5px 10px;border-radius:14px;background:var(--off)}.tag i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#view{flex:1;position:relative;min-height:0;background:var(--off)}#view canvas{display:block}
+#hud{position:absolute;left:14px;top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;max-width:60%;box-shadow:0 4px 14px #0001}
+#hud b{font:800 16px Montserrat,sans-serif}
+#vbtn{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+#ctl{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+#ctl input[type=range]{flex:1;accent-color:var(--green);height:28px}#pos{font:800 16px Montserrat,sans-serif;min-width:96px;text-align:right}
+#ops{flex:none;height:150px;overflow:auto;border-top:1px solid var(--line);padding:6px 16px 10px;font-size:14px}
+.op{display:flex;gap:10px;padding:5px 6px;border-radius:6px;cursor:pointer}.op i{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}.op span{color:var(--grey);min-width:76px}.op.done{opacity:.55}.op.now{background:#F2FBEF;opacity:1;font-weight:700}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}#side{max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}#view{height:52vh}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><img src="logo.png" alt="Blackbird Industries"><h1>Beamline · NC<small>TEST</small></h1>
+  <label class="btn go">⤒ Load NC files<input id="file" type="file" accept=".nc1,.nc,.zip" multiple hidden></label></header>
+<main>
+  <div id="side"><input id="q" placeholder="Find a mark (C/6)"><div id="list"><div id="empty">Load the NC files exported from Tekla<br>(the .nc1 files or the .zip)</div></div></div>
+  <div id="right">
+    <div id="info"></div>
+    <div id="view"><div id="hud" hidden></div><div id="vbtn"><button class="btn" id="vall" title="Whole piece">⤢ Whole</button><button class="btn on" id="vfol" title="Follow the machine">◎ Follow</button></div></div>
+    <div id="ctl"><button class="btn go" id="play">▶ Simulate</button><input type="range" id="sl" min="0" max="1000" value="0"><div id="pos">0 mm</div></div>
+    <div id="ops"></div>
+  </div>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "./vendor/OrbitControls.js";
+const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const FACE = {o: "top flange", u: "bottom flange", v: "web (front)", h: "web (back)"};
+
+// ---------- reading DSTV .nc1 ----------
+function parseNC(txt, name) {
+  const L = txt.replace(/\r/g, "").split("\n"); let i = L.findIndex((x) => x.trim() === "ST"); if (i < 0) return null; i++;
+  const hd = []; for (; i < L.length && !/^[A-Z]{2}\s*$/.test(L[i]); i++) { const s = L[i].trim(); if (s && !s.startsWith("**")) hd.push(s); }
+  const num = (s) => parseFloat(String(s).replace(/[a-z]/gi, "")) || 0;
+  const p = {name, order: hd[0], draw: hd[1], mark: hd[2], grade: hd[4], qty: +hd[5] || 1, prof: hd[6], code: hd[7], L: num(hd[8]), H: num(hd[9]), B: num(hd[10]), tf: num(hd[11]), tw: num(hd[12]), ak: {}, holes: [], marks: [], text: []};
+  let blk = null, face = null, cur = null;
+  for (; i < L.length; i++) { const s = L[i].trim(); if (!s) continue;
+    if (/^[A-Z]{2}$/.test(s)) { blk = s; face = null; cur = null; continue; }
+    if (blk === "EN") break;
+    const t = s.split(/\s+/); let k = 0; if (/^[ouvhs]$/.test(t[0])) { face = t[0]; k = 1; }
+    const x = num(t[k]), y = num(t[k + 1]);
+    if (blk === "AK") { if (k) { cur = []; (p.ak[face] = p.ak[face] || []).push(cur); } cur && cur.push([x, y]); }
+    else if (blk === "BO") { const d = num(t[k + 2]); if (d > 0) p.holes.push({f: face, x, y, d}); }
+    else if (blk === "KO") { if (k && (!cur || cur.f !== face || cur.closed)) { cur = {f: face, pts: []}; p.marks.push(cur); } cur.pts.push([x, y]); const a = cur.pts[0]; if (cur.pts.length > 2 && a[0] === x && a[1] === y) cur.closed = true; }
+    else if (blk === "SI") { if (k) p.text.push({f: face, x, y, s: t.slice(k + 4).join(" ") || t[t.length - 1]}); }
+  }
+  return p.mark ? p : null;
+}
+async function unzip(buf) {                                  // a small .zip reader: stored or deflated entries
+  const v = new DataView(buf), out = []; let e = buf.byteLength - 22; while (e > 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  let o = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
+  for (let k = 0; k < n; k++) { const meth = v.getUint16(o + 10, true), cs = v.getUint32(o + 20, true), nl = v.getUint16(o + 28, true), xl = v.getUint16(o + 30, true), cl = v.getUint16(o + 32, true), lo = v.getUint32(o + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, o + 46, nl)); o += 46 + nl + xl + cl;
+    const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), data = new Uint8Array(buf, ds, cs);
+    let txt; if (meth === 0) txt = new TextDecoder().decode(data); else { const st = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")); txt = await new Response(st).text(); }
+    out.push({name, txt}); }
+  return out; }
+
+// ---------- list ----------
+let PCS = [], SEL = null;
+$("#file").onchange = async (e) => { const got = [];
+  for (const f of e.target.files) { if (/\.zip$/i.test(f.name)) { for (const z of await unzip(await f.arrayBuffer())) if (/\.nc1?$/i.test(z.name)) got.push(parseNC(z.txt, z.name)); }
+    else got.push(parseNC(await f.text(), f.name)); }
+  const by = new Map(PCS.map((p) => [p.mark, p])); got.filter(Boolean).forEach((p) => by.set(p.mark, p));
+  PCS = [...by.values()].sort((a, b) => a.prof.localeCompare(b.prof) || a.mark.localeCompare(b.mark, undefined, {numeric: true}));
+  e.target.value = ""; list(); if (PCS.length && !SEL) pick(PCS[0]); };
+$("#q").oninput = list;
+function list() {
+  const q = $("#q").value.trim().toLowerCase(), ps = PCS.filter((p) => !q || p.mark.toLowerCase().includes(q) || p.prof.toLowerCase().includes(q));
+  if (!PCS.length) return; let h = "", last = null;
+  for (const p of ps) { if (p.prof !== last) { const n = ps.filter((x) => x.prof === p.prof); h += `<div class="pf">${esc(p.prof)}<small>${n.length} marks · ${n.reduce((a, x) => a + x.qty, 0)} pieces</small></div>`; last = p.prof; }
+    h += `<button class="pc${SEL === p ? " on" : ""}" data-m="${esc(p.mark)}"><b>${esc(p.mark)}</b><span>${(p.L / 1000).toFixed(3)} m</span>${p.qty > 1 ? `<em>×${p.qty}</em>` : ""}${p.holes.length ? `<em style="color:var(--hole)">● ${p.holes.length}</em>` : ""}</button>`; }
+  $("#list").innerHTML = h || `<div id="empty">No marks match</div>`; }
+$("#list").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) pick(PCS.find((p) => p.mark === b.dataset.m)); };
+
+// ---------- 3D ----------
+const view = $("#view"), R = new THREE.WebGLRenderer({antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio)); view.prepend(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(matchMedia('(prefers-color-scheme: dark)').matches ? 0x343433 : 0xF4F4F4); const _x = 0, cam = new THREE.PerspectiveCamera(35, 1, 5, 200000), ctr = new OrbitControls(cam, R.domElement); ctr.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 2.4)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-3000, 6000, 4000); scene.add(sun);
+const M = {steel: new THREE.MeshLambertMaterial({color: 0xB9BDC1}), steelDone: new THREE.MeshLambertMaterial({color: 0x9FD9A6}), hole: new THREE.MeshBasicMaterial({color: 0x222222}), holeTodo: new THREE.MeshBasicMaterial({color: 0xD9354A, transparent: true, opacity: 0.55}),
+  mark: new THREE.MeshBasicMaterial({color: 0x8A3FD1, side: THREE.DoubleSide}), markTodo: new THREE.MeshBasicMaterial({color: 0xCDB6EA, side: THREE.DoubleSide}), saw: new THREE.MeshBasicMaterial({color: 0x19D42F, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false})};
+let G = null, OPS = [], POS = 0, FOLLOW = true, playing = false;
+function size() { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(view);
+function plate(poly, t) { const s = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y))); return new THREE.ExtrudeGeometry(s, {depth: t, bevelEnabled: false}); }
+// where a point of a face sits in 3D: X along the piece, Y up, Z across. Web faces: y from the bottom. Flanges: y across the width.
+function at(p, f, x, y, out = 0) { const {H, B, tw} = p;
+  if (f === "v") return new THREE.Vector3(x, y, tw / 2 + out); if (f === "h") return new THREE.Vector3(x, y, -tw / 2 - out);
+  if (f === "o") return new THREE.Vector3(x, H + out, y - B / 2); return new THREE.Vector3(x, -out, y - B / 2); }
+function build(p) {
+  if (G) { scene.remove(G); G.traverse((o) => o.geometry && o.geometry.dispose()); }
+  G = new THREE.Group(); const {L, H, B, tf, tw} = p, I = p.code === "I" || (p.ak.o && p.ak.u);
+  const sq = (w, h) => [[0, 0], [L, 0], [L, h], [0, h]], body = new THREE.Group();
+  const web = plate((p.ak.v || [])[0] || sq(L, H), tw); web.translate(0, 0, -tw / 2); body.add(new THREE.Mesh(web, M.steel));
+  if (I) { for (const f of ["o", "u"]) { const g = plate((p.ak[f] || [])[0] || sq(L, B), tf); g.rotateX(Math.PI / 2); g.translate(0, f === "o" ? H : tf, -B / 2); body.add(new THREE.Mesh(g, M.steel)); } }
+  G.add(body); G.userData.body = body;
+  OPS = [];
+  for (const h of p.holes) { const th = h.f === "o" || h.f === "u" ? tf : tw, c = new THREE.CylinderGeometry(h.d / 2, h.d / 2, th + 2, 24), m = new THREE.Mesh(c, M.holeTodo);
+    const q = at(p, h.f, h.x, h.y, -th / 2); if (h.f === "v" || h.f === "h") { m.rotation.x = Math.PI / 2; q.z = 0; } m.position.copy(q); G.add(m); OPS.push({x: h.x, kind: "hole", obj: m, txt: `Hole Ø${h.d} · ${FACE[h.f]}`, f: h.f}); }
+  for (const k of p.marks) { const pts = k.pts.slice(0, k.closed ? -1 : undefined), v3 = pts.map(([x, y]) => at(p, k.f, x, y, 0.8)), g = new THREE.BufferGeometry().setFromPoints(v3);   // the plate's outline, filled
+    const ix = []; for (let j = 1; j < v3.length - 1; j++) ix.push(0, j, j + 1); g.setIndex(ix); const ln = new THREE.Mesh(g, M.markTodo); G.add(ln);
+    const x0 = Math.min(...k.pts.map((q) => q[0])); OPS.push({x: x0, kind: "mark", obj: ln, txt: `Plate mark · ${FACE[k.f]}`, f: k.f}); }
+  OPS.sort((a, b) => a.x - b.x); OPS.unshift({x: 0, kind: "cut", txt: "Saw cut · start"}); OPS.push({x: L, kind: "cut", txt: "Saw cut · end"});
+  const saw = new THREE.Mesh(new THREE.PlaneGeometry(B * 1.8, H * 1.8), M.saw); saw.rotation.y = Math.PI / 2; saw.position.y = H / 2; G.add(saw); G.userData.saw = saw;
+  scene.add(G); }
+function frame(all) { const p = SEL; if (!p) return; const d = Math.max(p.H, p.B);
+  if (all) { ctr.target.set(p.L / 2, p.H / 2, 0); cam.position.set(p.L * 0.42, p.H * 0.5 + p.L * 0.42, p.L * 0.78); }
+  else { ctr.target.set(POS, p.H / 2, 0); cam.position.set(POS - d * 2.2, p.H / 2 + d * 2.4, d * 4.2); } cam.near = d / 20; cam.updateProjectionMatrix(); ctr.update(); }
+function setPos(x, move) { const p = SEL; if (!p) return; POS = Math.max(0, Math.min(p.L, x)); G.userData.saw.position.x = POS;
+  for (const o of OPS) if (o.obj) o.obj.material = o.x <= POS + 0.01 ? (o.kind === "hole" ? M.hole : M.mark) : (o.kind === "hole" ? M.holeTodo : M.markTodo);
+  $("#sl").value = Math.round(1000 * POS / p.L); $("#pos").textContent = Math.round(POS) + " mm";
+  const now = [...OPS].reverse().find((o) => o.x <= POS + 0.01), nx = OPS.find((o) => o.x > POS + 0.01), hud = $("#hud"); hud.hidden = false;
+  hud.innerHTML = nx ? `Next: <b>${esc(nx.txt)}</b><br>at ${Math.round(nx.x)} mm · in ${Math.round(nx.x - POS)} mm` : `<b>✓ Done</b> · ${p.holes.length} holes · ${p.marks.length} plate marks`;
+  document.querySelectorAll(".op").forEach((e, i) => { const o = OPS[i]; e.classList.toggle("done", o.x <= POS + 0.01 && o !== now); e.classList.toggle("now", o === now); });
+  if (FOLLOW && move !== false) { const d = new THREE.Vector3(POS - ctr.target.x, 0, 0); ctr.target.add(d); cam.position.add(d); } }
+function pick(p) { SEL = p; playing = false; $("#play").textContent = "▶ Simulate"; list(); build(p);
+  const nd = {}; p.holes.forEach((h) => (nd[h.d] = (nd[h.d] || 0) + 1));
+  $("#info").innerHTML = `<div class="mk">${esc(p.mark)}</div><div class="dt"><b>${esc(p.prof)}</b> · ${esc(p.grade)} · <b>${Math.round(p.L)} mm</b>${p.qty > 1 ? ` · ×${p.qty}` : ""}</div>
+    <span class="tag"><i style="background:var(--hole)"></i>${p.holes.length ? Object.entries(nd).map(([d, n]) => `${n} × Ø${d}`).join(" · ") : "No holes"}</span><span class="tag"><i style="background:var(--mark)"></i>${p.marks.length} plate marks</span>`;
+  $("#ops").innerHTML = OPS.map((o) => `<div class="op"><i style="background:${o.kind === "hole" ? "var(--hole)" : o.kind === "mark" ? "var(--mark)" : "var(--green)"}"></i><span>${Math.round(o.x)} mm</span>${esc(o.txt)}</div>`).join("");
+  FOLLOW = false; frame(true); setPos(0, false); $("#vall").classList.add("on"); $("#vfol").classList.remove("on"); }
+$("#ops").onclick = (e) => { const r = e.target.closest(".op"); if (!r || !SEL) return; const i = [...r.parentNode.children].indexOf(r); playing = false; $("#play").textContent = "▶ Simulate"; FOLLOW = true; viewBtns(); POS = OPS[i].x; frame(false); setPos(OPS[i].x, false); };
+$("#sl").oninput = (e) => { if (!SEL) return; playing = false; $("#play").textContent = "▶ Simulate"; setPos(SEL.L * e.target.value / 1000); };
+function viewBtns() { $("#vfol").classList.toggle("on", FOLLOW); $("#vall").classList.toggle("on", !FOLLOW); }
+$("#vall").onclick = () => { FOLLOW = false; viewBtns(); frame(true); };
+$("#vfol").onclick = () => { FOLLOW = true; viewBtns(); frame(false); };
+$("#play").onclick = () => { if (!SEL) return; playing = !playing; $("#play").textContent = playing ? "❚❚ Pause" : "▶ Simulate"; if (playing) { if (POS >= SEL.L) setPos(0, false); FOLLOW = true; viewBtns(); frame(false); } };
+let last = performance.now();
+function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (playing && SEL) { const nx = OPS.find((o) => o.x > POS + 0.01), sp = nx && nx.x - POS < 250 ? 350 : 1600;     // slows down near each operation, like the machine
+    setPos(POS + sp * dt); if (POS >= SEL.L) { playing = false; $("#play").textContent = "▶ Simulate"; } }
+  ctr.update(); R.render(scene, cam); requestAnimationFrame(loop); }
+size(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
