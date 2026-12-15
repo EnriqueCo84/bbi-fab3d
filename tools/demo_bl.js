@@ -2,7 +2,8 @@ function blRender(keep3d) {                                  // DEMO beamline: a
   const t = T[L], ps = blParts(), q = (BL.q || "").trim().toLowerCase(), job = JOB.job, w = canWrite;
   const es = L === "es", tx = {all: es ? "Todos los trabajos" : "All jobs", back: es ? "← Lista" : "← List", d3: es ? "3D y simulador" : "3D and simulator", plan: es ? "Plano" : "Drawing", soonp: es ? "pronto" : "soon"};
   const m = $("#blm"), P = BL.sel ? ps.find((p) => p.pm === BL.sel) : null;
-  const bar = `<div class="blbar"><b>${esc(t.bltitle)}</b><span class="blsum"></span>${M.sections.length > 1 ? `<select id="blsec"><option value="">${esc(t.allsec)}</option>${M.sections.map((s) => `<option${s === BLSEC ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>` : ""}<button class="x" data-bla="x" aria-label="Close">✕</button></div>`;
+  const secSel = M.sections.length > 1 ? `<select id="blsec" class="blsecs"><option value="">${esc(t.allsec)}</option>${M.sections.map((s) => `<option${s === BLSEC ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>` : "";
+  const bar = BLALL ? `<div class="jt"><button class="jtb" data-jback="1">← ${esc(dtx().back)}</button><b>${esc(t.bltitle)} · ${esc(dtx().byst)}</b></div>` : tabsHtml("bl");
   if (!P) {
     const show = ps.filter((p) => (BL.all || p.cut < p.need) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
     const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0); let h = "", last = null;
@@ -11,8 +12,8 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       h += `<div class="blr${ok ? " done" : ""}" data-blp="${esc(p.pm)}"><span class="mk">${esc(p.pm)}</span><span class="jb">${esc(job)}</span><span class="ln">${(p.len / 1000).toFixed(3)} m</span>${p.warn.length ? `<i class="blw" title="${esc(p.warn.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}
         <span class="ct">${ok ? "✓" : `${p.cut} ${esc(t.blof)} ${p.need}`}<small>${esc(t.blcutd)}</small></span>${!ok && w ? `<button class="go" data-blq="${esc(p.pm)}">✓ ${esc(t.blcut1)}</button>` : ""}<u style="width:${p.need ? 100 * p.cut / p.need : 0}%"></u></div>`; }
     if (!h) h = `<div class="blempty">${esc(BL.all ? t.blnone : t.blalldone)}</div>`;
-    m.innerHTML = bar + `<div class="blj"><button class="on">${esc(tx.all)} · ${left}</button><button class="on">${esc(job)} · ${esc(JOB.title || "")} · ${left}</button></div>
-      <div class="blf"><input id="blq" placeholder="${esc(t.blfind)}" value="${esc(BL.q)}"><div class="bltog"><button data-blall="0" class="${BL.all ? "" : "on"}">${esc(t.bltodo)}</button><button data-blall="1" class="${BL.all ? "on" : ""}">${esc(t.mall)}</button></div></div>
+    m.innerHTML = bar + (BLALL ? `<div class="blj">${JOBS.map((j) => `<button class="${j.job === job ? "on" : ""}">${esc(j.job)}${j.job === job ? " · " + left : ""}</button>`).join("")}</div>` : "") + `
+      <div class="blf">${secSel}<input id="blq" placeholder="${esc(t.blfind)}" value="${esc(BL.q)}"><div class="bltog"><button data-blall="0" class="${BL.all ? "" : "on"}">${esc(t.bltodo)}</button><button data-blall="1" class="${BL.all ? "on" : ""}">${esc(t.mall)}</button></div></div>
       <div class="bll">${h}</div>`;
     const qi = $("#blq"); if (BL.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BL.focusQ = false; }
     if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } return; }
@@ -25,11 +26,12 @@ function blRender(keep3d) {                                  // DEMO beamline: a
     <div class="blcut"><div class="blcn"><b>${P.cut}</b> ${esc(t.blof)} ${P.need}<small>${esc(t.blcutd)}</small></div>
       ${!w ? "" : left ? `${left > 1 ? `<button class="sq" data-bla="m">−</button><b class="bln">${n}</b><button class="sq" data-bla="p">+</button>` : ""}<button class="go big" data-bla="cut">✓ ${esc((n > 1 ? t.blcutn : t.blcut1).replace("{n}", n))}</button>` : `<span class="bldone">✓ ${esc(t.blalld)}</span>`}
       ${w && P.cut ? `<button class="ghost" data-bla="un" title="${esc(t.blun)}">↶</button>` : ""}</div>
-    <div class="bldb"><button disabled title="${esc(tx.soonp)}">📄 ${esc(tx.plan)}</button>${nc ? `<button data-bla="sim" class="${BL.sim ? "on" : ""}">🧊 ${esc(tx.d3)}</button>` : ""}</div>
+    <div class="bldb">${(() => { const a = [...P.asm.keys()].find((k) => dwgOf(k)); return a ? `<button data-dwgm="${esc(a)}">📄 ${esc(tx.plan)}${P.main ? "" : " " + esc(a)}</button>` : `<button disabled title="${esc(tx.soonp)}">📄 ${esc(tx.plan)}</button>`; })()}${nc ? `<button data-bla="sim" class="${BL.sim ? "on" : ""}">🧊 ${esc(tx.d3)}</button>` : ""}</div>
     ${nc && BL.sim ? `<div class="blv" id="blv"><div class="blhud" id="blhud"></div><div class="blvb"><button data-blv="all" class="${BL.follow ? "" : "on"}">⤢ ${esc(t.blwhole)}</button><button data-blv="fol" class="${BL.follow ? "on" : ""}">◎ ${esc(t.blfollow)}</button></div></div>
       <div class="blctl"><button class="go" data-bla="play">${BL.play ? "❚❚" : "▶"} ${esc(t.blsim)}</button><input type="range" id="blsl" min="0" max="1000" value="${Math.round(1000 * (BL.pos || 0) / nc.d[0])}"><b id="blpos">${Math.round(BL.pos || 0)} mm</b></div>` : ""}</div>`;
   if (BL.sim) blScene(P); else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } }
 $("#blm").addEventListener("click", (e) => { if (!BL) return;                   // DEMO: quick "cut one" from the list, back to the list, 3D on/off
-  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"]');
+  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"]'), dw = e.target.closest("[data-dwgm]");
+  if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
   if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);

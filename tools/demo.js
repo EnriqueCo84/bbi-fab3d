@@ -1,20 +1,39 @@
-// ---------- DEMO: home screen of tiles - what each person sees and can do ----------
-const DROLES = {sup: {tiles: ["3d", "bl", "pl", "ws", "wh", "gp", "po"], write: true}, bl: {tiles: ["bl"], write: true}, view: {tiles: ["3d"], write: false}};
+// ---------- DEMO: jobs first. A front page of jobs; inside a job, one tab per sector. What each person sees depends on who they are ----------
+const DROLES = {sup: {tabs: ["res", "po", "bl", "pl", "ws", "gp", "wh"], write: true}, bl: {tabs: ["bl"], write: true}, view: {tabs: ["res"], write: false}};
 let DROLE = (() => { try { return localStorage.getItem("bbi-demo-role") || "sup"; } catch (e) { return "sup"; } })();
-const DT = {en: {app: "BBI Fabrication", as: "See as", r: {sup: "Supervisor", bl: "Beamline operator", view: "View only"}, soon: "Coming soon",
-    t: {"3d": ["3D tracking", "The whole shed, step by step"], bl: ["Beamline", "Sections to cut"], pl: ["Plasma", "Plates and C-sections"], ws: ["Workshop", "Welding"], wh: ["Warehouse", "Receive and store"], gp: ["Galv / Paint", "Orders and returns"], po: ["Purchasing", "Steel to order"]}, tocut: "to cut", onsite: "on site"},
-  es: {app: "BBI Fabricación", as: "Ver como", r: {sup: "Supervisor", bl: "Operario beamline", view: "Solo ver"}, soon: "Próximamente",
-    t: {"3d": ["Seguimiento 3D", "Todo el galpón, paso a paso"], bl: ["Beamline", "Perfiles a cortar"], pl: ["Plasma", "Chapas y C"], ws: ["Workshop", "Soldadura"], wh: ["Warehouse", "Recibir y guardar"], gp: ["Galv / Pintura", "Órdenes y vuelta"], po: ["Compras", "Acero a pedir"]}, tocut: "por cortar", onsite: "en obra"}};
-const DICON = {"3d": '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', bl: '<rect x="2" y="9" width="20" height="6" rx="1"/><path d="M8 5v14M16 9v6"/>',
-  pl: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M14 14l5 5"/>', ws: '<path d="M4 20l7-7M14 4l6 6-4 4-6-6z"/>', wh: '<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8"/>',
-  gp: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>', po: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>'};
-function homeOpen() {
-  if (BL) closeBeam(); const d = DT[L] || DT.en, R = DROLES[DROLE] || DROLES.sup; canWrite = R.write;
-  const tocut = M ? blParts().reduce((a, p) => a + Math.max(0, p.need - p.cut), 0) : 0, site = M ? LN.reduce((a, l) => a + Math.min(l.q, cntOf(l)[7] || 0), 0) : 0;
-  const tiles = ["3d", "bl", "pl", "ws", "wh", "gp", "po"].filter((k) => R.tiles.includes(k)).map((k) => { const soon = !["3d", "bl"].includes(k);
-    return `<button class="hmt${soon ? " soon" : ""}" data-ht="${k}"${soon ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DICON[k]}</svg><b>${esc(d.t[k][0])}</b><span>${esc(d.t[k][1])}</span>${soon ? `<em>${esc(d.soon)}</em>` : k === "bl" ? `<em>${tocut} ${esc(d.tocut)}</em>` : `<em>${site} ${esc(d.onsite)}</em>`}</button>`; }).join("");
+const DT = {en: {app: "BBI Fabrication", as: "See as", r: {sup: "Supervisor", bl: "Beamline operator", view: "View only"}, soon: "Coming soon", jobs: "Jobs", open: "Open", back: "Jobs",
+    t: {res: "Overview 3D", po: "Purchasing", bl: "Beamline", pl: "Plasma", ws: "Workshop", gp: "Galv / Paint", wh: "Warehouse"}, tocut: "to cut", onsite: "on site", byst: "By sector, all jobs", nomodel: "No model loaded yet", soonp: "This sector is coming next. Same pattern as the beamline: its own list of what to do, one button to mark it done."},
+  es: {app: "BBI Fabricación", as: "Ver como", r: {sup: "Supervisor", bl: "Operario beamline", view: "Solo ver"}, soon: "Próximamente", jobs: "Trabajos", open: "Entrar", back: "Trabajos",
+    t: {res: "Resumen 3D", po: "Compras", bl: "Beamline", pl: "Plasma", ws: "Workshop", gp: "Galv / Pintura", wh: "Warehouse"}, tocut: "por cortar", onsite: "en obra", byst: "Por sector, todos los trabajos", nomodel: "Todavía sin modelo", soonp: "Este sector viene después. Mismo molde que el beamline: su lista de lo que hay que hacer y un botón para marcarlo hecho."}};
+const LIVE = ["res", "bl"], PREV = {}; let NAV = {view: "portal", tab: null}, PENDJ = null;
+const dtx = () => DT[L] || DT.en, drole = () => DROLES[DROLE] || DROLES.sup;
+function jobStats() { const tot = LN.reduce((a, l) => a + l.q, 0), site = LN.reduce((a, l) => a + Math.min(l.q, cntOf(l)[7] || 0), 0), tocut = blParts().reduce((a, p) => a + Math.max(0, p.need - p.cut), 0); return {tot, site, tocut}; }
+function tabsHtml(act) {                                        // the strip on top of every screen inside a job
+  const d = dtx(), tabs = ["res", "po", "bl", "pl", "ws", "gp", "wh"].filter((k) => drole().tabs.includes(k));
+  return `<div class="jt"><button class="jtb" data-jback="1">← ${esc(d.back)}</button><b>${esc(JOB.job)} · ${esc(JOB.title || "")}</b><div class="jtt">${tabs.map((k) => `<button data-jt="${k}" class="${k === act ? "on" : ""}${LIVE.includes(k) ? "" : " soon"}">${esc(d.t[k])}</button>`).join("")}</div></div>`; }
+function homeOpen() {                                           // the front page: every job as a card
+  if (BL) closeBeam(); NAV = {view: "portal", tab: null}; $("#jtabs").hidden = true; canWrite = drole().write;
+  const d = dtx();
+  if (M && !PREV[JOB.job]) { try { PREV[JOB.job] = snap("*", false); } catch (e) {} }
+  const cards = JOBS.map((j) => { const here = M && j.job === JOB.job, s = here ? jobStats() : null, pc = s && s.tot ? Math.round(100 * s.site / s.tot) : 0;
+    return `<button class="jc" data-jo="${esc(j.job)}"><div class="jci">${PREV[j.job] ? `<img src="${PREV[j.job]}" alt="">` : `<span>${esc(here ? "" : d.open)}</span>`}</div>
+      <div class="jcb"><b>${esc(j.job)}</b><span>${esc(j.title || "")}</span>${s ? `<div class="jcp"><i style="width:${pc}%"></i></div><small>${pc}% ${esc(d.onsite)} · ${s.tocut} ${esc(d.tocut)} (beamline)</small>` : ""}</div></button>`; }).join("");
   const h = $("#hm"); h.hidden = false;
-  h.innerHTML = `<div class="dmb">DEMO</div><div class="hmh"><img src="logo.png" alt="Blackbird Industries"><b>${esc(d.app)}</b><div class="who">${esc(me())}<br>${esc(d.as)} <select id="hmr">${Object.keys(DROLES).map((r) => `<option value="${r}"${r === DROLE ? " selected" : ""}>${esc(d.r[r])}</option>`).join("")}</select></div></div><div class="hmg">${tiles}</div>`; }
-$("#hm").addEventListener("click", (e) => { const b = e.target.closest("[data-ht]"); if (!b || b.disabled) return; $("#hm").hidden = true; if (b.dataset.ht === "bl") openBeam(); else render(); });
+  h.innerHTML = `<div class="dmb">DEMO</div><div class="hmh"><img src="logo.png" alt="Blackbird Industries"><b>${esc(d.app)}</b><div class="who">${esc(me())}<br>${esc(d.as)} <select id="hmr">${Object.keys(DROLES).map((r) => `<option value="${r}"${r === DROLE ? " selected" : ""}>${esc(d.r[r])}</option>`).join("")}</select></div></div>
+    <div class="hmw"><div class="hms"><h2>${esc(d.jobs)}</h2>${drole().tabs.includes("bl") ? `<button class="jtb" data-byst="bl">${esc(d.byst)} →</button>` : ""}</div><div class="jcg">${cards}</div></div>`; }
+function jobOpen(tab) {                                         // inside a job: the tab picked (or the first one this person may use)
+  const tabs = drole().tabs; tab = tabs.includes(tab) ? tab : tabs[0]; NAV = {view: "job", tab};
+  if (tab !== "bl" && BL) closeBeam();
+  if (tab === "res") { $("#hm").hidden = true; const s = $("#jtabs"); s.innerHTML = tabsHtml("res"); s.hidden = false; render(); return; }
+  $("#jtabs").hidden = true;
+  if (tab === "bl") { $("#hm").hidden = true; BLALL = false; openBeam(); return; }
+  const h = $("#hm"); h.hidden = false; h.innerHTML = `<div class="dmb">DEMO</div>${tabsHtml(tab)}<div class="jsoon"><b>${esc(dtx().t[tab])}</b><p>${esc(dtx().soonp)}</p></div>`; }
+let BLALL = false;                                             // the beamline opened "by sector": every job together
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-jt],[data-jback],[data-jo],[data-byst]"); if (!b) return; e.stopPropagation();
+  if (b.dataset.jback) { homeOpen(); return; }
+  if (b.dataset.jt) { jobOpen(b.dataset.jt); return; }
+  if (b.dataset.byst) { $("#hm").hidden = true; BLALL = true; openBeam(); return; }
+  if (b.dataset.jo) { if (M && b.dataset.jo === JOB.job) jobOpen(); else { PENDJ = b.dataset.jo; location.hash = "j" + b.dataset.jo; } } }, true);
 $("#hm").addEventListener("change", (e) => { if (e.target.id !== "hmr") return; DROLE = e.target.value; try { localStorage.setItem("bbi-demo-role", DROLE); } catch (x) {} homeOpen(); });
 $("#hmb").onclick = () => homeOpen();
+function demoReady() { if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else homeOpen(); }

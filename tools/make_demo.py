@@ -33,13 +33,14 @@ rep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "
 # home screen + demo banner + a home button in the header
 rep('<header>\n  <img src="logo.png" alt="Blackbird Industries">',
     '<div class="dmb">DEMO · what you load here does not change the real app</div>\n<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
+rep('</header>\n', '</header>\n<div class="jtabs" id="jtabs" hidden></div>\n')
 rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
 css = open(root / "tools" / "demo.css", encoding="utf-8").read()
 rep("</style>\n", css + "</style>\n")
 js = open(root / "tools" / "demo.js", encoding="utf-8").read()
 rep("async function refresh() {", js + "async function refresh() {")
 # open the home screen once the job is loaded (instead of ?bl); closing the beamline goes home
-rep('  if (/[?&]bl\\b/.test(location.search)) { openBeam();', '  homeOpen(); if (false) { openBeam();')
+rep('  if (/[?&]bl\\b/.test(location.search)) { openBeam();', '  demoReady(); if (false) { openBeam();')
 rep('''    if (a === "x") { closeBeam(); return; }''', '''    if (a === "x") { closeBeam(); homeOpen(); return; }''')
 # the beamline as a simple list (replaces the list + 3D layout)
 a = s.index("function blRender(keep3d) {"); b = s.index("// ---- the 3D of the NC")
