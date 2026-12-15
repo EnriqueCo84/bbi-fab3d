@@ -77,3 +77,4 @@ body.blmode #rows{container-type:inline-size}
 .bm-mx{height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--green);color:#fff;font-weight:800;font-size:16px}.bm-mz{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font-weight:700}
 .bm-ic .bm-un{color:#A43BD6;font-size:18px}
 #bmtop{padding:6px max(3vw,14px) 4px}body:not(.blmode) #bmtop{display:none}#bmtop .bm-prog{height:12px;border-radius:6px;margin:4px 0 10px}#bmtop .bm-st{padding:0 0 4px}
+.bm-selg{background:#F7EEFC;border-color:#A43BD6;color:#5b1d7a}

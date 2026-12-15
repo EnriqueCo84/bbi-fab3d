@@ -118,18 +118,22 @@ function blList() {                                           // like the 3D scr
   let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
   top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}</div>`;
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
-  const pfs = [...new Set(show.map((p) => p.pf))], many = q || pfs.length === 1;
+  const rowH = (p) => {
+      const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
+    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
+      <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
+      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
+      ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; };
+  const SEL = BLS.multi ? show.filter((p) => blMsN(p.pm)) : [];   // several picked: all together on top, easy to see
+  if (SEL.length) { h += `<h2 class="gh bm-gh op bm-selg"><span>${es ? "Seleccionadas" : "Selected"} · ${SEL.reduce((a, p) => a + blMsN(p.pm), 0)}</span></h2>`; for (const p of SEL) h += rowH(p); }
+  const rest = SEL.length ? show.filter((p) => !SEL.includes(p)) : show;
+  const pfs = [...new Set(rest.map((p) => p.pf))], many = q || pfs.length === 1;
   for (const pf of pfs) {
-    const g = show.filter((x) => x.pf === pf), all = ps.filter((x) => x.pf === pf), op = many || BLS.open.has(pf);
+    const g = rest.filter((x) => x.pf === pf), all = ps.filter((x) => x.pf === pf), op = many || BLS.open.has(pf);
     const gc = all.reduce((a, x) => a + Math.min(x.need, x.cut), 0), gn = all.reduce((a, x) => a + x.need, 0);
     h += `<h2 class="gh bm-gh${op ? " op" : ""}" data-bmg="${esc(pf)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(pf)} · ${gc}/${gn}</span></h2>`;
     if (!op) continue;
-    for (const p of g) {
-      const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
-      h += `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
-      <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
-      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
-      ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; } }
+    for (const p of g) h += rowH(p); }
   if (!show.length) h += `<div class="blempty">${esc(BLS.st === "t" ? t.blalldone : t.blnone)}</div>`;
   if (BLS.multi) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
     h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Ctrl + clic en el 3D o en la lista para sumar piezas" : "Ctrl + click in the 3D or the list to add pieces")}</span>${n ? `<button class="bm-mx" data-bmx="1">✓ ${es ? "Cortar" : "Cut"} ${n}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
