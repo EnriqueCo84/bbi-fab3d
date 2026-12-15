@@ -145,3 +145,8 @@ body.blmode .bm-head{top:var(--flth,52px)}
 @container (max-width:760px){.bm-r{grid-template-columns:80px 1fr 150px;height:auto;padding:8px 10px;row-gap:8px}.bm-ic{grid-column:1/2}.bm-act{grid-column:2/3;justify-content:flex-start}.bm-u{justify-content:flex-end}}
 @container (max-width:760px){.bm-r{grid-template-columns:76px minmax(0,1fr) 40px;grid-template-areas:"mk l u" "ic bx bx" "act act act";height:auto;padding:8px 10px;row-gap:8px}
   .bm-r .bm-mk{grid-area:mk}.bm-r .bm-l{grid-area:l}.bm-r .bm-u{grid-area:u}.bm-r .bm-ic{grid-area:ic}.bm-r .bm-bx{grid-area:bx;justify-self:end}.bm-r .bm-act{grid-area:act;justify-content:flex-end}}
+.mt-pr{grid-template-columns:92px minmax(150px,1fr) 80px auto;height:66px}
+.mt-qw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#5b1d7a}
+.mt-foot{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 4px;border-top:2px solid var(--green)}
+.mt-foot{position:fixed!important;bottom:0;box-sizing:border-box;padding:10px 14px!important;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+body.matmode #rows{padding-bottom:80px}
