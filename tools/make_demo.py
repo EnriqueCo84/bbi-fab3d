@@ -34,6 +34,7 @@ rep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "
 rep('<header>\n  <img src="logo.png" alt="Blackbird Industries">',
     '<div class="dmb">DEMO · what you load here does not change the real app</div>\n<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
 rep('</header>\n', '</header>\n<div class="jtabs" id="jtabs" hidden></div>\n')
+rep('<button data-m="mat"></button></div>', '<button data-m="mat"></button><button data-blt="1">Beamline</button></div>')   # DEMO: the beamline as one more tab of the same screen
 rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
 css = open(root / "tools" / "demo.css", encoding="utf-8").read()
 rep("</style>\n", css + "</style>\n")

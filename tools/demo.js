@@ -50,7 +50,14 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-dx
   if (b.dataset.jo) { if (M && b.dataset.jo === JOB.job) jobOpen(); else { PENDJ = b.dataset.jo; location.hash = "j" + b.dataset.jo; } } }, true);
 $("#hm").addEventListener("change", (e) => { if (e.target.id !== "hmr") return; DROLE = e.target.value; try { localStorage.setItem("bbi-demo-role", DROLE); } catch (x) {} homeOpen(); });
 $("#hmb").onclick = () => homeOpen();
-function demoReady() { if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else if (DROLE === "bl") blqOpen(); else homeOpen(); }
+const PORTAL = false;                                          // the jobs page, sector tabs and beamline queue: kept, switched off for now (one job, as before)
+if (!PORTAL) document.body.classList.add("noportal");
+document.addEventListener("click", (e) => { if (PORTAL) return; const t = e.target.closest("#tabs button"); if (!t) return;   // Beamline: one more tab beside Assemblies / Plates / Steel
+  if (t.dataset.blt) { e.stopPropagation(); if (BLMODE) return; if (BL) closeBeam(); BLMODE = true; document.body.classList.add("blmode"); sel = null; render(); blTabs(); return; }
+  if (BLMODE) { BLMODE = false; document.body.classList.remove("blmode"); blSelClear(); if (t.dataset.m === MODE) { e.stopPropagation(); render(); } setTimeout(blTabs, 0); } }, true);
+function blTabs() { document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", BLMODE ? !!b.dataset.blt : b.dataset.m === MODE)); }
+function demoReady() { if (!PORTAL) { NAV = {view: "job", tab: "ws"}; canWrite = drole().write; $("#hm").hidden = true; $("#jtabs").hidden = true; return; }
+ if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else if (DROLE === "bl") blqOpen(); else homeOpen(); }
 
 // ---------- DEMO: the beamline's own screen - a queue of jobs to cut, in the order the supervisor sets ----------
 const BLQC = (() => { try { return JSON.parse(localStorage.getItem("bbi-demo-blcnt") || "{}"); } catch (e) { return {}; } })();   // last pieces to cut / cut seen per job

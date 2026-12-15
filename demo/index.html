@@ -409,6 +409,8 @@ body.blmode #rows{container-type:inline-size}
 .hms .jtb{margin-left:auto}#bqmsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#5C5C5B;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:200}
 .jrow2.bq-row{}.bm-r{grid-template-columns:70px minmax(150px,220px) 24px 1fr auto auto}.bm-pfn{color:var(--ink);font-weight:700}
 @container (max-width:560px){.bm-r{grid-template-columns:64px 1fr 22px auto}}
+body.noportal #hmb,body.noportal #jtabs,body.noportal #hm{display:none!important}
+body.blmode.noportal .flt{display:flex!important}body.blmode.noportal .flt>:not(#tabs){display:none!important}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -438,7 +440,7 @@ body.blmode #rows{container-type:inline-size}
     <div class="pop" id="pop" hidden></div>
   </div>
   <section id="list">
-    <div class="flt"><div class="tabs" id="tabs"><button data-m="asm"></button><button data-m="pl"></button><button data-m="mat"></button></div><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="sec" aria-label="Section" hidden></select><select id="flt" aria-label="Show"></select><div id="pfl" hidden><select id="pfk" aria-label="Type"></select><select id="pfe" aria-label="Element"></select><select id="pft" aria-label="Thickness"></select></div></div>
+    <div class="flt"><div class="tabs" id="tabs"><button data-m="asm"></button><button data-m="pl"></button><button data-m="mat"></button><button data-blt="1">Beamline</button></div><input id="q" type="search" placeholder="Find a mark (BK/1, p/105)" aria-label="Find a mark" autocomplete="off"><select id="sec" aria-label="Section" hidden></select><select id="flt" aria-label="Show"></select><div id="pfl" hidden><select id="pfk" aria-label="Type"></select><select id="pfe" aria-label="Element"></select><select id="pft" aria-label="Thickness"></select></div></div>
     <div id="rows"></div>
   </section>
 </main>
@@ -2052,7 +2054,14 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-dx
   if (b.dataset.jo) { if (M && b.dataset.jo === JOB.job) jobOpen(); else { PENDJ = b.dataset.jo; location.hash = "j" + b.dataset.jo; } } }, true);
 $("#hm").addEventListener("change", (e) => { if (e.target.id !== "hmr") return; DROLE = e.target.value; try { localStorage.setItem("bbi-demo-role", DROLE); } catch (x) {} homeOpen(); });
 $("#hmb").onclick = () => homeOpen();
-function demoReady() { if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else if (DROLE === "bl") blqOpen(); else homeOpen(); }
+const PORTAL = false;                                          // the jobs page, sector tabs and beamline queue: kept, switched off for now (one job, as before)
+if (!PORTAL) document.body.classList.add("noportal");
+document.addEventListener("click", (e) => { if (PORTAL) return; const t = e.target.closest("#tabs button"); if (!t) return;   // Beamline: one more tab beside Assemblies / Plates / Steel
+  if (t.dataset.blt) { e.stopPropagation(); if (BLMODE) return; if (BL) closeBeam(); BLMODE = true; document.body.classList.add("blmode"); sel = null; render(); blTabs(); return; }
+  if (BLMODE) { BLMODE = false; document.body.classList.remove("blmode"); blSelClear(); if (t.dataset.m === MODE) { e.stopPropagation(); render(); } setTimeout(blTabs, 0); } }, true);
+function blTabs() { document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", BLMODE ? !!b.dataset.blt : b.dataset.m === MODE)); }
+function demoReady() { if (!PORTAL) { NAV = {view: "job", tab: "ws"}; canWrite = drole().write; $("#hm").hidden = true; $("#jtabs").hidden = true; return; }
+ if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else if (DROLE === "bl") blqOpen(); else homeOpen(); }
 
 // ---------- DEMO: the beamline's own screen - a queue of jobs to cut, in the order the supervisor sets ----------
 const BLQC = (() => { try { return JSON.parse(localStorage.getItem("bbi-demo-blcnt") || "{}"); } catch (e) { return {}; } })();   // last pieces to cut / cut seen per job
@@ -2243,6 +2252,7 @@ function blList() {                                           // like the 3D scr
   if (BLS.scroll) { BLS.scroll = false; const r = BLS.multi && BLS.spm ? $(`#rows .bm-r[data-bmp="${CSS.escape(BLS.spm)}"]`) : $("#rows .bm-r.on"); let sc = r && r.parentElement;   // only the list moves, never the page
     while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
     if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }
+  if (typeof blTabs === "function") blTabs();
   const qi = $("#bmq"); if (BLS.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BLS.focusQ = false; } }
 function blSkip(l) { return /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
 $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmu],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();

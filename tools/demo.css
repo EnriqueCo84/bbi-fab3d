@@ -89,3 +89,5 @@ body.blmode #rows{container-type:inline-size}
 .hms .jtb{margin-left:auto}#bqmsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#5C5C5B;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:200}
 .jrow2.bq-row{}.bm-r{grid-template-columns:70px minmax(150px,220px) 24px 1fr auto auto}.bm-pfn{color:var(--ink);font-weight:700}
 @container (max-width:560px){.bm-r{grid-template-columns:64px 1fr 22px auto}}
+body.noportal #hmb,body.noportal #jtabs,body.noportal #hm{display:none!important}
+body.blmode.noportal .flt{display:flex!important}body.blmode.noportal .flt>:not(#tabs){display:none!important}
