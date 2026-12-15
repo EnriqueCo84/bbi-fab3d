@@ -484,6 +484,9 @@ body.matmode #rows{padding-bottom:80px}
 .cdup{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#FFF1DC;border:1px solid #F0B35B;color:#9A5B00;font:700 11px 'Open Sans',sans-serif;white-space:nowrap;vertical-align:middle}
 .bm-l .cdup{margin:0 6px 0 0}
 .bm-mk .cdup{display:block;margin:3px 0 0;padding:0 5px;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+.found:has(.fbt){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.found .fbt{margin-left:auto;display:inline-flex;gap:6px}
+.found .fbt button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:17px;color:var(--ink);cursor:pointer}
+.found .fbt button svg{width:18px;height:18px}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -491,7 +494,7 @@ body.matmode #rows{padding-bottom:80px}
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v103</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v104</p></div></div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -733,9 +736,9 @@ function search(q) { GSHUT.clear();
       for (const l of ls) { const n = ((l.m.kit || []).find((r) => r[0] === ref) || [])[4] || 1; per[l.mark] = (per[l.mark] || 0) + n * l.q; }
       const kr = ls.length && (ls[0].m.kit || []).find((r) => r[0] === ref);
       HL = new Set(ls.map((l) => l.id)); HLP = ref;
-      FOUND = `<b>${esc(ref)}</b>${kr ? ` · ${esc(kr[1])}` : ""} · ${esc(t.goesin)} ${Object.entries(per).map(([a, q]) => `${esc(a)} ×${q}`).join(", ")}`;
+      FOUND = `<b>${esc(ref)}</b>${kr ? ` · ${esc(kr[1])}` : ""} · ${esc(t.goesin)} ${Object.entries(per).map(([a, q]) => `${esc(a)} ×${q}`).join(", ")}${foundBtns(ref)}`;
       if (SEC && !ls.some((l) => l.sec === SEC)) { SEC = ""; texts(); }
-      render(); const ids_ = [...HL]; if (ids_.length === 1) flyTo(ids_[0]); else flyToMany(ids_); return; } }
+      render(); const ids_ = hlInSec(); if (ids_.length === 1) flyTo(ids_[0]); else flyToMany(ids_); return; } }
   // marks that start with what was typed ("bk" -> BK/1, BK/2); an exact mark wins (HPL/2 vs hpl/2)
   let hit = LN.filter((l) => nrm(l.mark) === k);
   if (hit.length > 1 && hit.some((l) => exact(l.mark))) hit = hit.filter((l) => exact(l.mark));
@@ -784,7 +787,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v103";
+const VER = "v104";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
@@ -1398,7 +1401,8 @@ let qt = 0; $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = se
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.target.value = ""; search(""); } });
 $("#sec").onchange = (e) => { SEC = e.target.value; SELI = null; GOPEN.clear(); GSHUT = new Set(LN.map((x) => x.m.group));   // a new section: every group starts closed          // a piece picked stays picked: the same mark in the new section
   const l = sel && LN.find((x) => x.id === sel); if (l && SEC && l.sec !== SEC) { const a = LN.find((x) => x.mark === l.mark && x.sec === SEC); sel = a ? a.id : null; }
-  render(); if (sel) flyTo(sel); else fitAll(); };
+  if (HL) for (const x of LN) if (HL.has(x.id)) GSHUT.delete(x.m.group);   // a search on: its groups stay open
+  render(); const hs = HL ? hlInSec() : []; if (sel) flyTo(sel); else if (hs.length) flyToMany(hs); else fitAll(); };
 $("#pfl").onchange = (e) => { const k = {pfe: "e", pft: "t", pfk: "k"}[e.target.id]; if (!k) return; PF[k] = e.target.value; if (k === "k") PF.e = ""; GSHUT.clear(); render(); };
 $("#job").onchange = (e) => { location.hash = "j" + e.target.value; };
 $("#rows").addEventListener("change", (e) => { if (e.target.id !== "mgsel") return; MATG = new Set(e.target.value ? [e.target.value] : []); render(); });   // steel tab: the type picked
@@ -1445,11 +1449,11 @@ function paint() {
       me.instanceColor.needsUpdate = true; me.userData._ic = true; me.material = MAT.inst; continue; }
     icOff(me);
     const bo = !pr && (!HL || hl) && !BYCAT && !m && inSec(l) && passA(l) && sh >= 1 && sh <= 4 && s <= 4 && br.length;   // ordered .. cut (and fabricating): only the bought steel is coloured; the whole piece once fabricated
-    if (pr) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
+    if (pr && (!SEC || inSec(l))) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
     else if (bo) { const w = wip(l), mt = w ? MAT.w[w] : ahead(l) ? MAT.w[sh] : (on ? MAT.sel : MAT.s)[sh]; overlay(me, "b:" + sh + (w ? "f" + w : ahead(l) ? "w" : "") + (on ? "o" : ""), br, mt); }
     else overlay(me, null);
     const nd = !pr && !HL && inSec(l) && needOf(l); if (nd) { overlay(me, null); me.material = nd.lvl === 2 ? MAT.nred : MAT.nyel; continue; }
-    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL && !hl ? MAT.far : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
+    me.material = pr ? (SEC && !inSec(l) ? MAT.far : MAT.s0) : bo ? MAT.s0 : HL && !hl ? (SEC && inSec(l) ? MAT.ghost : MAT.far) : !inSec(l) || !passA(l) ? MAT.far : BYCAT && !m ? (on ? MAT.catSel : MAT.cat)[catOf(l)] : m ? (on ? MAT.modSel : MAT.mod) : wip(l) ? (on ? MAT.wsel : MAT.w)[wip(l)] : ahead(l) ? (on ? MAT.wsel : MAT.w)[shown(l)] : s === 0 ? (on ? MAT.s0sel : MAT.s0) : on ? MAT.sel[s] : MAT.s[s];
   }
 }
 const KITI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>';
@@ -2199,16 +2203,22 @@ function blPaint1(me, icOff) {                                 // one mark in th
   const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
   const stOk = !BLS.st || [...info ? info.pms : []].some((pm) => { const c = BLCUT.get(pm); return c && blStOk(c); });
   if (!info || !inSec(l) || !Bm || !stOk || (BLS.ty && ![...info.pms].some((pm) => BLPMF.get(pm) === BLS.ty))) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
-  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, S = info.main ? new Set(blCutArr(l, c)) : null;
-  // each copy: cut (blue), to cut with its steel here (teal), to cut with no steel yet (dark grey); the To cut filters hide the others
-  const hc = BLS.st === "t" || BLS.st === "ta" || BLS.st === "tn", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
-  let av = info.main ? blAvail().get(l.id) || 0 : ((blAvail().get("f|" + l.sec + "|" + [...info.pms][0]) || 0) > 0 ? n : 0); const cols = [];
-  for (let j = 0; j < n; j++) { const isCut = S ? S.has(j) : c >= l.q; let k;
-    if (isCut) k = hc ? null : CU; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
-  const same = cols.every((x) => x === cols[0]) && cols[0] != null, mt = same ? (cols[0] === CU ? Bm.cut : cols[0] === AV ? Bm.av : Bm.todo) : null;
-  if (same && br.length) { blInstOv(me, null); overlay(me, "bl" + cols[0], br, mt); me.material = MAT.ghost; }
-  else if (same) { blInstOv(me, null); overlay(me, null); me.material = mt; }
-  else { overlay(me, null); blInstOv(me, br.length ? br : null, cols); me.material = br.length ? MAT.ghost : MAT.far; }
+  // the main piece: each copy cut (blue) / to cut with its steel here (teal) / to cut, no steel yet (grey); the pieces welded on it: their own state.
+  // The To cut filter hides only what is cut - never the rest of the assembly
+  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, PP = l.m.pp || {}, hc = BLS.st === "t", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
+  const mainPm = info.main ? ((l.m.kit || [])[0] || [])[0] : null, mf = mainPm && PP[mainPm], mo = (k) => (k === CU ? Bm.cut : k === AV ? Bm.av : Bm.todo);
+  const fitPms = [...info.pms].filter((pm) => pm !== mainPm && PP[pm]);
+  let fc; { let left = false, avl = false, any = false; for (const pm of fitPms) { const x = BLCUT.get(pm); if (!x) continue; any = true; if (x.need - x.cut > 0) { left = true; if (x.av > 0) avl = true; } }
+    fc = !any ? undefined : left ? (avl ? AV : TD) : hc ? null : CU; }
+  const ff = fitPms.flatMap((pm) => PP[pm]);
+  if (mf) { const S = new Set(blCutArr(l, c)); let av = blAvail().get(l.id) || 0; const cols = [];
+    for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? null : CU; else if (av > 0) { av--; k = AV; } else k = TD; cols.push(k); }
+    overlay(me, fc != null && ff.length ? "blf" + fc : null, ff, fc != null ? mo(fc) : null);
+    const same = cols.every((x) => x === cols[0]);
+    if (same && cols[0] == null) blInstOv(me, null); else blInstOv(me, mf, cols);
+    me.material = MAT.ghost; }
+  else if (ff.length) { blInstOv(me, null); overlay(me, fc != null ? "blf" + fc : null, ff, fc != null ? mo(fc) : null); me.material = MAT.ghost; }
+  else { blInstOv(me, null); overlay(me, null); me.material = fc != null ? mo(fc) : MAT.far; }
   const pp = (l.m.pp || {})[BLS.sel], one = BLS.one && BLS.one.id === l.id ? BLS.one.ii : null;
   let spec = null;
   if (BLS.multi) { const by = new Map();
@@ -2250,7 +2260,7 @@ function blAvail() {                                            // the steel her
       if (g > 0) { BLAV.set(l.id, (BLAV.get(l.id) || 0) + g); r -= g * (n || 1); } } }
   return BLAV; }
 function blStNext(k) { return BLS.st === k ? null : k; }
-function blStOk(c) { const left = c.need - c.cut; return BLS.st === "c" ? c.cut > 0 : BLS.st === "ta" ? c.av > 0 : BLS.st === "tn" ? left - c.av > 0 : left > 0; }
+function blStOk(c) { return BLS.st === "c" ? c.cut > 0 : c.need - c.cut > 0; }
 function blCutArr(l, c) {                                      // which copies of the row are cut (kept with the count; if missing, the first ones)
   const a = [], seen = new Set(); for (const i of ((st[l.id] || {}).bi || [])) if (i >= 0 && i < l.q && !seen.has(i)) { seen.add(i); a.push(i); }
   a.length = Math.min(a.length, c); for (let i = 0; a.length < c && i < l.q; i++) if (!a.includes(i)) a.push(i); return a; }
@@ -2681,6 +2691,14 @@ function caseDup(mark) {                                       // two marks that
     DUPC = {m: M, map: by}; }
   const o = [...(DUPC.map.get(String(mark).toLowerCase()) || [])].filter((x) => x !== mark); if (!o.length) return "";
   const es = L === "es"; return `<span class="cdup" title="${esc(es ? `${mark} y ${o.join(", ")} son piezas distintas (otros agujeros) - no las mezcles` : `${mark} and ${o.join(", ")} are different pieces (other holes) - don't mix them up`)}">⚠ ${es ? "no es" : "not"} ${esc(o.join(", "))}</span>`; }
+
+function hlInSec() { return HL ? [...HL].filter((id) => { const x = LN.find((y) => y.id === id); return x && (!SEC || x.sec === SEC); }) : []; }   // what a search lit, in the section picked
+function foundBtns(mark) { const es = L === "es";                // on the "found" line: the part drawing, and go to it in the 3D
+  return `<span class="fbt">${dwgOf(mark) ? `<button data-fdwg="${esc(mark)}" title="${es ? "Plano" : "Drawing"}">${DOC}</button>` : ""}<button data-ffly="1" title="${es ? "Ver en el 3D" : "Show in the 3D"}">◎</button></span>`; }
+document.addEventListener("click", (e) => { const b = e.target.closest(".found [data-fdwg],.found [data-ffly]"); if (!b) return; e.stopPropagation();
+  if (b.dataset.fdwg) { const d = dwgOf(b.dataset.fdwg); if (!d) return; const p = d.k && d.k.length === d.p.length ? d.p.filter((_, i) => d.k[i] === "d") : [];
+    pdfView(b.dataset.fdwg, null, p.length ? p : d.p); return; }
+  const hs = hlInSec(); if (hs.length === 1) flyTo(hs[0]); else if (hs.length) flyToMany(hs); }, true);
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }
