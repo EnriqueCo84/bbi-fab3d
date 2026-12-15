@@ -110,3 +110,6 @@ button:active:not([disabled]),.lg:active{transform:scale(.94)}
 .bm-bx .bmpop{animation:pop .45s ease-out both}
 .row.fx{animation:fxrow .9s ease-out}
 .bm-mx.sure{background:#E67E22}
+body.matmode #steps{display:none!important}#mttop{padding:6px max(3vw,14px) 4px}#mttop[hidden]{display:none}
+.mt-prog{display:flex;height:12px;border-radius:6px;margin:4px 0 10px}.mt-prog i{display:block;height:100%}
+.mt-h{padding:10px 4px;font-size:15px}.mt-r{cursor:pointer}.mt-po{margin-left:auto;color:var(--grey);font-size:13px}.mt-po b{color:var(--ink)}
