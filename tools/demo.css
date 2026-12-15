@@ -33,3 +33,15 @@
 .jtabs[hidden]{display:none}.jsoon{max-width:640px;margin:60px auto;text-align:center;color:var(--grey);font-size:16px}.jsoon b{display:block;font:800 26px Montserrat,'Segoe UI',sans-serif;color:var(--ink);margin-bottom:10px}
 .pdfm{z-index:90}
 .blsecs{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:var(--card);color:var(--ink)}
+.hmw h1,.jhd h1{margin:0;font:800 24px Montserrat,'Segoe UI',sans-serif;display:inline-block;padding-bottom:4px;border-bottom:3px solid var(--green)}
+.jtbl{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.jrow2{display:grid;grid-template-columns:90px minmax(200px,2fr) 1.2fr 100px 110px 150px;gap:12px;align-items:center;padding:10px 20px 10px 16px;border-bottom:1px solid #F0F0EF;cursor:pointer}
+.jrow2:hover{background:#F3FBEF}.jth2{cursor:default;font-size:13px;font-weight:700;color:var(--grey);padding:12px 20px}.jth2:hover{background:none}
+.jrow2 .num{font-weight:800;color:var(--char)}.jrow2 .code{font-weight:700;display:flex;align-items:center;gap:12px}.jth{width:96px;height:54px;object-fit:cover;border-radius:6px;background:var(--off)}
+.jrow2 .jcp{display:inline-block;width:90px;vertical-align:middle;margin:0 6px 0 0}.pill2{background:#FDAB3D;color:#fff;font-weight:700;font-size:13px;padding:7px 0;border-radius:6px;text-align:center}
+.jgh{padding:14px 20px 8px;font:800 17px Montserrat,'Segoe UI',sans-serif;color:#FDAB3D}.jgh small{color:var(--grey);font:600 13px 'Open Sans'}.jgb{margin-left:20px;border-left:3px solid #FDAB3D}
+.jhd{display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg)}.jpi{width:150px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.jhd .mut{color:var(--grey);font-size:14px;font-weight:600}
+.jtabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;padding:0 20px;background:var(--bg)}.jtabs2 button{font-size:15px;padding:10px 14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--grey);font-weight:600;white-space:nowrap}
+.jtabs2 button.on{border-bottom-color:var(--green);color:var(--ink);font-weight:800}.jtabs2 button.soon{opacity:.6}
+.ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:20px;max-width:1200px}.ovc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+.ovc span{color:var(--grey);font-weight:700;font-size:14px}.ovc b{font:800 30px Montserrat,'Segoe UI',sans-serif}.ovc.off{cursor:default;opacity:.7}.ovc:not(.off):hover{border-color:var(--green)}
