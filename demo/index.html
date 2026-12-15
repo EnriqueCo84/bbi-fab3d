@@ -365,6 +365,16 @@ h2 .gx{display:flex;align-items:center;gap:2px;flex:1;border:0;background:none;p
 .jtabs2 button.on{border-bottom-color:var(--green);color:var(--ink);font-weight:800}.jtabs2 button.soon{opacity:.6}
 .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:20px;max-width:1200px}.ovc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
 .ovc span{color:var(--grey);font-weight:700;font-size:14px}.ovc b{font:800 30px Montserrat,'Segoe UI',sans-serif}.ovc.off{cursor:default;opacity:.7}.ovc:not(.off):hover{border-color:var(--green)}
+body.blmode #bar,body.blmode #steps,body.blmode .flt,body.blmode #note{display:none!important}
+.bm-top{display:flex;gap:8px;align-items:center;padding:4px 0 8px;flex-wrap:wrap}.bm-top input{flex:1;min-width:160px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:var(--card);color:var(--ink)}
+.bm-top .bltog{margin:0}.bm-top .bltog button{white-space:nowrap;padding:0 14px;flex:none;height:38px}
+.bm-sum{display:flex;gap:16px;padding:2px 2px 6px;font-size:14px;color:var(--grey)}.bm-k{display:flex;align-items:center;gap:6px}.bm-k i{width:12px;height:12px;border-radius:3px}.bm-k b{color:var(--ink)}
+.bm-pf{display:flex;align-items:baseline;gap:8px;font:800 16px Montserrat,'Segoe UI',sans-serif;margin:14px 0 6px;padding:8px 12px;border-radius:10px;background:var(--off)}.bm-pf small{font:600 13px 'Open Sans',sans-serif;color:var(--grey)}
+.bm-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--card);cursor:pointer}
+.bm-r.on{border:2px solid #A43BD6;background:#F7EEFC}.bm-r.ok{opacity:.6}.bm-r>b{font:800 17px Montserrat,'Segoe UI',sans-serif;min-width:58px}.bm-l{color:var(--grey);font-size:14px;min-width:66px;line-height:1.2}.bm-l small{font-size:11px}
+.bm-bx{display:flex;gap:4px;margin-left:auto}.bm-bx span{min-width:46px;text-align:center;padding:6px 0;border-radius:8px;font:800 15px Montserrat,'Segoe UI',sans-serif}.bm-bx .t{background:#E3E5E1;color:#3f3f3e}.bm-bx .c{background:#2F7FE0;color:#fff}
+.bm-ic{display:flex;gap:4px}.bm-ic button{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}.bm-ic button svg{width:18px;height:18px}.bm-ic button[disabled]{opacity:.3}
+.bm-ok{width:44px;height:44px;border:0;border-radius:22px;background:var(--green);color:#fff;font-size:20px;font-weight:800}.bm-done{width:44px;text-align:center;color:#0f9a22;font-size:20px;font-weight:800}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -684,6 +694,7 @@ function render() {
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
     return {mark: l.mark, sec: l.sec, q: l.q, size: l.m.prof, comp: l.m.group, grade: String(k[3] || ""), thk: +(String(l.m.prof).match(/\d+(\.\d+)?/) || [0])[0], folded: /fold/i.test(l.m.group), fin: true, asm: {}, id: "P__" + l.id, moved: true, line: l}; }));
   PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + "|" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }
+  if (BLMODE) { blList(); paint(); return; }   // DEMO: beamline tab
   const md = M.modelDate ? new Date(M.modelDate) : null;
   $("#mdate").innerHTML = (md ? `${esc(t.model)}: <b>${esc(md.toLocaleDateString(L === "es" ? "es-AR" : "en-AU", {day: "numeric", month: "short", year: "numeric"}))}</b><br>` : "") + `${esc(t.ver)} ${VER}`;
   document.body.classList.toggle("ro", !canWrite);
@@ -1305,6 +1316,7 @@ function paint() {
     if (ONLY) { icOff(me); }
     if (ONLY) { const k = inSec(me.userData) ? ONLY(me.userData) : null; me.visible = true; overlay(me, null); me.material = k ? (k.w ? MAT.w[k.w] : MAT.s[k.s]) : MAT.far; me.userData.onlyOn = !!k; continue; }   // the shed in grey, only that step in colour
     me.visible = true;
+    if (BLMODE) { blPaint1(me, icOff); continue; }   // DEMO: beamline tab
     const l = me.userData, s = stage(l), m = mod(l), one = SELI != null && sel === l.id, on = (sel === l.id && !one) || (sm && l.mark === sm) || (HL && HL.has(l.id));
     if (one && HLM && SELI < me.count) { const mx = new THREE.Matrix4(); me.getMatrixAt(SELI, mx); HLM.geometry = me.geometry; HLM.matrix.copy(mx); HLM.visible = true; }   // only the piece tapped
     const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l), hl = HL && HL.has(l.id);
@@ -1833,7 +1845,7 @@ $("#blm").addEventListener("click", (e) => { if (!BL) return;                   
   const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"]'), dw = e.target.closest("[data-dwgm]");
   if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
-  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);
+  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { if (BLMODE) { closeBeam(); render(); return; } BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);
 // ---- the 3D of the NC: the profile from its outline, holes, plate marks, and the machine going along it ----
 function blScene(P) {
   const host = $("#blv"); if (!host || !P || !P.nc || !THREE) { if (BL.R) { BL.R.dispose(); BL.R = null; } return; }
@@ -1951,7 +1963,7 @@ function tabsHtml(act) {                                        // the job heade
   return `<div class="jhd"><button class="jtb" data-jback="1">← ${esc(d.back)}</button>${PREV[JOB.job] ? `<img class="jpi" src="${PREV[JOB.job]}" alt="">` : ""}<div><span class="mut">${esc(d.inf)}</span><h1>${esc(JOB.job)} · ${esc(JOB.title || "")}</h1></div></div>
     <div class="jtabs2">${tabs.map((k) => `<button data-jt="${k}" class="${k === act ? "on" : ""}${LIVE.includes(k) ? "" : " soon"}">${esc(d.t[k])}</button>`).join("")}</div>`; }
 function homeOpen() {                                           // the front page: every job as a card
-  if (BL) closeBeam(); NAV = {view: "portal", tab: null}; $("#jtabs").hidden = true; canWrite = drole().write;
+  if (BL) closeBeam(); BLMODE = false; document.body.classList.remove("blmode"); NAV = {view: "portal", tab: null}; $("#jtabs").hidden = true; canWrite = drole().write;
   const d = dtx();
   if (M && !PREV[JOB.job]) { try { PREV[JOB.job] = snap("*", false); } catch (e) {} }
   const rows = JOBS.map((j) => { const here = M && j.job === JOB.job, st = here ? jobStats() : null, pc = st && st.tot ? Math.round(100 * st.site / st.tot) : 0;
@@ -1967,20 +1979,55 @@ function ovHtml() {                                             // the job's ove
   return `<div class="ovg">${cards.map(([k, t, v]) => `<button class="ovc${drole().tabs.includes(k) && LIVE.includes(k) ? "" : " off"}" data-jt="${k}"><span>${esc(t)}</span><b>${v}</b></button>`).join("")}</div>`; }
 function jobOpen(tab) {                                         // inside a job: the tab picked (or the first one this person may use)
   const tabs = drole().tabs; tab = tabs.includes(tab) ? tab : tabs[0]; NAV = {view: "job", tab};
-  if (tab !== "bl" && BL) closeBeam();
-  if (tab === "ws") { $("#hm").hidden = true; const s = $("#jtabs"); s.innerHTML = tabsHtml("ws"); s.hidden = false; render(); return; }
+  if (BL) closeBeam(); BLMODE = tab === "bl"; document.body.classList.toggle("blmode", BLMODE);
+  if (tab === "ws" || tab === "bl") { $("#hm").hidden = true; const s = $("#jtabs"); s.innerHTML = tabsHtml(tab); s.hidden = false; render(); return; }
   $("#jtabs").hidden = true;
-  if (tab === "bl") { $("#hm").hidden = true; BLALL = false; openBeam(); return; }
   const h = $("#hm"); h.hidden = false; h.innerHTML = `<div class="dmb">DEMO</div>${tabsHtml(tab)}` + (tab === "ov" ? ovHtml() : `<div class="jsoon"><b>${esc(dtx().t[tab])}</b><p>${esc(dtx().soonp)}</p></div>`); }
 let BLALL = false;                                             // the beamline opened "by sector": every job together
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-jt],[data-jback],[data-jo],[data-byst]"); if (!b) return; e.stopPropagation();
   if (b.dataset.jback) { homeOpen(); return; }
   if (b.dataset.jt) { jobOpen(b.dataset.jt); return; }
-  if (b.dataset.byst) { $("#hm").hidden = true; BLALL = true; openBeam(); return; }
+  if (b.dataset.byst) { jobOpen("bl"); return; }
   if (b.dataset.jo) { if (M && b.dataset.jo === JOB.job) jobOpen(); else { PENDJ = b.dataset.jo; location.hash = "j" + b.dataset.jo; } } }, true);
 $("#hm").addEventListener("change", (e) => { if (e.target.id !== "hmr") return; DROLE = e.target.value; try { localStorage.setItem("bbi-demo-role", DROLE); } catch (x) {} homeOpen(); });
 $("#hmb").onclick = () => homeOpen();
 function demoReady() { if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else homeOpen(); }
+// ---------- DEMO: the beamline tab = the same screen as the 3D, showing only cutting: the job's 3D painted by cut / to cut, and the list of sections to cut ----------
+let BLMODE = false; const BLS = {sel: null, q: "", all: false}; let BLMAP = new Map(), BLMAT = null;
+function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0})}; return BLMAT; }
+function blPaint1(me, icOff) {                                 // one mark in the 3D: only its beamline steel, grey = to cut, blue = cut; the rest of the shed see-through
+  const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
+  if (!info || !inSec(l) || !Bm) { overlay(me, null); me.material = MAT.far; return; }
+  const c = Math.min(l.q, cntOf(l)[3] || 0), on = BLS.sel === info.pm, mt = on ? MAT.hit : c >= l.q ? Bm.cut : c ? Bm.part : Bm.todo, key = on ? "bls" : c >= l.q ? "blc" : c ? "blp" : "blt";
+  if (br.length) { overlay(me, key, br, mt); me.material = MAT.ghost; } else { overlay(me, null); me.material = mt; } }
+function blList() {                                           // the list on the right: by section profile, with drawing, 3D, NC and "cut"
+  const t = T[L], es = L === "es"; BLSEC = SEC; const ps = blParts(), q = BLS.q.trim().toLowerCase();
+  BLMAP = new Map(); for (const p of ps) if (p.main) for (const l of p.lines) BLMAP.set(l.id, {pm: p.pm});
+  if (sel && BLMAP.has(sel)) BLS.sel = BLMAP.get(sel).pm;   // a piece tapped in the 3D picks its row
+  const show = ps.filter((p) => (BLS.all || p.cut < p.need || p.pm === BLS.sel) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
+  const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0);
+  let h = `<div class="bm-top"><input id="bmq" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}"><div class="bltog"><button data-bmall="0" class="${BLS.all ? "" : "on"}">${esc(t.bltodo)} · ${left}</button><button data-bmall="1" class="${BLS.all ? "on" : ""}">${esc(t.mall)}</button></div></div>
+    <div class="bm-sum"><span class="bm-k"><i style="background:#8F948D"></i>${es ? "Por cortar" : "To cut"} <b>${left}</b></span><span class="bm-k"><i style="background:#2F7FE0"></i>${es ? "Cortadas" : "Cut"} <b>${done}</b></span></div>`;
+  let last = null;
+  for (const p of show) {
+    if (p.pf !== last) { const g = show.filter((x) => x.pf === p.pf); h += `<div class="bm-pf">${esc(p.pf)}<small>${g.reduce((a, x) => a + Math.max(0, x.need - x.cut), 0)} ${esc(t.bltocut)}</small></div>`; last = p.pf; }
+    const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), on = p.pm === BLS.sel;
+    h += `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span>${p.warn.length ? `<i class="blw" title="${esc(p.warn.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}
+      <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
+      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.main ? `<button data-bmf="${esc(p.pm)}" title="3D">◎</button>` : ""}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}</span>
+      ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : ok ? `<span class="bm-done">✓</span>` : ""}</div>`; }
+  if (!show.length) h += `<div class="blempty">${esc(BLS.all ? t.blnone : t.blalldone)}</div>`;
+  $("#rows").innerHTML = h;
+  const qi = $("#bmq"); if (BLS.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BLS.focusQ = false; } }
+$("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmall],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
+  const P = (pm) => blParts().find((p) => p.pm === pm);
+  if (b.dataset.bmall) { BLS.all = b.dataset.bmall === "1"; render(); return; }
+  if (b.dataset.bmd) { openDwg(b.dataset.bmd); return; }
+  if (b.dataset.bmf) { const p = P(b.dataset.bmf); BLS.sel = b.dataset.bmf; sel = null; if (p && p.lines[0]) flyTo(p.lines[0].id); render(); return; }
+  if (b.dataset.bmn) { BL = {sel: b.dataset.bmn, all: false, q: "", n: 1, follow: false, pos: 0, play: false, sim: true}; BLSEC = SEC; const m = $("#blm"); m.hidden = false; document.body.classList.add("bling"); blRender(); return; }
+  if (b.dataset.bmc) { const p = P(b.dataset.bmc); if (p && canWrite) blCut(p, 1); return; }
+  if (b.dataset.bmp) { BLS.sel = BLS.sel === b.dataset.bmp ? null : b.dataset.bmp; sel = null; render(); } }, true);
+$("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }

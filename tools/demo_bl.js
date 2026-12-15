@@ -34,4 +34,4 @@ $("#blm").addEventListener("click", (e) => { if (!BL) return;                   
   const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"]'), dw = e.target.closest("[data-dwgm]");
   if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
-  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);
+  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { if (BLMODE) { closeBeam(); render(); return; } BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);

@@ -37,7 +37,7 @@ rep('</header>\n', '</header>\n<div class="jtabs" id="jtabs" hidden></div>\n')
 rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
 css = open(root / "tools" / "demo.css", encoding="utf-8").read()
 rep("</style>\n", css + "</style>\n")
-js = open(root / "tools" / "demo.js", encoding="utf-8").read()
+js = open(root / "tools" / "demo.js", encoding="utf-8").read() + open(root / "tools" / "demo_blmode.js", encoding="utf-8").read()
 rep("async function refresh() {", js + "async function refresh() {")
 # open the home screen once the job is loaded (instead of ?bl); closing the beamline goes home
 rep('  if (/[?&]bl\\b/.test(location.search)) { openBeam();', '  demoReady(); if (false) { openBeam();')
@@ -45,5 +45,9 @@ rep('''    if (a === "x") { closeBeam(); return; }''', '''    if (a === "x") { c
 # the beamline as a simple list (replaces the list + 3D layout)
 a = s.index("function blRender(keep3d) {"); b = s.index("// ---- the 3D of the NC")
 s = s[:a] + open(root / "tools" / "demo_bl.js", encoding="utf-8").read() + s[b:]
+# the beamline tab: the same screen, its own list and its own colours
+rep("  PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + \"|\" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }\n",
+    "  PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + \"|\" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }\n  if (BLMODE) { blList(); paint(); return; }   // DEMO: beamline tab\n")
+rep("    me.visible = true;\n    const l = me.userData, s = stage(l)", "    me.visible = true;\n    if (BLMODE) { blPaint1(me, icOff); continue; }   // DEMO: beamline tab\n    const l = me.userData, s = stage(l)")
 out = root / "demo" / "index.html"; out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
 print("demo/index.html", len(s) // 1024, "KB")

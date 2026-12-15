@@ -45,3 +45,13 @@
 .jtabs2 button.on{border-bottom-color:var(--green);color:var(--ink);font-weight:800}.jtabs2 button.soon{opacity:.6}
 .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:20px;max-width:1200px}.ovc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
 .ovc span{color:var(--grey);font-weight:700;font-size:14px}.ovc b{font:800 30px Montserrat,'Segoe UI',sans-serif}.ovc.off{cursor:default;opacity:.7}.ovc:not(.off):hover{border-color:var(--green)}
+body.blmode #bar,body.blmode #steps,body.blmode .flt,body.blmode #note{display:none!important}
+.bm-top{display:flex;gap:8px;align-items:center;padding:4px 0 8px;flex-wrap:wrap}.bm-top input{flex:1;min-width:160px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:var(--card);color:var(--ink)}
+.bm-top .bltog{margin:0}.bm-top .bltog button{white-space:nowrap;padding:0 14px;flex:none;height:38px}
+.bm-sum{display:flex;gap:16px;padding:2px 2px 6px;font-size:14px;color:var(--grey)}.bm-k{display:flex;align-items:center;gap:6px}.bm-k i{width:12px;height:12px;border-radius:3px}.bm-k b{color:var(--ink)}
+.bm-pf{display:flex;align-items:baseline;gap:8px;font:800 16px Montserrat,'Segoe UI',sans-serif;margin:14px 0 6px;padding:8px 12px;border-radius:10px;background:var(--off)}.bm-pf small{font:600 13px 'Open Sans',sans-serif;color:var(--grey)}
+.bm-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--card);cursor:pointer}
+.bm-r.on{border:2px solid #A43BD6;background:#F7EEFC}.bm-r.ok{opacity:.6}.bm-r>b{font:800 17px Montserrat,'Segoe UI',sans-serif;min-width:58px}.bm-l{color:var(--grey);font-size:14px;min-width:66px;line-height:1.2}.bm-l small{font-size:11px}
+.bm-bx{display:flex;gap:4px;margin-left:auto}.bm-bx span{min-width:46px;text-align:center;padding:6px 0;border-radius:8px;font:800 15px Montserrat,'Segoe UI',sans-serif}.bm-bx .t{background:#E3E5E1;color:#3f3f3e}.bm-bx .c{background:#2F7FE0;color:#fff}
+.bm-ic{display:flex;gap:4px}.bm-ic button{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}.bm-ic button svg{width:18px;height:18px}.bm-ic button[disabled]{opacity:.3}
+.bm-ok{width:44px;height:44px;border:0;border-radius:22px;background:var(--green);color:#fff;font-size:20px;font-weight:800}.bm-done{width:44px;text-align:center;color:#0f9a22;font-size:20px;font-weight:800}
