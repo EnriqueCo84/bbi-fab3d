@@ -168,3 +168,7 @@ body.matmode #rows{padding-bottom:80px}
 .found:has(.fbt){display:flex;align-items:center;gap:8px;flex-wrap:wrap}.found .fbt{margin-left:auto;display:inline-flex;gap:6px}
 .found .fbt button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:17px;color:var(--ink);cursor:pointer}
 .found .fbt button svg{width:18px;height:18px}
+#pllg.bl{flex-direction:row;gap:6px;padding:6px;left:10px;top:10px;bottom:auto}
+#pllg.bl button{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font:600 14px 'Open Sans',sans-serif;color:var(--ink);cursor:pointer}
+#pllg.bl button b{font-family:Montserrat,'Segoe UI',sans-serif}#pllg.bl button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}#pllg.bl button.off{opacity:.45}
+.dwg.prt.own{border-color:#A43BD6;color:#A43BD6;box-shadow:0 0 0 1px #A43BD6}

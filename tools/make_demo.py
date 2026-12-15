@@ -91,5 +91,7 @@ rep("    if (pr) overlay(me, \"p:\" + HLP, l.m.pp[HLP], MAT.hit);", "    if (pr 
 rep("    me.material = pr ? MAT.ghost : bo ? MAT.s0 : HL && !hl ? MAT.far :", "    me.material = pr ? (SEC && !inSec(l) ? MAT.far : MAT.s0) : bo ? MAT.s0 : HL && !hl ? (SEC && inSec(l) ? MAT.ghost : MAT.far) :")
 rep("  render(); if (sel) flyTo(sel); else fitAll(); };\n$(\"#pfl\")",
     "  if (HL) for (const x of LN) if (HL.has(x.id)) GSHUT.delete(x.m.group);   // a search on: its groups stay open\n  render(); const hs = HL ? hlInSec() : []; if (sel) flyTo(sel); else if (hs.length) flyToMany(hs); else fitAll(); };\n$(\"#pfl\")")
+rep("const psteps = (p) => [1, 2, 3, 4].filter(", "const psteps = (p) => { const o = (st[\"X__prt\"] || {})[p.mark]; return Array.isArray(o) && o.length ? o : psteps0(p); };   // a plate's own steps, picked by hand\nconst psteps0 = (p) => [1, 2, 3, 4].filter(")
+rep("${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)", "${plRtBtn(E)}${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)")
 out = root / ("index.html" if LIVE else "demo/index.html"); out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
 print(out.relative_to(root), len(s) // 1024, "KB")

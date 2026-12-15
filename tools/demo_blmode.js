@@ -10,14 +10,14 @@ function blPaint1(me, icOff) {                                 // one mark in th
   if (!info || !inSec(l) || !Bm || !stOk || (BLS.ty && ![...info.pms].some((pm) => BLPMF.get(pm) === BLS.ty))) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
   // the main piece: each copy cut (blue) / to cut with its steel here (teal) / to cut, no steel yet (grey); the pieces welded on it: their own state.
   // The To cut filter hides only what is cut - never the rest of the assembly
-  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, PP = l.m.pp || {}, hc = BLS.st === "t", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
+  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, PP = l.m.pp || {}, hc = !!BLS.st && BLS.st[0] === "t", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
   const mainPm = info.main ? ((l.m.kit || [])[0] || [])[0] : null, mf = mainPm && PP[mainPm], mo = (k) => (k === CU ? Bm.cut : k === AV ? Bm.av : Bm.todo);
   const fitPms = [...info.pms].filter((pm) => pm !== mainPm && PP[pm]);
   let fc; { let left = false, avl = false, any = false; for (const pm of fitPms) { const x = BLCUT.get(pm); if (!x) continue; any = true; if (x.need - x.cut > 0) { left = true; if (x.av > 0) avl = true; } }
-    fc = !any ? undefined : left ? (avl ? AV : TD) : hc ? null : CU; }
+    fc = !any ? undefined : left ? (avl ? (BLS.st === "tn" ? null : AV) : (BLS.st === "ta" ? null : TD)) : hc ? null : CU; }
   const ff = fitPms.flatMap((pm) => PP[pm]);
   if (mf) { const S = new Set(blCutArr(l, c)); let av = blAvail().get(l.id) || 0; const cols = [];
-    for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? null : CU; else if (av > 0) { av--; k = AV; } else k = TD; cols.push(k); }
+    for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? null : CU; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
     overlay(me, fc != null && ff.length ? "blf" + fc : null, ff, fc != null ? mo(fc) : null);
     const same = cols.every((x) => x === cols[0]);
     if (same && cols[0] == null) blInstOv(me, null); else blInstOv(me, mf, cols);
@@ -64,8 +64,8 @@ function blAvail() {                                            // the steel her
     for (const {l, n, main} of e.lines) { if (!main || r <= 0) continue; const u = l.q - Math.min(l.q, cntOf(l)[3] || 0), g = Math.min(u, Math.floor(r / (n || 1)));
       if (g > 0) { BLAV.set(l.id, (BLAV.get(l.id) || 0) + g); r -= g * (n || 1); } } }
   return BLAV; }
-function blStNext(k) { return BLS.st === k ? null : k; }
-function blStOk(c) { return BLS.st === "c" ? c.cut > 0 : c.need - c.cut > 0; }
+function blStNext(k) { return k === "t" ? (BLS.st && BLS.st[0] === "t" ? null : "t") : BLS.st === k ? (k[0] === "t" ? "t" : null) : k; }   // To cut on/off; steel here / no steel yet: only that one, again = both
+function blStOk(c) { const left = c.need - c.cut; return BLS.st === "c" ? c.cut > 0 : BLS.st === "ta" ? c.av > 0 : BLS.st === "tn" ? left - c.av > 0 : left > 0; }
 function blCutArr(l, c) {                                      // which copies of the row are cut (kept with the count; if missing, the first ones)
   const a = [], seen = new Set(); for (const i of ((st[l.id] || {}).bi || [])) if (i >= 0 && i < l.q && !seen.has(i)) { seen.add(i); a.push(i); }
   a.length = Math.min(a.length, c); for (let i = 0; a.length < c && i < l.q; i++) if (!a.includes(i)) a.push(i); return a; }
@@ -136,7 +136,7 @@ function blList() {                                           // like the 3D scr
   for (const l of LN) { const k = (l.m.kit || []).map((x) => x[0]).filter((pm) => PMS.has(pm)); if (k.length) BLMAP.set(l.id, {pms: new Set(k), main: PMS.has(l.mark) || PMS.has(((l.m.kit || [])[0] || [])[0])}); }
   const AVP = new Map(); for (const e of matLines()) AVP.set(e.pm, (AVP.get(e.pm) || 0) + matNumP(e).arr);   // steel here, not cut yet
   for (const p of ps) p.av = Math.min(Math.max(0, p.need - p.cut), AVP.get(p.pm) || 0);
-  const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done, lav = ps.reduce((a, p) => a + p.av, 0);
+  const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done, lav = ps.reduce((a, p) => a + p.av, 0); BLS.nav = [lav, left - lav];
   BLPMF = new Map(); const GORD = [];                           // like the Workshop list: one group per kind of element (Column, Rafter...); the material (UB, PFC...) on top
   for (const l of LN) { const g = l.m.group || "—"; if (!GORD.includes(g)) GORD.push(g); }
   for (const p of ps) { let best = null, bn = -1; for (const [a, n] of p.asm) if (n > bn) { bn = n; best = (M.marks[a] || {}).group || "—"; } p.grp = best; p.fam = blFam(p.pf); BLPMF.set(p.pm, p.fam); }
@@ -151,7 +151,7 @@ function blList() {                                           // like the 3D scr
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
-  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st"><button class="lg bm-tc${BLS.st === "t" ? " on" : BLS.st ? " off" : ""}" data-bmst="t">${es ? "Por cortar" : "To cut"}<b>${left}</b><span class="bm-key"><i style="background:#13A89E"></i>${es ? "con material" : "steel here"} ${lav}</span><span class="bm-key"><i style="background:#8F948D"></i>${es ? "sin material" : "no steel yet"} ${left - lav}</span></button>${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
+  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st"><button class="lg${BLS.st && BLS.st[0] === "t" ? " on" : BLS.st ? " off" : ""}" data-bmst="t"><i style="background:#8F948D"></i>${es ? "Por cortar" : "To cut"}<b>${left}</b></button>${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {                                         // mark + total | piece, where it goes | drawing, NC | to cut, cut | how many + Cut | undo
     const ok = p.cut >= p.need, left = Math.max(0, p.need - p.cut), a = dwgOf(p.pm) ? p.pm : [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
@@ -215,7 +215,7 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; if (e.target.
     if (P) { if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.sel && BLS.sel !== P.pm) { const S = P_(BLS.sel); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); else if (S) blMsRow(S); } BLS.sel = null; BLS.one = null; } blMsRow(P); } render(); return; }
   if (b.dataset.bmp && BLS.multi) { BLS.multi = false; BLS.ms.clear(); }
   if (b.dataset.bmp) blFly(b.dataset.bmp); }, true);   // like the 3D screen: a row picked = lit and the view goes to it
-document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest("#bmtop [data-bmst],#bmtop [data-bmty]"); if (!b) return;
+document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest("#bmtop [data-bmst],#bmtop [data-bmty],#pllg [data-bmst]"); if (!b) return;
   if (b.dataset.bmty) BLS.ty = BLS.ty === b.dataset.bmty ? null : b.dataset.bmty; else BLS.st = blStNext(b.dataset.bmst); render(); });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.classList.contains("bm-q")) { const pm = e.target.dataset.bmq, n = parseInt(e.target.value, 10) || 1; BLS.qty[pm] = n;
   const sp = document.querySelector(`.bm-cut[data-bmc="${CSS.escape(pm)}"]:not(.sure) span`); if (sp) sp.textContent = (L === "es" ? "Cortar" : "Cut") + (n > 1 ? " " + n : ""); } });
@@ -282,12 +282,15 @@ function matPaint1(me, icOff) {                                 // Steel to orde
     if (!r || !r.length) continue; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
   plOv(me, [...by].map(([c, r]) => [c, r])); }
 function legend3d() {                                          // the colour key in the 3D: Plates and Steel to order
-  const md = BLMODE || !M ? null : MODE === "pl" ? "pl" : MODE === "mat" ? "mat" : null; let d = $("#pllg");
+  const md = !M ? null : BLMODE ? (BLS.st && BLS.st[0] === "t" ? "bl" : null) : MODE === "pl" ? "pl" : MODE === "mat" ? "mat" : null; let d = $("#pllg");
   if (md !== "pl" && POV.size) plClear();
   if (!md) { if (d) d.hidden = true; return; }
   if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
   const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-  d.innerHTML = md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
+  const bt = (k, c, tx, n) => `<button class="${BLS.st === k ? "on" : BLS.st !== "t" ? "off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${tx}<b>${n}</b></button>`;
+  d.classList.toggle("bl", md === "bl");
+  d.innerHTML = md === "bl" ? bt("ta", "#13A89E", es ? "Con material" : "Steel here", (BLS.nav || [0, 0])[0]) + bt("tn", "#8F948D", es ? "Sin material" : "No steel yet", (BLS.nav || [0, 0])[1])
+    : md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
     : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
   d.hidden = false; }
 // ---------- DEMO: bought / standard - a type (or a mark) that comes bought: not cut here, not ordered as steel, still followed to site ----------
@@ -504,3 +507,21 @@ document.addEventListener("click", (e) => { const b = e.target.closest(".found [
   if (b.dataset.fdwg) { const d = dwgOf(b.dataset.fdwg); if (!d) return; const p = d.k && d.k.length === d.p.length ? d.p.filter((_, i) => d.k[i] === "d") : [];
     pdfView(b.dataset.fdwg, null, p.length ? p : d.p); return; }
   const hs = hlInSec(); if (hs.length === 1) flyTo(hs[0]); else if (hs.length) flyToMany(hs); }, true);
+
+// ---------- a plate's own steps (this job): Cut / Folded / Galv-paint / Done, picked by hand ----------
+const PRTK = "X__prt"; let PRTE = null;
+function plRouteModal() { const m = $("#kitm"), t = T[L], es = L === "es";
+  if (!PRTE) { if (m.dataset.prt) { m.hidden = true; m.innerHTML = ""; m.dataset.prt = ""; } return; }
+  m.hidden = false; m.dataset.prt = "1"; m.dataset.key = "";
+  m.innerHTML = `<div class="kbox kq"><button class="kx" data-px="1" aria-label="Close">×</button><div class="kh">${esc(PRTE.mk)}</div><div class="nl">${esc(es ? "Los pasos de esta placa (solo en este trabajo)" : "The steps of this plate (this job only)")}</div>
+    <div class="rtl">${[1, 2, 3, 4].map((i) => `<button data-ps="${i}" class="${PRTE.steps.has(i) ? "on" : ""}" style="--w:${PCOL[i]}"><i></i>${esc(t.PS[i])}</button>`).join("")}</div>
+    <div class="nbtn"><button data-pd="1">${esc(es ? "Volver a lo de siempre" : "Back to usual")}</button><button data-pok="1" class="go">${esc(t.rsave)}</button></div></div>`;
+  m.onclick = (e) => { const b = e.target.closest("[data-ps],[data-px],[data-pd],[data-pok]");
+    if (e.target === m || (b && b.dataset.px)) { PRTE = null; plRouteModal(); return; } if (!b) return;
+    if (b.dataset.ps) { const i = +b.dataset.ps; if (i !== 4) PRTE.steps.has(i) ? PRTE.steps.delete(i) : PRTE.steps.add(i); plRouteModal(); return; }   // Done always stays
+    const v = {...(st[PRTK] || {})}, mk = PRTE.mk; if (b.dataset.pd) delete v[mk]; else v[mk] = [...PRTE.steps].sort((a, c) => a - c);
+    PRTE = null; plRouteModal(); put([[PRTK, v]], `${mk}: ${t.rsaved}`); }; }
+function plRtBtn(E) { if (!canWrite) return ""; const own = Array.isArray((st[PRTK] || {})[E.mark]), es = L === "es";
+  return `<button class="dwg prt${own ? " own" : ""}" data-prt="${esc(E.mark)}" title="${esc(es ? "Pasos de esta placa" : "Steps of this plate")}">${RTI}</button>`; }
+document.addEventListener("click", (e) => { const b = e.target.closest("#rows [data-prt]"); if (!b) return; e.stopPropagation();
+  const E = PLA.find((p) => p.mark === b.dataset.prt); if (!E) return; PRTE = {mk: E.mark, steps: new Set(psteps(E))}; plRouteModal(); }, true);
