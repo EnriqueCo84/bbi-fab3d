@@ -155,3 +155,4 @@ body.matmode #rows{padding-bottom:80px}
 .bm-bx .n{background:#fff;color:#3f3f3e;border:1.5px solid #C9CEC9}
 .bm-q.bmpop{animation:pop .45s ease-out both}
 @container (max-width:760px){.bm-r{grid-template-columns:76px minmax(0,1fr) 40px}}
+.bm-r{grid-template-columns:92px minmax(150px,1fr) 80px 222px 196px 40px}
