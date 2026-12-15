@@ -127,7 +127,7 @@ function blList() {                                           // like the 3D scr
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {
       const ok = p.cut >= p.need, a = dwgOf(p.pm) ? p.pm : [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
-    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
+    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm<br><small>${esc(blWhere(p))}</small></span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
       <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
       ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; };
@@ -259,3 +259,10 @@ function listTo(q) { requestAnimationFrame(() => { const r = $("#rows " + q); le
 function dwgPick(d) {                                          // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
   if (!d || !d.k || d.k.length !== d.p.length) return d; const want = MODE === "pl" && !BLMODE ? "d" : "a", p = d.p.filter((_, i) => d.k[i] === want);
   return p.length ? {...d, p} : d; }
+function ncLen(nc) { let m = 0;                                // the piece's real length from the NC outlines (the header length includes angled ends)
+  for (const v of Object.values(nc.ak || {})) for (const a of v || []) for (let i = 0; i < a.length; i += 2) m = Math.max(m, a[i]);
+  return m || nc.d[0]; }
+function blWhere(p) {                                          // capitals = the assembly (and its main piece), small letters = a piece that goes into assemblies
+  const es = L === "es", a = [...p.asm.keys()];
+  if (p.main) return (es ? "principal de " : "main of ") + a.join(", ");
+  return (es ? "va en " : "goes in ") + a.slice(0, 3).join(", ") + (a.length > 3 ? ` +${a.length - 3}` : ""); }
