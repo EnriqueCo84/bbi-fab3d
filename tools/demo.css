@@ -150,3 +150,8 @@ body.blmode .bm-head{top:var(--flth,52px)}
 .mt-foot{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 4px;border-top:2px solid var(--green)}
 .mt-foot{position:fixed!important;bottom:0;box-sizing:border-box;padding:10px 14px!important;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
 body.matmode #rows{padding-bottom:80px}
+/* total beside To cut / Cut (16/12) */
+.bm-r{grid-template-columns:92px minmax(150px,1fr) 80px 222px 238px 40px}
+.bm-bx .n{background:#fff;color:#3f3f3e;border:1.5px solid #C9CEC9}
+.bm-q.bmpop{animation:pop .45s ease-out both}
+@container (max-width:760px){.bm-r{grid-template-columns:76px minmax(0,1fr) 40px}}
