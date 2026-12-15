@@ -205,3 +205,16 @@ function plLegend() { const on = MODE === "pl" && !BLMODE && !!M; let d = $("#pl
   if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
   const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
   d.innerHTML = it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut"); d.hidden = false; }
+function plTap(ray) {                                          // Plates tab: tap a plate = that plate everywhere it goes; tap the steel = that assembly and its plates; empty = all
+  const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
+  if (!hit) { if (HL) { HL = null; HLP = null; FOUND = ""; sel = null; render(); } return; }
+  const l = hit.object.userData, f = hit.faceIndex * 3, pp = l.m.pp || {}, ps = PLBY.get(l.sec + "|" + l.mark) || [];
+  let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
+  const p = looseOf(l) || ps.find((x) => x.mark === pm);
+  if (p) { if (HL && (HLP === p.mark || (p.line && HL.has(p.line.id) && HL.size === 1))) { HL = null; HLP = null; FOUND = ""; sel = null; render(); return; }
+    const a = flyTo, b = flyToMany; flyTo = () => {}; flyToMany = () => {}; sel = p.id; try { showPlate(p); } finally { flyTo = a; flyToMany = b; } return; }   // the view stays where it is
+  if (HL && HL.size === 1 && HL.has(l.id) && !HLP) { HL = null; FOUND = ""; render(); return; }
+  HL = new Set([l.id]); HLP = null; FOUND = `<b>${esc(l.mark)}</b> · ${ps.length} ${L === "es" ? "placas" : "plates"}`; render(); }
+let NCRAW = null;                                              // the NC files as they came out of Tekla, loaded the first time one is opened
+async function ncRawLoad() { if (NCRAW) return NCRAW; const n = `nc${JOB.job}.json`;
+  NCRAW = DEMO ? await (await fetch(n)).json() : await (await G(fileUrl(n), {}, true)).json(); return NCRAW; }

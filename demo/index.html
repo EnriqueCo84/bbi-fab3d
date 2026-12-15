@@ -414,6 +414,7 @@ body.blmode.noportal .flt{display:flex!important}body.blmode.noportal .flt>:not(
 body.noportal .blm{inset:5vh 5vw;border-radius:14px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.4),0 12px 40px rgba(0,0,0,.3)}
 #pllg{position:absolute;left:10px;bottom:28px;z-index:3;display:flex;flex-direction:column;gap:4px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink)}#pllg[hidden]{display:none}
 #pllg span{display:flex;align-items:center;gap:7px}#pllg i{width:12px;height:12px;border-radius:3px}
+.bl-raw{width:460px}.bl-raw pre{margin:0;font:12.5px/1.35 Consolas,'Courier New',monospace;white-space:pre;overflow:auto;background:#F4F4F4;border:1px solid var(--line);border-radius:8px;padding:10px}.bl-raw a{margin-left:10px;font-weight:700;color:var(--green)}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -1704,7 +1705,8 @@ async function start3d() {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
       const r = cv.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
-      if (BLMODE) { blTap(ray, e); return; }   // DEMO: beamline tab
+      if (BLMODE) { blTap(ray, e); return; }
+      if (MODE === "pl") { plTap(ray); return; }   // DEMO: plates tab   // DEMO: beamline tab
       const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
       if (hit) { const id = hit.object.userData.id, ii = hit.instanceId ?? null;
         if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); return; }   // another one of the same row
@@ -1813,9 +1815,9 @@ async function openJob(code) {
     if (p.nosec) PL.push({...p, sec: "No section", q: p.nosec, id: "P__" + lid("No section", p.mark)}); }
   for (const p of PL) p.fin = Object.keys(p.asm || {}).includes(p.mark);
   { const have = new Set(PL.map((p) => p.sec + "|" + p.mark)), BARRE = /^(UB|UC|PFC|EA|UEA|RHS|SHS|CHS|TFB|WB|WC|C|Z)\d/i, add = new Map();   // the plates cut here for each assembly (not only the plasma package)
-    for (const l of LN) for (const [ref, pf, len, gr, n] of l.m.kit || []) { if (ref === l.mark || BARRE.test(pf) || !PLRE.test(pf) || have.has(l.sec + "|" + ref)) continue;
+    for (const l of LN) for (const [ref, pf, len, gr, n] of l.m.kit || []) { if ((ref === l.mark && !PLRE.test(pf)) || BARRE.test(pf) || !PLRE.test(pf) || have.has(l.sec + "|" + ref)) continue;   /* DEMO: a plate that is the main part (checker plate, steps, stringers) is a plate too */
       const k = l.sec + "|" + ref; let p = add.get(k);
-      if (!p) { p = {mark: ref, sec: l.sec, q: 0, size: pf, comp: "", grade: String(gr || ""), thk: +(String(pf).match(/\d+(\.\d+)?/) || [0])[0], folded: false, fin: false, asm: {}, id: "P__" + lid(l.sec, ref), kit: true}; add.set(k, p); }
+      if (!p) { p = {mark: ref, sec: l.sec, q: 0, size: pf, comp: "", grade: String(gr || ""), thk: +(String(pf).match(/\d+(\.\d+)?/) || [0])[0], folded: ref === l.mark && /step|stair/i.test(l.m.group || ""), fin: false, asm: {}, id: "P__" + lid(l.sec, ref), kit: true}; add.set(k, p); }
       p.q += n * l.q; p.asm[l.mark] = (p.asm[l.mark] || 0) + n * l.q; }
     for (const p of add.values()) { p.comp = Object.keys(p.asm).slice(0, 3).join(", "); PL.push(p); } }
   const al = (p) => p.grade.toUpperCase().startsWith("ALUM") ? 1 : 0;
@@ -1874,7 +1876,10 @@ function blRender(keep3d) {                                  // DEMO beamline: a
     const nc = P.nc, FN = t.blface, nd = {}; if (nc) for (let i = 0; i < nc.ho.length; i += 4) nd[nc.ho[i + 3]] = (nd[nc.ho[i + 3]] || 0) + 1;
     const a = [...P.asm.keys()].find((k) => dwgOf(k)), bad = P.warn.filter((x) => x !== "nonc");
     let tb = "";
-    if (nc && BL.dat) { const r = []; for (let i = 0; i < nc.ho.length; i += 4) r.push(nc.ho.slice(i, i + 4)); r.sort((x, y) => x[1] - y[1]);
+    if (nc && BL.raw) { const R = NCRAW && NCRAW[P.pm];
+      tb = `<div class="bl-dat bl-raw"><div class="bl-dh">${R ? esc(R.f) : (NCRAW ? (es ? "No está el archivo" : "File not found") : (es ? "Cargando…" : "Loading…"))}${R ? ` <a data-ncdl="${esc(P.pm)}" href="#">⤓ ${es ? "Descargar" : "Download"}</a>` : ""}</div>${R ? `<pre>${esc(R.t)}</pre>` : ""}</div>`;
+      if (!NCRAW) ncRawLoad().then(() => { if (BL && BL.raw) blRender(); }).catch(() => { NCRAW = {}; if (BL && BL.raw) blRender(); }); }
+    else if (nc && BL.dat) { const r = []; for (let i = 0; i < nc.ho.length; i += 4) r.push(nc.ho.slice(i, i + 4)); r.sort((x, y) => x[1] - y[1]);
       tb = `<div class="bl-dat"><div class="bl-dh">${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}${nc.gr ? " · " + esc(nc.gr) : ""}</div>
         <table><tr><th>${es ? "Cara" : "Face"}</th><th>X</th><th>Y</th><th>Ø</th></tr>${r.map(([f, x, y, d]) => `<tr><td>${esc(FN[f] || f)}</td><td>${Math.round(x * 10) / 10}</td><td>${Math.round(y * 10) / 10}</td><td>${d}</td></tr>`).join("") || `<tr><td colspan="4">${esc(t.blnoholes)}</td></tr>`}</table>
         ${nc.mk.length ? `<div class="bl-dh">${nc.mk.length} ${esc(t.blmarks)}</div>` : ""}</div>`; }
@@ -1882,9 +1887,9 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       <div class="bldt"><b>${esc(P.pf)}</b> · ${esc(P.gr)} · <b>${Math.round(P.len)} mm</b><br><span>${es ? "Archivo NC" : "NC file"}: ${nc ? `${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}` : "—"}</span></div>
       ${nc ? `<span class="tag"><i style="background:#222"></i>${nc.ho.length ? Object.entries(nd).map(([d, k]) => `${k} × Ø${d}`).join(" · ") : esc(t.blnoholes)}</span>${nc.mk.length ? `<span class="tag"><i style="background:#8A3FD1"></i>${nc.mk.length} ${esc(t.blmarks)}</span>` : ""}` : ""}
       <span class="tag ${bad.length ? "bad" : "good"}">${bad.length ? "⚠ " + bad.map((x) => esc(t["blw_" + x].replace("{nc}", x === "qty" ? nc.q : x === "len" ? nc.d[0] : nc.prof).replace("{m}", x === "qty" ? P.tot : x === "len" ? P.len : P.pf))).join(" · ") : "✓ " + esc(t.blok)}</span></div>
-      <div class="bldb">${a ? `<button data-dwgm="${esc(a)}">📄 ${esc(tx.plan)}${P.main ? "" : " " + esc(a)}</button>` : `<button disabled>📄 ${esc(tx.plan)}</button>`}${nc ? `<button data-bla="dat" class="${BL.dat ? "on" : ""}">☰ ${es ? "Datos del NC" : "NC data"}</button>` : ""}</div>
+      <div class="bldb">${a ? `<button data-dwgm="${esc(a)}">📄 ${esc(tx.plan)}${P.main ? "" : " " + esc(a)}</button>` : `<button disabled>📄 ${esc(tx.plan)}</button>`}${nc ? `<button data-bla="dat" class="${BL.dat ? "on" : ""}">☰ ${es ? "Datos del NC" : "NC data"}</button>` : ""}${nc ? `<button data-bla="raw" class="${BL.raw ? "on" : ""}">🗎 ${es ? "Archivo NC" : "NC file"}</button>` : ""}</div>
       ${nc ? `<div class="bl-pv"><div class="blv" id="blv"></div>${tb}</div>` : `<div class="blempty">${esc(t.blw_nonc)}</div>`}</div>`;
-    if (nc) { blScene(P); if (BL.G) { BL.G.userData.saw.visible = false; blPos(BL.G.userData.L, false); } }
+    if (nc) { blScene(P); if (BL.G) { BL.G.userData.saw.visible = false; blPos(BL.G.userData.L, false); requestAnimationFrame(() => BL && BL.ctr && blFrame(true)); } }
     else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; }
     return; }
   const left = P.need - P.cut, n = Math.max(1, Math.min(left || 1, BL.n || 1)), nc = P.nc, nd = {};
@@ -1901,10 +1906,12 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       <div class="blctl"><button class="go" data-bla="play">${BL.play ? "❚❚" : "▶"} ${esc(t.blsim)}</button><input type="range" id="blsl" min="0" max="1000" value="${Math.round(1000 * (BL.pos || 0) / nc.d[0])}"><b id="blpos">${Math.round(BL.pos || 0)} mm</b></div>` : ""}</div>`;
   if (BL.sim) blScene(P); else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } }
 $("#blm").addEventListener("click", (e) => { if (!BL) return;                   // DEMO: quick "cut one" from the list, back to the list, 3D on/off
-  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"],[data-bla="dat"]'), dw = e.target.closest("[data-dwgm]");
+  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"],[data-bla="dat"],[data-bla="raw"]'), dw = e.target.closest("[data-dwgm]");
   if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
+  const dl = e.target.closest("[data-ncdl]"); if (dl) { e.preventDefault(); e.stopPropagation(); const R = NCRAW && NCRAW[dl.dataset.ncdl]; if (!R) return;
+    const u = URL.createObjectURL(new Blob([R.t], {type: "text/plain"})), a = document.createElement("a"); a.href = u; a.download = R.f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
-  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { if (BLMODE) { closeBeam(); render(); return; } BL.sel = null; BL.sim = false; BL.play = false; } else if (b.dataset.bla === "dat") BL.dat = !BL.dat; else BL.sim = !BL.sim; blRender(); } }, true);
+  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { if (BLMODE) { closeBeam(); render(); return; } BL.sel = null; BL.sim = false; BL.play = false; } else if (b.dataset.bla === "dat") { BL.dat = !BL.dat; BL.raw = false; } else if (b.dataset.bla === "raw") { BL.raw = !BL.raw; BL.dat = false; } else BL.sim = !BL.sim; blRender(); } }, true);
 // ---- the 3D of the NC: the profile from its outline, holes, plate marks, and the machine going along it ----
 function blScene(P) {
   const host = $("#blv"); if (!host || !P || !P.nc || !THREE) { if (BL.R) { BL.R.dispose(); BL.R = null; } return; }
@@ -2313,6 +2320,19 @@ function plLegend() { const on = MODE === "pl" && !BLMODE && !!M; let d = $("#pl
   if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
   const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
   d.innerHTML = it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut"); d.hidden = false; }
+function plTap(ray) {                                          // Plates tab: tap a plate = that plate everywhere it goes; tap the steel = that assembly and its plates; empty = all
+  const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
+  if (!hit) { if (HL) { HL = null; HLP = null; FOUND = ""; sel = null; render(); } return; }
+  const l = hit.object.userData, f = hit.faceIndex * 3, pp = l.m.pp || {}, ps = PLBY.get(l.sec + "|" + l.mark) || [];
+  let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
+  const p = looseOf(l) || ps.find((x) => x.mark === pm);
+  if (p) { if (HL && (HLP === p.mark || (p.line && HL.has(p.line.id) && HL.size === 1))) { HL = null; HLP = null; FOUND = ""; sel = null; render(); return; }
+    const a = flyTo, b = flyToMany; flyTo = () => {}; flyToMany = () => {}; sel = p.id; try { showPlate(p); } finally { flyTo = a; flyToMany = b; } return; }   // the view stays where it is
+  if (HL && HL.size === 1 && HL.has(l.id) && !HLP) { HL = null; FOUND = ""; render(); return; }
+  HL = new Set([l.id]); HLP = null; FOUND = `<b>${esc(l.mark)}</b> · ${ps.length} ${L === "es" ? "placas" : "plates"}`; render(); }
+let NCRAW = null;                                              // the NC files as they came out of Tekla, loaded the first time one is opened
+async function ncRawLoad() { if (NCRAW) return NCRAW; const n = `nc${JOB.job}.json`;
+  NCRAW = DEMO ? await (await fetch(n)).json() : await (await G(fileUrl(n), {}, true)).json(); return NCRAW; }
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }
