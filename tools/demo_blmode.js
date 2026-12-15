@@ -8,16 +8,22 @@ function blPaint1(me, icOff) {                                 // one mark in th
   const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
   const stOk = !BLS.st || [...info ? info.pms : []].some((pm) => { const c = BLCUT.get(pm); return c && blStOk(c); });
   if (!info || !inSec(l) || !Bm || !stOk || (BLS.ty && ![...info.pms].some((pm) => BLPMF.get(pm) === BLS.ty))) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
-  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, S = info.main ? new Set(blCutArr(l, c)) : null;
-  // each copy: cut (blue), to cut with its steel here (teal), to cut with no steel yet (dark grey); the To cut filters hide the others
-  const hc = BLS.st === "t" || BLS.st === "ta" || BLS.st === "tn", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
-  let av = info.main ? blAvail().get(l.id) || 0 : ((blAvail().get("f|" + l.sec + "|" + [...info.pms][0]) || 0) > 0 ? n : 0); const cols = [];
-  for (let j = 0; j < n; j++) { const isCut = S ? S.has(j) : c >= l.q; let k;
-    if (isCut) k = hc ? null : CU; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
-  const same = cols.every((x) => x === cols[0]) && cols[0] != null, mt = same ? (cols[0] === CU ? Bm.cut : cols[0] === AV ? Bm.av : Bm.todo) : null;
-  if (same && br.length) { blInstOv(me, null); overlay(me, "bl" + cols[0], br, mt); me.material = MAT.ghost; }
-  else if (same) { blInstOv(me, null); overlay(me, null); me.material = mt; }
-  else { overlay(me, null); blInstOv(me, br.length ? br : null, cols); me.material = br.length ? MAT.ghost : MAT.far; }
+  // the main piece: each copy cut (blue) / to cut with its steel here (teal) / to cut, no steel yet (grey); the pieces welded on it: their own state.
+  // The To cut filter hides only what is cut - never the rest of the assembly
+  const c = Math.min(l.q, cntOf(l)[3] || 0), n = me.count, PP = l.m.pp || {}, hc = BLS.st === "t", AV = 0x13A89E, TD = 0x8F948D, CU = 0x2F7FE0;
+  const mainPm = info.main ? ((l.m.kit || [])[0] || [])[0] : null, mf = mainPm && PP[mainPm], mo = (k) => (k === CU ? Bm.cut : k === AV ? Bm.av : Bm.todo);
+  const fitPms = [...info.pms].filter((pm) => pm !== mainPm && PP[pm]);
+  let fc; { let left = false, avl = false, any = false; for (const pm of fitPms) { const x = BLCUT.get(pm); if (!x) continue; any = true; if (x.need - x.cut > 0) { left = true; if (x.av > 0) avl = true; } }
+    fc = !any ? undefined : left ? (avl ? AV : TD) : hc ? null : CU; }
+  const ff = fitPms.flatMap((pm) => PP[pm]);
+  if (mf) { const S = new Set(blCutArr(l, c)); let av = blAvail().get(l.id) || 0; const cols = [];
+    for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? null : CU; else if (av > 0) { av--; k = AV; } else k = TD; cols.push(k); }
+    overlay(me, fc != null && ff.length ? "blf" + fc : null, ff, fc != null ? mo(fc) : null);
+    const same = cols.every((x) => x === cols[0]);
+    if (same && cols[0] == null) blInstOv(me, null); else blInstOv(me, mf, cols);
+    me.material = MAT.ghost; }
+  else if (ff.length) { blInstOv(me, null); overlay(me, fc != null ? "blf" + fc : null, ff, fc != null ? mo(fc) : null); me.material = MAT.ghost; }
+  else { blInstOv(me, null); overlay(me, null); me.material = fc != null ? mo(fc) : MAT.far; }
   const pp = (l.m.pp || {})[BLS.sel], one = BLS.one && BLS.one.id === l.id ? BLS.one.ii : null;
   let spec = null;
   if (BLS.multi) { const by = new Map();
@@ -59,7 +65,7 @@ function blAvail() {                                            // the steel her
       if (g > 0) { BLAV.set(l.id, (BLAV.get(l.id) || 0) + g); r -= g * (n || 1); } } }
   return BLAV; }
 function blStNext(k) { return BLS.st === k ? null : k; }
-function blStOk(c) { const left = c.need - c.cut; return BLS.st === "c" ? c.cut > 0 : BLS.st === "ta" ? c.av > 0 : BLS.st === "tn" ? left - c.av > 0 : left > 0; }
+function blStOk(c) { return BLS.st === "c" ? c.cut > 0 : c.need - c.cut > 0; }
 function blCutArr(l, c) {                                      // which copies of the row are cut (kept with the count; if missing, the first ones)
   const a = [], seen = new Set(); for (const i of ((st[l.id] || {}).bi || [])) if (i >= 0 && i < l.q && !seen.has(i)) { seen.add(i); a.push(i); }
   a.length = Math.min(a.length, c); for (let i = 0; a.length < c && i < l.q; i++) if (!a.includes(i)) a.push(i); return a; }
