@@ -250,7 +250,7 @@ function plPaint1(me, icOff) {
   me.material = mcut ? P.stc : P.st;
   if (lo) { plOv(me, null); const mt = plCol(lo, false); me.material = HL && HL.has(l.id) ? MAT.hit : (P["m" + mt] || (P["m" + mt] = new THREE.MeshLambertMaterial({color: mt}))); return; }   // a plate on its own: the whole piece
   const pp = l.m.pp || {}, by = new Map();
-  for (const p of PLBY.get(l.sec + "|" + l.mark) || []) { const r = pp[p.mark]; if (!r) continue; const c = HL && HLP === p.mark ? 0xA43BD6 : plCol(p, mcut); if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
+  for (const p of PLBY.get(l.sec + "|" + l.mark) || []) { const r = pp[p.mark]; if (!r) continue; const c = HL && HLP === p.mark && HL.has(l.id) ? 0xA43BD6 : plCol(p, mcut); if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
   plOv(me, [...by].map(([c, r]) => [c, r])); }
 function plLegend() { const on = MODE === "pl" && !BLMODE && !!M; let d = $("#pllg");
   if (!on) { if (d) d.hidden = true; if (POV.size) plClear(); return; }
@@ -263,8 +263,9 @@ function plTap(ray) {                                          // Plates tab: ta
   const l = hit.object.userData, f = hit.faceIndex * 3, pp = l.m.pp || {}, ps = PLBY.get(l.sec + "|" + l.mark) || [];
   let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
   const p = looseOf(l) || ps.find((x) => x.mark === pm);
-  if (p) { if (HL && (HLP === p.mark || (p.line && HL.has(p.line.id) && HL.size === 1))) { HL = null; HLP = null; FOUND = ""; sel = null; render(); return; }
+  if (p) { const lone = looseOf(l); if (HL && HL.size === 1 && HL.has(l.id) && (HLP === p.mark || (lone && p.line))) { HL = null; HLP = null; FOUND = ""; sel = null; render(); return; }
     const a = flyTo, b = flyToMany; flyTo = () => {}; flyToMany = () => {}; sel = !SEC && M.sections.length > 1 ? plVid(p) : p.id; try { showPlate(p); } finally { flyTo = a; flyToMany = b; }   // the view stays where it is
+    if (!lone && HLP === p.mark) { HL = new Set([l.id]); FOUND += ` · <b>${esc(L === "es" ? "elegida en" : "picked in")} ${esc(l.mark)}</b>`; render(); }   // tapped in the 3D: only the ones of that assembly
     listTo(".row.sel"); return; }
   if (HL && HL.size === 1 && HL.has(l.id) && !HLP) { HL = null; FOUND = ""; render(); return; }
   HL = new Set([l.id]); HLP = null; FOUND = `<b>${esc(l.mark)}</b> · ${ps.length} ${L === "es" ? "placas" : "plates"}`; render(); }
@@ -525,3 +526,11 @@ function plRtBtn(E) { if (!canWrite) return ""; const own = Array.isArray((st[PR
   return `<button class="dwg prt${own ? " own" : ""}" data-prt="${esc(E.mark)}" title="${esc(es ? "Pasos de esta placa" : "Steps of this plate")}">${RTI}</button>`; }
 document.addEventListener("click", (e) => { const b = e.target.closest("#rows [data-prt]"); if (!b) return; e.stopPropagation();
   const E = PLA.find((p) => p.mark === b.dataset.prt); if (!E) return; PRTE = {mk: E.mark, steps: new Set(psteps(E))}; plRouteModal(); }, true);
+
+function plNeed(E) {                                            // a plate: how many are needed now (the steel of their assembly is cut) and for which assemblies
+  const ps = E.virt ? E.parts : [E]; let need = 0, cut = 0; const at = new Set();
+  for (const p of ps) { cut += pcnt(p)[1] || 0;
+    for (const l of LN) { if (l.sec !== p.sec || !(l.m.pp || {})[p.mark]) continue; const c3 = Math.min(l.q, cntOf(l)[3] || 0); if (!c3) continue;
+      const n = ((l.m.kit || []).find((r) => r[0] === p.mark) || [])[4] || 1; need += n * c3; at.add(l.mark); } }
+  const k = need - cut; if (k <= 0) return ""; const es = L === "es";
+  return ` · <span class="pneed">${es ? "hacen falta ya" : "needed now"}: ${k} (${esc([...at].join(", "))})</span>`; }
