@@ -17,6 +17,23 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       <div class="bll">${h}</div>`;
     const qi = $("#blq"); if (BL.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BL.focusQ = false; }
     if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } return; }
+  if (BL.pv) {                                                 // NC preview: the part as the NC file makes it, to turn round and compare with the drawing (simulator paused)
+    const nc = P.nc, FN = t.blface, nd = {}; if (nc) for (let i = 0; i < nc.ho.length; i += 4) nd[nc.ho[i + 3]] = (nd[nc.ho[i + 3]] || 0) + 1;
+    const a = [...P.asm.keys()].find((k) => dwgOf(k)), bad = P.warn.filter((x) => x !== "nonc");
+    let tb = "";
+    if (nc && BL.dat) { const r = []; for (let i = 0; i < nc.ho.length; i += 4) r.push(nc.ho.slice(i, i + 4)); r.sort((x, y) => x[1] - y[1]);
+      tb = `<div class="bl-dat"><div class="bl-dh">${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}${nc.gr ? " · " + esc(nc.gr) : ""}</div>
+        <table><tr><th>${es ? "Cara" : "Face"}</th><th>X</th><th>Y</th><th>Ø</th></tr>${r.map(([f, x, y, d]) => `<tr><td>${esc(FN[f] || f)}</td><td>${Math.round(x * 10) / 10}</td><td>${Math.round(y * 10) / 10}</td><td>${d}</td></tr>`).join("") || `<tr><td colspan="4">${esc(t.blnoholes)}</td></tr>`}</table>
+        ${nc.mk.length ? `<div class="bl-dh">${nc.mk.length} ${esc(t.blmarks)}</div>` : ""}</div>`; }
+    m.innerHTML = bar + `<div class="bld"><div class="blhd"><button class="blback" data-bla="back">← ${es ? "Lista" : "List"}</button><div class="blmk">${esc(P.pm)}</div>
+      <div class="bldt"><b>${esc(P.pf)}</b> · ${esc(P.gr)} · <b>${Math.round(P.len)} mm</b><br><span>${es ? "Archivo NC" : "NC file"}: ${nc ? `${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}` : "—"}</span></div>
+      ${nc ? `<span class="tag"><i style="background:#222"></i>${nc.ho.length ? Object.entries(nd).map(([d, k]) => `${k} × Ø${d}`).join(" · ") : esc(t.blnoholes)}</span>${nc.mk.length ? `<span class="tag"><i style="background:#8A3FD1"></i>${nc.mk.length} ${esc(t.blmarks)}</span>` : ""}` : ""}
+      <span class="tag ${bad.length ? "bad" : "good"}">${bad.length ? "⚠ " + bad.map((x) => esc(t["blw_" + x].replace("{nc}", x === "qty" ? nc.q : x === "len" ? nc.d[0] : nc.prof).replace("{m}", x === "qty" ? P.tot : x === "len" ? P.len : P.pf))).join(" · ") : "✓ " + esc(t.blok)}</span></div>
+      <div class="bldb">${a ? `<button data-dwgm="${esc(a)}">📄 ${esc(tx.plan)}${P.main ? "" : " " + esc(a)}</button>` : `<button disabled>📄 ${esc(tx.plan)}</button>`}${nc ? `<button data-bla="dat" class="${BL.dat ? "on" : ""}">☰ ${es ? "Datos del NC" : "NC data"}</button>` : ""}</div>
+      ${nc ? `<div class="bl-pv"><div class="blv" id="blv"></div>${tb}</div>` : `<div class="blempty">${esc(t.blw_nonc)}</div>`}</div>`;
+    if (nc) { blScene(P); if (BL.G) { BL.G.userData.saw.visible = false; blPos(BL.G.userData.L, false); } }
+    else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; }
+    return; }
   const left = P.need - P.cut, n = Math.max(1, Math.min(left || 1, BL.n || 1)), nc = P.nc, nd = {};
   if (nc) for (let i = 0; i < nc.ho.length; i += 4) nd[nc.ho[i + 3]] = (nd[nc.ho[i + 3]] || 0) + 1;
   const where = [...P.asm.entries()].map(([a, k]) => `${esc(a)}${P.main ? "" : " ×" + k}`).join(", ");
@@ -31,7 +48,7 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       <div class="blctl"><button class="go" data-bla="play">${BL.play ? "❚❚" : "▶"} ${esc(t.blsim)}</button><input type="range" id="blsl" min="0" max="1000" value="${Math.round(1000 * (BL.pos || 0) / nc.d[0])}"><b id="blpos">${Math.round(BL.pos || 0)} mm</b></div>` : ""}</div>`;
   if (BL.sim) blScene(P); else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } }
 $("#blm").addEventListener("click", (e) => { if (!BL) return;                   // DEMO: quick "cut one" from the list, back to the list, 3D on/off
-  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"]'), dw = e.target.closest("[data-dwgm]");
+  const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"],[data-bla="dat"]'), dw = e.target.closest("[data-dwgm]");
   if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
-  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { if (BLMODE) { closeBeam(); render(); return; } BL.sel = null; BL.sim = false; BL.play = false; } else BL.sim = !BL.sim; blRender(); } }, true);
+  if (b) { e.stopPropagation(); if (b.dataset.bla === "back") { if (BLMODE) { closeBeam(); render(); return; } BL.sel = null; BL.sim = false; BL.play = false; } else if (b.dataset.bla === "dat") BL.dat = !BL.dat; else BL.sim = !BL.sim; blRender(); } }, true);

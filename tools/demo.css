@@ -66,3 +66,8 @@ body.blmode #bar,body.blmode #steps,body.blmode .flt,body.blmode #note{display:n
 h2.bm-gh{margin:8px 0;position:static;box-shadow:none;display:flex;align-items:center;gap:8px}
 body.blmode #rows{container-type:inline-size}
 @container (max-width:560px){.bm-r{grid-template-columns:64px 1fr 22px auto;row-gap:8px}.bm-ic{grid-column:1/4}.bm-ok,.bm-done{justify-self:end}}
+.bl-pv{flex:1;display:flex;min-height:0}.bl-pv .blv{flex:1;min-height:440px}
+.bl-dat{width:300px;flex:none;overflow:auto;border-left:1px solid var(--line);padding:10px 12px;font-size:14px;background:var(--card)}
+.bl-dat table{width:100%;border-collapse:collapse}.bl-dat th{background:#EAF7E3;text-align:left;padding:5px 6px;font-size:13px}.bl-dat td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.bl-dh{font-weight:800;margin:4px 0 8px}
+@media(max-width:800px){.bl-pv{flex-direction:column}.bl-dat{width:auto;border-left:0;border-top:1px solid var(--line)}}
