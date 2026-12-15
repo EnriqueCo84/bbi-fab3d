@@ -75,7 +75,7 @@ def build(path, job="", title="", lists=None):
         raw = str(d.get("ASSEMBLY_POS") or "")
         asm.append(dict(e=a, guid=a.GlobalId, mark=raw.replace("(?)", "").strip(), old=raw.endswith("(?)"), name=str(a.Name or ""), parts=parts,
                         main=main, M=Mm, c=c, kg=round(float(d.get("Assembly/Cast unit weight") or 0), 1),
-                        L=round(float(d.get("LENGTH") or 0)), pos=str(d.get("Assembly/Cast unit position code") or d.get("ASSEMBLY_POSITION_CODE") or ""), steel=material(parts[0]).upper().startswith("STEEL"), alu="ALUMIN" in material(parts[0]).upper()))
+                        L=round(float(d.get("LENGTH") or 0)), pos=str(d.get("Assembly/Cast unit position code") or d.get("ASSEMBLY_POSITION_CODE") or ""), steel=material(main).upper().startswith("STEEL"), alu="ALUMIN" in material(main).upper()))   # the main part decides: a steel stair with aluminium steps is steel
     lists = dict(lists or {}); extra = lists.pop("*", {}); secm = set()         # whole-job lists (bracing): each piece goes to its nearest section
     if lists:
         secm = {m for q in lists.values() for m in q}
