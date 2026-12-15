@@ -416,6 +416,7 @@ body.noportal .blm{inset:5vh 5vw;border-radius:14px;overflow:hidden;box-shadow:0
 #pllg span{display:flex;align-items:center;gap:7px}#pllg i{width:12px;height:12px;border-radius:3px}
 .bl-raw{width:460px}.bl-raw pre{margin:0;font:12.5px/1.35 Consolas,'Courier New',monospace;white-space:pre;overflow:auto;background:#F4F4F4;border:1px solid var(--line);border-radius:8px;padding:10px}.bl-raw a{margin-left:10px;font-weight:700;color:var(--green)}
 .bl-pvh .bl-x{margin-left:auto}
+.gmv.bm-buy{font-size:15px;filter:grayscale(1);opacity:.6}.gmv.bm-buy.on{filter:none;opacity:1;background:#EAF7E3;border-color:#19D42F}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -731,9 +732,10 @@ async function checkVer() {
   } catch (e) {} }
 setInterval(checkVer, 120000); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVer(); }); setTimeout(checkVer, 20000);
 function render() {
-  if (!M) return; const t = T[L];
+  if (!M) return; const t = T[L]; buyApply();
   PLA = PL.concat(LN.filter(isPl).map((l) => { const k = (l.m.kit || [])[0] || [];
     return {mark: l.mark, sec: l.sec, q: l.q, size: l.m.prof, comp: l.m.group, grade: String(k[3] || ""), thk: +(String(l.m.prof).match(/\d+(\.\d+)?/) || [0])[0], folded: /fold/i.test(l.m.group), fin: true, asm: {}, id: "P__" + l.id, moved: true, line: l}; }));
+  PLA = PLA.filter((p) => !plBought(p));   // DEMO: plates of bought pieces are not cut here
   PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + "|" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }
   if (BLMODE) { blList(); paint(); return; }   // DEMO: beamline tab
   const md = M.modelDate ? new Date(M.modelDate) : null;
@@ -793,7 +795,7 @@ function renderAsm(t) {
     if (gk !== g) { g = gk; const gp = LN.filter((x) => inSec(x) && x.m.group === l.m.group);
       const gc = COL.map(() => 0); gp.forEach((x) => { const c = cntOf(x); for (let i = 1; i <= LAST; i++) gc[i] += c[i] - (c[i + 1] || 0); });
       GPILL = gc.map((v, i) => i && v ? `<em class="gpi" style="--w:${COL[i]}" title="${esc(t.S[i])}">${v}</em>` : "").join("")
-        + (canWrite ? `<button class="gmv" data-rt="${esc(gk)}" title="${esc(t.rte)}" aria-label="${esc(t.rte)}">${RTI}</button><button class="gmv" data-mvg="${esc(gk)}" data-to="p" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>` : "");
+        + (canWrite ? `<button class="gmv" data-rt="${esc(gk)}" title="${esc(t.rte)}" aria-label="${esc(t.rte)}">${RTI}</button><button class="gmv" data-mvg="${esc(gk)}" data-to="p" title="${esc(t.mvP)}" aria-label="${esc(t.mvP)}">${PLATE_I}</button>${buyBtn(gk)}` : "");
       h += groupHead(t, gk, `${l.m.group} · ${gp.filter((x) => stage(x) === LAST).length}/${gp.length}`,
         t.S.slice(1).map((s, i) => [i + 1, s]), gOpen(gk, gp)); }
     if (!gOpen(gk, null)) continue;
@@ -2267,7 +2269,7 @@ function blList() {                                           // like the 3D scr
     if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }
   if (typeof blTabs === "function") blTabs();
   const qi = $("#bmq"); if (BLS.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BLS.focusQ = false; } }
-function blSkip(l) { return /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
+function blSkip(l) { return isBought(l) || /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
 $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmu],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
   const P = (pm) => blParts().find((p) => p.pm === pm), P_ = P;
   if (b.dataset.bmm) { BLS.multi = !BLS.multi; BLS.ms.clear(); BLS.sel = null; BLS.one = null; render(); return; }
@@ -2352,6 +2354,21 @@ function legend3d() {                                          // the colour key
   d.innerHTML = md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
     : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
   d.hidden = false; }
+// ---------- DEMO: bought / standard - a type (or a mark) that comes bought: not cut here, not ordered as steel, still followed to site ----------
+const BUYK = "X__buy";
+const buyv = () => st[BUYK] || {marks: [], groups: []};
+function isBought(l) { const v = buyv(); return v.groups.includes(l.m.group) || v.marks.includes(l.mark); }
+function buyApply() {                                          // bought: no steel to order, no beamline parts (kept aside, back when unmarked)
+  for (const l of LN) { const m = l.m, b = isBought(l);
+    if (b && !m._buy) { m._buy = {bar: m.bar, br: m.br}; m.bar = []; m.br = []; }
+    else if (!b && m._buy && !LN.some((x) => x.m === m && isBought(x))) { m.bar = m._buy.bar; m.br = m._buy.br; delete m._buy; } } }
+function plBought(p) { const a = Object.keys(p.asm || {}); return a.length > 0 && a.every((k) => { const m = M.marks[k]; const v = buyv(); return v.marks.includes(k) || (m && v.groups.includes(m.group)); }); }
+function buyBtn(g) { const on = buyv().groups.includes(g), es = L === "es";
+  return `<button class="gmv bm-buy${on ? " on" : ""}" data-buyg="${esc(g)}" title="${esc(on ? (es ? "Comprado / estándar · tocar para volver a fabricarlo" : "Bought / standard · tap to make it again") : (es ? "Marcar como comprado / estándar" : "Mark as bought / standard"))}">🛒</button>`; }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-buyg]"); if (!b || !canWrite) return; e.stopPropagation(); e.preventDefault();
+  const g = b.dataset.buyg, o = buyv(), v = {marks: o.marks.slice(), groups: o.groups.slice()}, on = v.groups.includes(g), es = L === "es";
+  v.groups = on ? v.groups.filter((x) => x !== g) : [...v.groups, g];
+  put([[BUYK, v]], `${g}: ${on ? (es ? "se fabrica" : "made here") : (es ? "comprado / estándar" : "bought / standard")}`); }, true);
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }

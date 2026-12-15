@@ -150,7 +150,7 @@ function blList() {                                           // like the 3D scr
     if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }
   if (typeof blTabs === "function") blTabs();
   const qi = $("#bmq"); if (BLS.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BLS.focusQ = false; } }
-function blSkip(l) { return /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
+function blSkip(l) { return isBought(l) || /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
 $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmu],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
   const P = (pm) => blParts().find((p) => p.pm === pm), P_ = P;
   if (b.dataset.bmm) { BLS.multi = !BLS.multi; BLS.ms.clear(); BLS.sel = null; BLS.one = null; render(); return; }
@@ -235,3 +235,18 @@ function legend3d() {                                          // the colour key
   d.innerHTML = md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
     : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
   d.hidden = false; }
+// ---------- DEMO: bought / standard - a type (or a mark) that comes bought: not cut here, not ordered as steel, still followed to site ----------
+const BUYK = "X__buy";
+const buyv = () => st[BUYK] || {marks: [], groups: []};
+function isBought(l) { const v = buyv(); return v.groups.includes(l.m.group) || v.marks.includes(l.mark); }
+function buyApply() {                                          // bought: no steel to order, no beamline parts (kept aside, back when unmarked)
+  for (const l of LN) { const m = l.m, b = isBought(l);
+    if (b && !m._buy) { m._buy = {bar: m.bar, br: m.br}; m.bar = []; m.br = []; }
+    else if (!b && m._buy && !LN.some((x) => x.m === m && isBought(x))) { m.bar = m._buy.bar; m.br = m._buy.br; delete m._buy; } } }
+function plBought(p) { const a = Object.keys(p.asm || {}); return a.length > 0 && a.every((k) => { const m = M.marks[k]; const v = buyv(); return v.marks.includes(k) || (m && v.groups.includes(m.group)); }); }
+function buyBtn(g) { const on = buyv().groups.includes(g), es = L === "es";
+  return `<button class="gmv bm-buy${on ? " on" : ""}" data-buyg="${esc(g)}" title="${esc(on ? (es ? "Comprado / estándar · tocar para volver a fabricarlo" : "Bought / standard · tap to make it again") : (es ? "Marcar como comprado / estándar" : "Mark as bought / standard"))}">🛒</button>`; }
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-buyg]"); if (!b || !canWrite) return; e.stopPropagation(); e.preventDefault();
+  const g = b.dataset.buyg, o = buyv(), v = {marks: o.marks.slice(), groups: o.groups.slice()}, on = v.groups.includes(g), es = L === "es";
+  v.groups = on ? v.groups.filter((x) => x !== g) : [...v.groups, g];
+  put([[BUYK, v]], `${g}: ${on ? (es ? "se fabrica" : "made here") : (es ? "comprado / estándar" : "bought / standard")}`); }, true);
