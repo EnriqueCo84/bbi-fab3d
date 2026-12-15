@@ -60,3 +60,7 @@ body.blmode #bar,body.blmode #steps,body.blmode .flt,body.blmode #note{display:n
 .dtb button.on{background:var(--card);color:var(--ink);box-shadow:0 -2px 0 var(--green) inset}.dtb span{font-size:16px;color:var(--grey);padding:0 2px;border-radius:4px}.dtb span:hover{background:var(--line);color:var(--ink)}
 .bm-r{display:grid;grid-template-columns:70px 96px 24px 1fr auto auto;gap:10px}.bm-bx{justify-self:end;margin:0}.bm-w{display:flex;justify-content:center}
 .bm-ic .ph{visibility:hidden}
+.bm-head{position:sticky;top:0;z-index:2;background:var(--bg);padding:2px 0 6px}
+.bm-prog{height:10px;border-radius:5px;background:#D9DCD6;overflow:hidden;margin:4px 0 8px}.bm-prog i{display:block;height:100%;background:#2F7FE0}
+.bm-st{padding:0 0 8px}.bm-top select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;padding:0 8px}
+h2.bm-gh{margin:8px 0;position:static;box-shadow:none;display:flex;align-items:center;gap:8px}
