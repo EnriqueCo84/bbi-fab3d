@@ -32,7 +32,7 @@ rep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "
 
 # home screen + demo banner + a home button in the header
 rep('<header>\n  <img src="logo.png" alt="Blackbird Industries">',
-    '<div class="dmb">DEMO · what you load here does not change the real app</div>\n<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
+    '<div class="dmb">DEMO · '+__import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Australia/Adelaide")).strftime("versión %d/%m %H:%M")+' · what you load here does not change the real app</div>\n<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
 rep('</header>\n', '</header>\n<div class="jtabs" id="jtabs" hidden></div>\n')
 rep('<button data-m="mat"></button></div>', '<button data-m="mat"></button><button data-blt="1">Beamline</button></div>')   # DEMO: the beamline as one more tab of the same screen
 rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
