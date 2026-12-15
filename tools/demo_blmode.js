@@ -173,7 +173,7 @@ $("#rows").addEventListener("change", (e) => { if (BLMODE && e.target.id === "bm
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
 
 // ---------- DEMO: Plates tab - the structure stays (light grey, light blue once cut on the beamline) and the plates on top by their step ----------
-const POV = new Map(); let PLM = null;
+const POV = new Map(), PLPK = {hl: undefined, on: false}; let PLM = null;
 function plMats() { if (!PLM) { const lam = (c, x = {}) => new THREE.MeshLambertMaterial({color: c, ...x});
   PLM = {st: lam(0xC9CCC6, {transparent: true, opacity: 0.35, depthWrite: false}), stc: lam(0x9CC7F5, {transparent: true, opacity: 0.55, depthWrite: false}),
     todo: 0x5C5C5B, need: 0xE67E22, part: 0x8FB4EE, cut: 0x2F6FD6, fold: 0x13A89E}; } return PLM; }
@@ -193,7 +193,8 @@ function plCol(p, mcut) { const c = pcnt(p), q = p.q || 1, P = plMats();     // 
   if (p.folded && c[2] >= q) return P.fold; if (c[1] >= q) return P.cut; if (c[1] > 0) return P.part; return mcut ? P.need : P.todo; }
 function plPaint1(me, icOff) {
   const l = me.userData, P = plMats(); icOff(me); overlay(me, null);
-  if (!inSec(l) || (HL && !HL.has(l.id))) { plOv(me, null); me.material = MAT.far; return; }
+  if (HL !== PLPK.hl) { PLPK.hl = HL; PLPK.on = !!HL && (!!HLP || [...HL].every((id) => { const x = LN.find((y) => y.id === id); return x && (looseOf(x) || isPl(x)); })); }   // a plate picked: everything stays, only it goes purple
+  if (!inSec(l) || (HL && !HL.has(l.id) && !PLPK.on)) { plOv(me, null); me.material = MAT.far; return; }
   const mcut = Math.min(l.q, cntOf(l)[3] || 0) > 0, lo = looseOf(l);
   me.material = mcut ? P.stc : P.st;
   if (lo) { plOv(me, null); const mt = plCol(lo, false); me.material = HL && HL.has(l.id) ? MAT.hit : (P["m" + mt] || (P["m" + mt] = new THREE.MeshLambertMaterial({color: mt}))); return; }   // a plate on its own: the whole piece
