@@ -359,6 +359,7 @@ function matArrive(es, now) {                                  // "arrived": the
     ch.push([oKey(e), {...r, sec: e.sec, mark: e.pm, o: cur.o, a: cur.o, at: now, by: me(), log: [...(r.log || []), {a: cur.o - cur.a, at: now, by: me()}].slice(-20)}]); e2a.set(e, cur.o); }
   ch.push(...matSync(e2a, now, 2)); return ch; }
 function matTop() { const on = MODE === "mat" && !BLMODE && !!M; document.body.classList.toggle("matmode", on);
+  if (on) { blTabs(); $("#q").hidden = $("#flt").hidden = true; $("#pfl").hidden = true; const fl = $(".flt"); if (fl) document.documentElement.style.setProperty("--flth", fl.offsetHeight + "px"); }   // the steel list is drawn before the app's own tab marks
   let top = $("#mttop"); if (!on) { if (top) top.hidden = true; return; }
   if (!top) { top = document.createElement("div"); top.id = "mttop"; $("#steps").after(top); }
   const es = L === "es", ls = matLines(), sum = {no: 0, ord: 0, arr: 0, cut: 0}, ty = new Map();
