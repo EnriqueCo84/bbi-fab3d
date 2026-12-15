@@ -433,6 +433,12 @@ button:active:not([disabled]),.lg:active{transform:scale(.94)}
 body.matmode #steps{display:none!important}#mttop{padding:6px max(3vw,14px) 4px}#mttop[hidden]{display:none}
 .mt-prog{display:flex;height:12px;border-radius:6px;margin:4px 0 10px}.mt-prog i{display:block;height:100%}
 .mt-h{padding:10px 4px;font-size:15px}.mt-r{cursor:pointer}.mt-po{margin-left:auto;color:var(--grey);font-size:13px}.mt-po b{color:var(--ink)}
+.bm-r.ok{opacity:1}.bm-r.ok:not(.on){background:#F3FBEF;border-color:#BFE8C5}.bm-r.ok .bm-done{color:#0f9a22;font-size:18px;white-space:nowrap}
+.mt-all{margin-left:6px;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:700 13px 'Open Sans',sans-serif}h2.bm-gh .mt-all:first-of-type{margin-left:auto}
+.mt-pr{grid-template-columns:70px minmax(150px,1fr) 0 auto 44px}.mt-ck{width:34px;height:34px;border-radius:17px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:800;justify-self:end}
+.mt-pr.on .mt-ck{background:#A43BD6;border-color:#A43BD6}
+.mt-arr,.mt-arr1{margin-left:auto;height:32px;padding:0 12px;border:0;border-radius:16px;background:#13A89E;color:#fff;font-weight:700;font-size:13px}.mt-arr.sure{background:#E67E22}
+.mt-r .mt-po{margin-left:auto}.mt-r .mt-arr1{margin-left:10px}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -755,7 +761,8 @@ function render() {
   PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + "|" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }
   matTop();
   if (BLMODE) { blList(); paint(); return; }
-  if (MODE === "mat" && MATF.st && MATF.st !== "no") { matStList(); paint(); return; }   // DEMO: steel tab, what is ordered   // DEMO: beamline tab
+  if (MODE === "mat" && MATF.st) { matStList(); paint(); return; }
+  if (MODE === "mat" && MATSTEP === 1) { matPartsList(); paint(); return; }   // DEMO: steel tab, what is ordered   // DEMO: beamline tab
   const md = M.modelDate ? new Date(M.modelDate) : null;
   $("#mdate").innerHTML = (md ? `${esc(t.model)}: <b>${esc(md.toLocaleDateString(L === "es" ? "es-AR" : "en-AU", {day: "numeric", month: "short", year: "numeric"}))}</b><br>` : "") + `${esc(t.ver)} ${VER}`;
   document.body.classList.toggle("ro", !canWrite);
@@ -873,6 +880,9 @@ const mlen = (mm) => (mm / 1000).toFixed(mm % 100 ? 3 : 1);
 const pend = (l) => MATALL ? l.q : l.q - cntOf(l)[1];                                    // pieces still to order
 function matData() {
   const by = new Map(), nm = new Set(); MATSEL = new Set(); let np = 0;
+  { const PM = matPartsMap(); for (const [k, n] of MATP) { const e = PM.get(k); if (!e || n <= 0) continue; nm.add(e.pm); np += n; const kk = e.pf + "|" + e.gr; if (!by.has(kk)) by.set(kk, {pf: e.pf, gr: e.gr, pcs: [], mk: {}, mq: {}}); const r = by.get(kk);   /* DEMO: steel by piece */
+    for (let i = 0; i < n; i++) r.pcs.push(e.len); (r.mk[e.len] = r.mk[e.len] || new Set()).add(e.pm); r.mq[e.pm] = (r.mq[e.pm] || 0) + n; } }
+  if (false)
   for (const l of LN) { if (!inSec(l) || isPl(l) || !MATL.has(l.id) || !(l.m.bar || []).length) continue;
     const n = pend(l); if (n <= 0) continue; MATSEL.add(l.id); nm.add(l.mark); np += n;
     for (const [pf, len, gr] of l.m.bar) { const k = pf + "|" + gr; if (!by.has(k)) by.set(k, {pf, gr, pcs: [], mk: {}, mq: {}}); const r = by.get(k);
@@ -960,7 +970,7 @@ function matClick(e) {                                      // taps in the steel
   else if (d("[data-mord]")) { MATPO = (($("#mpo") || {}).value || "").trim(); MATCONF = true; }
   else if (d("[data-mordno]")) MATCONF = false;
   else if (d("[data-mordok]")) { const t = T[L], now = new Date().toISOString(), po = MATPO; MATCONF = false; MATPO = "";   // the pieces listed are now ordered
-    const ch = []; for (const l of LN) if (MATSEL.has(l.id) && l.q - cntOf(l)[1] > 0) { const r = cntRec(l, 1, l.q, now); if (po) r.po = po; ch.push([l.id, r]); }
+    const ch = matOrderParts(po, now);   // DEMO: piece by piece
     if (ch.length) { MATL.clear(); MATSTEP = 1; MATCH = {}; put(ch, `${ch.length} ${t.mmk} · ${t.S[1]}${po ? " · " + po : ""}`); } return true; }
   else return false;
   render(); return true;
@@ -1728,7 +1738,8 @@ async function start3d() {
       const r = cv.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
       if (BLMODE) { blTap(ray, e); return; }
-      if (MODE === "pl") { plTap(ray); return; }   // DEMO: plates tab   // DEMO: beamline tab
+      if (MODE === "pl") { plTap(ray); return; }   // DEMO: plates tab
+      if (MODE === "mat") { matTap(ray); return; }   // DEMO: steel tab, one bar   // DEMO: beamline tab
       const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
       if (hit) { const id = hit.object.userData.id, ii = hit.instanceId ?? null;
         if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); return; }   // another one of the same row
@@ -2136,7 +2147,7 @@ $("#hm").addEventListener("change", (e) => { if (e.target.id !== "bqsel") return
 let BQSURE = null; function confirmOnce(k) { if (BQSURE === k) { BQSURE = null; return true; } BQSURE = k; const b = document.querySelector(`[data-bqx="${k.slice(3)}"]`); if (b) { b.textContent = L === "es" ? "¿Sacar?" : "Remove?"; b.classList.add("sure"); } setTimeout(() => { if (BQSURE === k) { BQSURE = null; if (NAV.view === "blq") blqOpen(); } }, 4000); return false; }
 function alertBar(m) { let d = $("#bqmsg"); if (!d) { d = document.createElement("div"); d.id = "bqmsg"; document.body.appendChild(d); } d.textContent = m; d.hidden = false; clearTimeout(d._t); d._t = setTimeout(() => (d.hidden = true), 3500); }
 // ---------- DEMO: the beamline tab = the same screen as the 3D, showing only cutting: the job's 3D painted by cut / to cut, and the list of sections to cut ----------
-let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, ty: null, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(), BLPMF = new Map();
+let BLMODE = false; const BLS = {stick: new Set(), stickK: "", sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, ty: null, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(), BLPMF = new Map();
 function blFam(pf) { const m = String(pf).toUpperCase().match(/^[A-Z]+/); return m ? m[0] : String(pf); }   // UB, UC, PFC, EA, SHS, RHS, CHS...
 let BLMAP = new Map(), BLMAT = null;
 function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0})}; return BLMAT; }
@@ -2254,8 +2265,9 @@ function blList() {                                           // like the 3D scr
   const TY = new Map(); for (const p of ps) TY.set(p.fam, (TY.get(p.fam) || 0) + Math.max(0, p.need - p.cut));
   if (BLS.ty && !TY.has(BLS.ty)) BLS.ty = null;
   const fit = (p) => (!BLS.ty || p.fam === BLS.ty) && (!BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0));
+  const sk = `${BLS.st}|${BLS.ty}|${SEC}|${BLS.q}`; if (sk !== BLS.stickK) { BLS.stick.clear(); BLS.stickK = sk; }   // cut in this sitting: stays listed until the filter changes
   const fxOn = (p) => BLS.fx && Date.now() - BLS.fx.t < 3000 && BLS.fx.pms.has(p.pm);
-  const show = ps.filter((p) => (fit(p) || fxOn(p) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
+  const show = ps.filter((p) => (fit(p) || fxOn(p) || BLS.stick.has(p.pm) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
   BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm));
   const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.grp);
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
@@ -2266,10 +2278,10 @@ function blList() {                                           // like the 3D scr
   const rowH = (p) => {
       const ok = p.cut >= p.need, a = dwgOf(p.pm) ? p.pm : [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
     const fx = fxOn(p) ? BLS.fx.k : "", fresh = fx && Date.now() - BLS.fx.t < 900;
-    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}${fresh ? " fx-" + fx : ""}${fx && Date.now() - BLS.fx.t > 2300 ? " leaving" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm<br><small>${esc(blWhere(p))}</small></span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
+    return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}${fresh ? " fx-" + fx : ""}${ok && (BLS.stick.has(p.pm) || fx) ? " justcut" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm<br><small>${esc(blWhere(p))}</small></span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
       <span class="bm-bx"><span class="t${fresh && fx === "un" ? " bmpop" : ""}" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c${fresh && fx === "cut" ? " bmpop" : ""}" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : `<button class="ph" disabled></button>`}</span>
-      ${!ok && canWrite ? `<button class="bm-ok${on && !BLS.multi ? "" : " off"}" data-bmc="${esc(p.pm)}" title="${esc(on && !BLS.multi ? t.blcut1 : (es ? "Primero elegí la pieza" : "Pick the piece first"))}">✓</button>` : `<span class="bm-done">${ok ? (fx === "cut" ? `✓ <small>${es ? "Cortada" : "Cut"}</small>` : "✓") : ""}</span>`}</div>`; };
+      ${!ok && canWrite ? `<button class="bm-ok${on && !BLS.multi ? "" : " off"}" data-bmc="${esc(p.pm)}" title="${esc(on && !BLS.multi ? t.blcut1 : (es ? "Primero elegí la pieza" : "Pick the piece first"))}">✓</button>` : `<span class="bm-done">${ok ? `✓ <small>${es ? "Cortada" : "Cut"}</small>` : ""}</span>`}</div>`; };
   const SEL = BLS.multi ? show.filter((p) => blMsN(p.pm)) : [];   // several picked: all together on top, easy to see
   if (SEL.length) { h += `<h2 class="gh bm-gh op bm-selg"><span>${es ? "Seleccionadas" : "Selected"} · ${SEL.reduce((a, p) => a + blMsN(p.pm), 0)}</span></h2>`; for (const p of SEL) h += rowH(p); }
   const rest = SEL.length ? show.filter((p) => !SEL.includes(p)) : show;
@@ -2364,14 +2376,15 @@ let NCRAW = null;                                              // the NC files a
 async function ncRawLoad() { if (NCRAW) return NCRAW; const n = `nc${JOB.job}.json`;
   NCRAW = DEMO ? await (await fetch(n)).json() : await (await G(fileUrl(n), {}, true)).json(); return NCRAW; }
 // ---------- DEMO: Steel to order - the 3D always shows what is ordered and what is not, whatever type is picked ----------
-function matPaint1(me, icOff) {
-  const l = me.userData, br = l.m.br || [], P = plMats(); icOff(me);
-  if (!inSec(l) || isPl(l) || !br.length) { overlay(me, null); me.material = inSec(l) ? P.st : MAT.far; return; }
-  const c = cntOf(l), q = l.q, on = MATSEL.has(l.id) || MATL.has(l.id);
-  if ((MATF.st && !matIs(l, MATF.st)) || (MATF.ty && !(l.m.bar || []).some((b) => blFam(b[0]) === MATF.ty))) { overlay(me, null); me.material = P.st; return; }
-  const k = on ? 9 : c[1] < q ? 0 : c[3] >= q ? 3 : c[2] >= q ? 2 : 1;     // picked, not ordered, ordered, arrived, cut
-  const mt = k === 9 ? MAT.hit : k === 0 ? (P.m0 || (P.m0 = new THREE.MeshLambertMaterial({color: 0x5C5C5B}))) : MAT.s[k];
-  overlay(me, "m" + k, br, mt); me.material = P.st; }
+function matPaint1(me, icOff) {                                 // Steel to order: every bought bar in the colour of its own state; picked = purple
+  const l = me.userData, P = plMats(); icOff(me); overlay(me, null);
+  if (!inSec(l) || isPl(l) || isBought(l)) { plOv(me, null); me.material = inSec(l) ? P.st : MAT.far; return; }
+  const PM = matPartsMap(), pp = l.m.pp || {}, by = new Map(); me.material = P.st;
+  for (const [pm, pf] of (l.m.kit || []).map((x) => [x[0], x[1]])) { if (PLRE.test(pf)) continue; const e = PM.get(l.sec + "|" + pm); if (!e) continue;
+    if (MATF.ty && blFam(e.pf) !== MATF.ty) continue; const n = matNumP(e); if (MATF.st && !n[MATF.st]) continue;
+    const c = MATP.has(e.k) ? 0xA43BD6 : n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
+    if (!r || !r.length) continue; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
+  plOv(me, [...by].map(([c, r]) => [c, r])); }
 function legend3d() {                                          // the colour key in the 3D: Plates and Steel to order
   const md = BLMODE || !M ? null : MODE === "pl" ? "pl" : MODE === "mat" ? "mat" : null; let d = $("#pllg");
   if (md !== "pl" && POV.size) plClear();
@@ -2413,7 +2426,7 @@ function blWhere(p) {                                          // capitals = the
 // ---------- DEMO: feedback - every change shows: the row flashes, the number pops, the piece blinks in the 3D; the row stays 3 s before it goes ----------
 function fxSet(pms, k, one, many) {
   BLS.fx = {pms: new Set(pms), k, t: Date.now()}; clearTimeout(BLS.fxT1); clearTimeout(BLS.fxT2);
-  BLS.fxT1 = setTimeout(() => { document.querySelectorAll("#rows .bm-r").forEach((r) => { if (BLS.fx && BLS.fx.pms.has(r.dataset.bmp)) r.classList.add("leaving"); }); }, 2300);
+  if (k === "cut") for (const pm of pms) BLS.stick.add(pm);
   BLS.fxT2 = setTimeout(() => { BLS.fx = null; if (BLMODE) render(); }, 3000);
   blFlash3d(pms, k, one, many); }
 function blFlash3d(pms, k, one, many) {                         // the pieces changed blink a few times in the 3D (blue = cut, grey = undone)
@@ -2437,35 +2450,104 @@ function fxPut(changes) {                                       // Assemblies / 
     if (r) { r.classList.remove("fx"); void r.offsetWidth; r.classList.add("fx"); } } }); }
 // ---------- DEMO: Steel to order - its own boxes on top (not ordered / ordered / arrived / cut + the materials) and the list of what is ordered ----------
 const MATF = {st: null, ty: null};
-const matLines = () => LN.filter((l) => inSec(l) && !isPl(l) && (l.m.bar || []).length);
-function matNum(l) { const c = cntOf(l), q = l.q; return {no: Math.max(0, q - c[1]), ord: Math.max(0, Math.min(q, c[1]) - c[2]), arr: Math.max(0, Math.min(q, c[2]) - c[3]), cut: Math.min(q, c[3])}; }
-function matIs(l, k) { return matNum(l)[k] > 0; }
+// ---------- DEMO: steel ordered piece by piece (per section): the same bars the beamline cuts ----------
+const MATP = new Map();                                        // picked to order: "sec|piece" -> how many
+let MPC = {key: null, map: null};
+function matPartsMap() {                                       // every bought bar of the job, per section: what it is, how many, which assemblies
+  const key = LN.length + "|" + JSON.stringify(buyv()); if (MPC.key === key && MPC.map) return MPC.map;
+  const m = new Map();
+  for (const l of LN) { if (isPl(l) || isBought(l)) continue;
+    (l.m.kit || []).forEach(([pm, pf, len, gr, n], i) => { if (PLRE.test(pf)) return; const k = l.sec + "|" + pm; let e = m.get(k);
+      if (!e) m.set(k, (e = {k, sec: l.sec, pm, pf, len, gr, need: 0, lines: [], grp: l.m.group}));
+      e.need += n * l.q; e.lines.push({l, n, main: i === 0}); }); }
+  MPC = {key, map: m}; return m; }
+const oKey = (e) => "O__" + lid(e.sec, e.pm);
+function matNumP(e) {                                          // to order / ordered / arrived / cut, in pieces
+  const r = st[oKey(e)] || {}; let lo = 0, la = 0, lc = 0;
+  for (const {l, n, main} of e.lines) { const c = cntOf(l); lo += Math.min(l.q, c[1]) * n; la += Math.min(l.q, c[2]) * n; if (main) lc += Math.min(l.q, c[3]) * n; }
+  if (!e.lines.some((x) => x.main)) lc = Math.min(e.need, ((st["N__" + e.pm] || {}).cut) || 0);
+  const cut = Math.min(e.need, lc), o = Math.min(e.need, Math.max(r.o || 0, lo, cut)), a = Math.min(o, Math.max(r.a || 0, la, cut));
+  return {no: e.need - o, ord: o - a, arr: a - cut, cut, o, a}; }
+const matLines = () => [...matPartsMap().values()].filter((e) => !SEC || e.sec === SEC);
+function matSync(e2o, now, step) {                             // assemblies follow their bars: all bars ordered (arrived) -> the assembly is too
+  const ch = [], seen = new Set(), PM = matPartsMap();
+  for (const e of e2o.keys()) for (const {l} of e.lines) { if (seen.has(l.id)) continue; seen.add(l.id); let f = 1;
+    for (const [pm, pf] of (l.m.kit || []).map((x) => [x[0], x[1]])) { if (PLRE.test(pf)) continue; const x = PM.get(l.sec + "|" + pm); if (!x) continue;
+      const v = e2o.has(x) ? e2o.get(x) : (step === 1 ? matNumP(x).o : matNumP(x).a); f = Math.min(f, v / x.need); }
+    const k = Math.floor(f * l.q + 1e-9), c = cntOf(l)[step]; if (k > c) ch.push([l.id, cntRec(l, step, k, now)]); }
+  return ch; }
+function matOrderParts(po, now) {                              // "mark as ordered": each bar picked, then the assemblies that are now complete
+  const ch = [], e2o = new Map(), PM = matPartsMap();
+  for (const [k, n] of MATP) { const e = PM.get(k); if (!e) continue; const r = st[oKey(e)] || {}, cur = matNumP(e), o = Math.min(e.need, cur.o + n);
+    const pos = {...(r.pos || {})}; if (po) pos[po] = (pos[po] || 0) + (o - cur.o);
+    ch.push([oKey(e), {...r, sec: e.sec, mark: e.pm, o, a: cur.a, pos, at: now, by: me(), log: [...(r.log || []), {o: o - cur.o, po, at: now, by: me()}].slice(-20)}]); e2o.set(e, o); }
+  ch.push(...matSync(e2o, now, 1)); MATP.clear(); MATL.clear(); return ch; }
+function matArrive(es, now) {                                  // "arrived": the bars of that order, then the assemblies
+  const ch = [], e2a = new Map();
+  for (const e of es) { const r = st[oKey(e)] || {}, cur = matNumP(e); if (cur.a >= cur.o) continue;
+    ch.push([oKey(e), {...r, sec: e.sec, mark: e.pm, o: cur.o, a: cur.o, at: now, by: me(), log: [...(r.log || []), {a: cur.o - cur.a, at: now, by: me()}].slice(-20)}]); e2a.set(e, cur.o); }
+  ch.push(...matSync(e2a, now, 2)); return ch; }
 function matTop() { const on = MODE === "mat" && !BLMODE && !!M; document.body.classList.toggle("matmode", on);
   let top = $("#mttop"); if (!on) { if (top) top.hidden = true; return; }
   if (!top) { top = document.createElement("div"); top.id = "mttop"; $("#steps").after(top); }
   const es = L === "es", ls = matLines(), sum = {no: 0, ord: 0, arr: 0, cut: 0}, ty = new Map();
-  for (const l of ls) { const n = matNum(l); for (const k in sum) sum[k] += n[k]; for (const f of new Set(l.m.bar.map((b) => blFam(b[0])))) ty.set(f, (ty.get(f) || 0) + n.no); }
+  for (const e of ls) { const n = matNumP(e); for (const k in sum) sum[k] += n[k]; const f = blFam(e.pf); ty.set(f, (ty.get(f) || 0) + n.no); }
   const tot = sum.no + sum.ord + sum.arr + sum.cut, pc = (k) => tot ? (100 * sum[k] / tot).toFixed(1) : 0;
   const chip = (k, c, lb) => `<button class="lg${MATF.st === k ? " on" : MATF.st ? " off" : ""}" data-mtst="${k}"><i style="background:${c}"></i>${lb}<b>${sum[k]}</b></button>`;
   top.innerHTML = `<div class="bm-prog mt-prog"><i style="width:${pc("cut")}%;background:${COL[3]}"></i><i style="width:${pc("arr")}%;background:${COL[2]}"></i><i style="width:${pc("ord")}%;background:${COL[1]}"></i></div>
     <div class="steps bm-st">${chip("no", "#5C5C5B", es ? "Sin pedir" : "Not ordered")}${chip("ord", COL[1], es ? "Pedido" : "Ordered")}${chip("arr", COL[2], es ? "Llegó" : "Arrived")}${chip("cut", COL[3], es ? "Cortado" : "Cut")}<span class="bm-sep"></span>
     ${[...ty].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${MATF.ty === g ? " on" : MATF.ty ? " off" : ""}" data-mtty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
   top.hidden = false; }
-function matStList() {                                         // what is ordered / arrived / cut: by type, with the order number and when
-  const es = L === "es", k = MATF.st, ls = matLines().filter((l) => matIs(l, k) && (!MATF.ty || l.m.bar.some((b) => blFam(b[0]) === MATF.ty)));
-  const gs = [...new Set(ls.map((l) => l.m.group))];
-  let h = `<div class="mt-h">${esc(es ? {ord: "Pedido, todavía no llegó", arr: "Llegó, falta cortar", cut: "Cortado"}[k] : {ord: "Ordered, not arrived yet", arr: "Arrived, not cut yet", cut: "Cut"}[k])} · <b>${ls.reduce((a, l) => a + matNum(l)[k], 0)}</b></div>`;
-  for (const g of gs) { h += `<div class="mslist"><div class="mlh"><b>${esc(g)}</b></div>`;
-    for (const l of ls.filter((x) => x.m.group === g)) { const r = st[l.id] || {}, n = matNum(l)[k], b = l.m.bar.find((x) => x[0] === l.m.prof) || l.m.bar[0];
-      const lg = (r.log || []).filter((x) => x.s >= 1).slice(-1)[0];
-      h += `<div class="mrow mt-r" data-mtk="${esc(l.id)}"><b>${esc(l.mark)}</b>${l.q > 1 ? `<em>×${n}${n < l.q ? "/" + l.q : ""}</em>` : ""}<span>${esc(M.sections.length > 1 && !SEC ? l.sec + " · " : "")}${esc(b[0])} · ${mlen(b[1])} m${l.m.bar.length > 1 ? ` +${l.m.bar.length - 1}` : ""}</span>
-        <span class="mt-po">${r.po ? `${es ? "Orden" : "PO"} <b>${esc(r.po)}</b>` : ""}${(r.at || (lg && lg.at)) ? ` · ${esc(when(r.at || lg.at))}` : ""}</span></div>`; }
-    h += `</div>`; }
+const MATOP = new Set(); let MQ = "";
+function matRowsByGrp(es, row) { const gs = [...new Set(es.map((e) => e.grp))]; let h = "";
+  for (const g of gs) { const xs = es.filter((e) => e.grp === g), op = MATOP.has(g) || !!MQ.trim() || (MATP.size && xs.some((e) => MATP.has(e.k)));
+    h += `<h2 class="gh bm-gh${op ? " op" : ""}" data-mtg="${esc(g)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(g)} · ${xs.length}</span>${MATF.st ? "" : `<button class="mt-all" data-mtall="${esc(g)}">${L === "es" ? "Todo" : "All"}</button><button class="mt-all" data-mtnone="${esc(g)}">${L === "es" ? "Nada" : "None"}</button>`}</h2>`;
+    if (op) h += xs.map(row).join(""); }
+  return h; }
+function matPartsList() {                                      // step 1: the bars still to order, piece by piece, by kind of element
+  const es = L === "es", q = MQ.trim().toLowerCase(), ls = matLines().filter((e) => matNumP(e).no > 0 && (!MATF.ty || blFam(e.pf) === MATF.ty) && (!q || e.pm.toLowerCase().includes(q) || e.pf.toLowerCase().includes(q) || e.lines.some((x) => x.l.mark.toLowerCase().includes(q))));
+  const nsel = [...MATP.values()].reduce((a, n) => a + n, 0);
+  let h = `<div class="mstp"><button class="on">1 · ${esc(T[L].mst1)}</button><button${nsel ? "" : " disabled"} data-mstep="2">2 · ${esc(T[L].mst2)}</button><button${nsel ? "" : " disabled"} data-mstep="3">3 · ${esc(T[L].mst3)}</button></div>
+    <div class="bm-top"><input id="mtq" type="search" placeholder="${esc(T[L].blfind)}" value="${esc(MQ)}"></div><div class="mtip">${es ? "Tocá las piezas para pedir (o tocalas en el 3D)" : "Tap the pieces to order (or tap them in the 3D)"}</div>`;
+  h += matRowsByGrp(ls, (e) => { const n = matNumP(e), on = MATP.has(e.k);
+    return `<div class="bm-r mt-pr${on ? " on" : ""}" data-mtp="${esc(e.k)}"><b>${esc(e.pm)}</b><span class="bm-l"><span class="bm-pfn">${esc(e.pf)}</span> · ${Math.round(e.len)} mm<br><small>${esc((M.sections.length > 1 && !SEC ? e.sec + " · " : "") + blWhere({main: e.lines.some((x) => x.main && x.l.mark === e.pm), asm: new Map(e.lines.map((x) => [x.l.mark, 1]))}))}</small></span><span></span>
+      <span class="bm-bx"><span class="t" title="${es ? "Sin pedir" : "To order"}">${n.no}</span></span><span class="mt-ck">${on ? "✓" : ""}</span></div>`; });
+  if (!ls.length) h += `<div class="blempty">${es ? "Todo pedido" : "All ordered"}</div>`;
+  $("#rows").innerHTML = h + `<div class="mact"><span>${nsel ? `${nsel} ${es ? "piezas" : "pieces"} · ${MATP.size} ${es ? "marcas" : "marks"}` : esc(T[L].mnosel)}</span><button class="go" data-mstep="2"${nsel ? "" : " disabled"}>${esc(T[L].mnext2)} →</button></div>`;
+  const qi = $("#mtq"); if (MATF.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); MATF.focusQ = false; } }
+function matStList() {                                         // what is ordered / arrived / cut; ordered by order number
+  const es = L === "es", k = MATF.st, ls = matLines().filter((e) => matNumP(e)[k] > 0 && (!MATF.ty || blFam(e.pf) === MATF.ty));
+  let h = `<div class="mt-h">${esc(es ? {no: "Sin pedir", ord: "Pedido, todavía no llegó", arr: "Llegó, falta cortar", cut: "Cortado"}[k] : {no: "Not ordered", ord: "Ordered, not arrived yet", arr: "Arrived, not cut yet", cut: "Cut"}[k])} · <b>${ls.reduce((a, e) => a + matNumP(e)[k], 0)}</b></div>`;
+  if (k === "ord") { const byPo = new Map(); for (const e of ls) { const po = matPo(e) || (es ? "sin número" : "no number"); if (!byPo.has(po)) byPo.set(po, []); byPo.get(po).push(e); }
+    for (const [po, xs] of byPo) h += `<div class="mslist"><div class="mlh"><b>${es ? "Orden" : "PO"} ${esc(po)}</b>&nbsp;· ${xs.reduce((a, e) => a + matNumP(e).ord, 0)} ${es ? "piezas" : "pieces"}${canWrite ? `<button class="mt-arr" data-mtarr="${esc(po)}">✓ ${es ? "Llegó todo" : "All arrived"}</button>` : ""}</div>` + xs.map((e) => matStRow(e, k)).join("") + `</div>`; }
+  else h += matRowsByGrp(ls, (e) => matStRow(e, k));
   if (!ls.length) h += `<div class="blempty">${es ? "Nada en este estado" : "Nothing at this step"}</div>`;
   $("#rows").innerHTML = h; }
-document.addEventListener("click", (e) => { const b = MODE === "mat" && !BLMODE && e.target.closest("#mttop [data-mtst],#mttop [data-mtty],#rows [data-mtk]"); if (!b) return;
-  if (b.dataset.mtk) { const a = flyTo; sel = b.dataset.mtk; render(); a(b.dataset.mtk); return; }
-  if (b.dataset.mtst) MATF.st = MATF.st === b.dataset.mtst ? null : b.dataset.mtst; else MATF.ty = MATF.ty === b.dataset.mtty ? null : b.dataset.mtty; render(); });
+function matPo(e) { const r = st[oKey(e)] || {}, p = Object.keys(r.pos || {}); if (p.length) return p[p.length - 1]; for (const {l} of e.lines) { const x = st[l.id]; if (x && x.po) return x.po; } return ""; }
+function matStRow(e, k) { const es = L === "es", r = st[oKey(e)] || {}, n = matNumP(e)[k];
+  return `<div class="mrow mt-r" data-mtk="${esc(e.k)}"><b>${esc(e.pm)}</b><em>×${n}</em><span>${esc(M.sections.length > 1 && !SEC ? e.sec + " · " : "")}${esc(e.pf)} · ${Math.round(e.len)} mm</span><span class="mt-po">${r.at ? esc(when(r.at)) : ""}</span>${k === "ord" && canWrite ? `<button class="mt-arr1" data-mtarr1="${esc(e.k)}" title="${es ? "Llegó" : "Arrived"}">✓ ${es ? "Llegó" : "Arrived"}</button>` : ""}</div>`; }
+document.addEventListener("click", (e) => { if (MODE !== "mat" || BLMODE) return;
+  const b = e.target.closest("#mttop [data-mtst],#mttop [data-mtty],#rows [data-mtk],#rows [data-mtp],#rows [data-mtg],#rows [data-mtall],#rows [data-mtnone],#rows [data-mtarr],#rows [data-mtarr1]"); if (!b) return; e.stopPropagation();
+  const PM = matPartsMap(), now = new Date().toISOString(), es = L === "es";
+  if (b.dataset.mtall || b.dataset.mtnone) { const g = b.dataset.mtall || b.dataset.mtnone; for (const x of matLines()) if (x.grp === g && (!MATF.ty || blFam(x.pf) === MATF.ty)) { const n = matNumP(x).no; if (b.dataset.mtall && n > 0) MATP.set(x.k, n); else MATP.delete(x.k); } MATOP.add(g); render(); return; }
+  if (b.dataset.mtg) { const g = b.dataset.mtg; MATOP.has(g) ? MATOP.delete(g) : MATOP.add(g); render(); return; }
+  if (b.dataset.mtp) { const x = PM.get(b.dataset.mtp); if (!x) return; if (MATP.has(x.k)) MATP.delete(x.k); else MATP.set(x.k, matNumP(x).no); render(); matFx(x.k); return; }
+  if (b.dataset.mtarr1) { const x = PM.get(b.dataset.mtarr1); if (x && canWrite) { const ch = matArrive([x], now); if (ch.length) put(ch, `${x.pm}: ${es ? "llegó" : "arrived"}`); } return; }
+  if (b.dataset.mtarr) { const po = b.dataset.mtarr, none = /sin número|no number/.test(po), xs = matLines().filter((x) => matNumP(x).ord > 0 && (none ? !matPo(x) : matPo(x) === po));
+    if (!canWrite || !xs.length) return;
+    if (MATF.sure !== po) { MATF.sure = po; b.textContent = es ? "¿Seguro? Tocá otra vez" : "Sure? Tap again"; b.classList.add("sure"); setTimeout(() => { if (MATF.sure === po) { MATF.sure = null; render(); } }, 4000); return; }
+    MATF.sure = null; const ch = matArrive(xs, now); if (ch.length) put(ch, `${es ? "Orden" : "PO"} ${po}: ${es ? "llegó" : "arrived"}`); return; }
+  if (b.dataset.mtk) { const x = PM.get(b.dataset.mtk); if (x) { const ids = x.lines.map((y) => y.l.id); if (ids.length === 1) flyTo(ids[0]); else flyToMany(ids); } return; }
+  if (b.dataset.mtst) MATF.st = MATF.st === b.dataset.mtst ? null : b.dataset.mtst; else MATF.ty = MATF.ty === b.dataset.mtty ? null : b.dataset.mtty; render(); }, true);
+$("#rows").addEventListener("input", (e) => { if (MODE === "mat" && !BLMODE && e.target.id === "mtq") { MQ = e.target.value; MATF.focusQ = true; render(); } });
+function matFx(k) { requestAnimationFrame(() => { const r = document.querySelector(`#rows [data-mtp="${CSS.escape(k)}"]`); if (r) { r.classList.remove("fx-cut"); void r.offsetWidth; r.classList.add("fx-cut"); } }); }
+function matTap(ray) {                                         // a tap in the 3D picks that bar (in that section), not the whole assembly
+  const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData) && !isPl(o.userData)), false)[0]; if (!hit) return;
+  const l = hit.object.userData, f = hit.faceIndex * 3, pp = l.m.pp || {}, PM = matPartsMap();
+  let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
+  if (!pm) pm = (l.m.kit || [[l.mark]])[0][0]; const x = PM.get(l.sec + "|" + pm); if (!x) return;
+  const n = matNumP(x).no; if (n <= 0) { toast(`${x.pm}: ${L === "es" ? "ya está pedida" : "already ordered"}`); return; }
+  MATF.st = null; if (MATP.has(x.k)) MATP.delete(x.k); else MATP.set(x.k, n); MATOP.add(x.grp); MATSTEP = 1; render(); matFx(x.k); listTo(`[data-mtp="${CSS.escape(x.k)}"]`); }
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }
