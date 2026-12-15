@@ -175,3 +175,13 @@ body.matmode #rows{padding-bottom:80px}
 .pneed{color:#C0620F;font-weight:700}
 .dwg.plbuy{font-size:15px;opacity:.55}.dwg.plbuy.on{opacity:1;border-color:#B8953A;box-shadow:0 0 0 1px #B8953A}
 .plbuyh{cursor:pointer}.row.plbr{background:#FBF7EA}
+/* narrow list (panel made small): tabs in two rows, group headers on one line */
+#list{container-type:inline-size;container-name:lst}
+@container lst (max-width:560px){
+  .tabs{flex-wrap:wrap}.tabs button{flex:1 1 calc(50% - 3px);font-size:13px;height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gh{font-size:16px;gap:6px;padding:10px 10px;margin:8px 8px}
+  .gh>span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gh .gpi{padding:2px 7px;font-size:12px}
+  .gh .gmv{width:30px;height:30px}.gh .gmv svg{width:16px;height:16px}
+}
+@container lst (max-width:440px){ .gh{flex-wrap:wrap;row-gap:6px}.gh>span{flex:1 1 calc(100% - 30px);white-space:normal}.gh .gpi:first-of-type{margin-left:24px}.gh :not(.gmv)+.gmv{margin-left:auto} }   /* very narrow: the name on its own line, counts and buttons under it */
