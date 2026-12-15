@@ -155,7 +155,7 @@ function blList() {                                           // like the 3D scr
       : !canWrite ? "" : live ? `${left > 1 ? `<input class="bm-q" type="number" min="1" max="${left}" value="${qv}" data-bmq="${esc(p.pm)}" aria-label="${es ? "Cuántas" : "How many"}"><button class="bm-mx" data-bmmax="${esc(p.pm)}">${es ? "Máx" : "Max"}</button>` : ""}<button class="bm-cut${sure ? " sure" : ""}" data-bmc="${esc(p.pm)}">${SAW}<span>${sure ? (es ? `¿${BLS.sureN}? Otra vez` : `${BLS.sureN}? Again`) : (es ? "Cortar" : "Cut") + (qv > 1 ? " " + qv : "")}</span></button>`
       : `<button class="bm-cut off" data-bmc="${esc(p.pm)}" title="${es ? "Primero elegí la pieza" : "Pick the piece first"}">${SAW}<span>${es ? "Cortar" : "Cut"}</span></button>`;
     return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}${fresh ? " fx-" + fx : ""}" data-bmp="${esc(p.pm)}">
-      <span class="bm-mk"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b></span>
+      <span class="bm-mk"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b>${caseDup(p.pm)}</span>
       <span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm${bad.length ? ` <i class="blw" title="${esc(bad.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}<br><small>${esc(blWhere(p))}</small></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}</span>
       <span class="bm-bx"><span class="n"><small>Total</small>${p.need}</span><span class="t${fresh && fx === "un" ? " bmpop" : ""}${left && p.av >= left ? " av" : left && p.av ? " avp" : ""}" style="--avp:${left ? (100 * p.av / left).toFixed(0) : 0}%" title="${left ? `${p.av} ${es ? "con material" : "with steel here"} · ${left - p.av} ${es ? "sin material" : "no steel yet"}` : ""}"><small>${es ? "Faltan" : "To cut"}</small>${left}</span><span class="c${fresh && fx === "cut" ? " bmpop" : ""}"><small>${es ? "Cortadas" : "Cut"}</small>${p.cut}</span>${fresh && BLS.fx.n ? `<i class="bm-plus ${fx}">${fx === "cut" ? "+" : "−"}${BLS.fx.n}</i>` : ""}</span>
@@ -482,3 +482,11 @@ function fx3dKeys(ks) {                                        // what a change 
 function matFoot() { const f = $("#rows .mt-foot"), r = $("#rows"); if (!f || !r) return;   // the order bar always at the bottom of the window, under the list
   const b = r.getBoundingClientRect(); f.style.left = b.left + "px"; f.style.width = b.width + "px"; }
 addEventListener("resize", () => { if (MODE === "mat") matFoot(); });
+
+let DUPC = {m: null, map: null};
+function caseDup(mark) {                                       // two marks that only differ in capitals (SP/2 and sp/2) are different pieces: say so on the row
+  if (!M) return ""; if (DUPC.m !== M) { const by = new Map(), add = (x) => { if (!x) return; const k = String(x).toLowerCase(); if (!by.has(k)) by.set(k, new Set()); by.get(k).add(String(x)); };
+    for (const [k, v] of Object.entries(M.marks || {})) { add(k); for (const it of v.kit || []) add(it[0]); } for (const k of Object.keys(M.parts || {})) add(k);
+    DUPC = {m: M, map: by}; }
+  const o = [...(DUPC.map.get(String(mark).toLowerCase()) || [])].filter((x) => x !== mark); if (!o.length) return "";
+  const es = L === "es"; return `<span class="cdup" title="${esc(es ? `${mark} y ${o.join(", ")} son piezas distintas (otros agujeros) - no las mezcles` : `${mark} and ${o.join(", ")} are different pieces (other holes) - don't mix them up`)}">⚠ ${es ? "no es" : "not"} ${esc(o.join(", "))}</span>`; }

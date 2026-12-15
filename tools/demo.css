@@ -162,3 +162,6 @@ body.matmode #rows{padding-bottom:80px}
 .mt-stk{font-style:normal;font-size:11px;font-weight:700;background:#F4F4F4;border:1px solid #C9CCC6;border-radius:8px;padding:1px 6px;color:#5C5C5B}
 .bm-tc{gap:6px}.bm-tc .bm-key{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--grey);padding-left:8px;border-left:1px solid var(--line);margin-left:2px}
 .bm-tc .bm-key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cdup{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#FFF1DC;border:1px solid #F0B35B;color:#9A5B00;font:700 11px 'Open Sans',sans-serif;white-space:nowrap;vertical-align:middle}
+.bm-l .cdup{margin:0 6px 0 0}
+.bm-mk .cdup{display:block;margin:3px 0 0;padding:0 5px;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
