@@ -384,6 +384,8 @@ body.blmode #bar,body.blmode #steps,body.blmode .flt,body.blmode #note{display:n
 .bm-prog{height:10px;border-radius:5px;background:#D9DCD6;overflow:hidden;margin:4px 0 8px}.bm-prog i{display:block;height:100%;background:#2F7FE0}
 .bm-st{padding:0 0 8px}.bm-top select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;padding:0 8px}
 h2.bm-gh{margin:8px 0;position:static;box-shadow:none;display:flex;align-items:center;gap:8px}
+body.blmode #rows{container-type:inline-size}
+@container (max-width:560px){.bm-r{grid-template-columns:64px 1fr 22px auto;row-gap:8px}.bm-ic{grid-column:1/4}.bm-ok,.bm-done{justify-self:end}}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
