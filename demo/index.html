@@ -415,6 +415,7 @@ body.noportal .blm{inset:5vh 5vw;border-radius:14px;overflow:hidden;box-shadow:0
 #pllg{position:absolute;left:10px;bottom:28px;z-index:3;display:flex;flex-direction:column;gap:4px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink)}#pllg[hidden]{display:none}
 #pllg span{display:flex;align-items:center;gap:7px}#pllg i{width:12px;height:12px;border-radius:3px}
 .bl-raw{width:460px}.bl-raw pre{margin:0;font:12.5px/1.35 Consolas,'Courier New',monospace;white-space:pre;overflow:auto;background:#F4F4F4;border:1px solid var(--line);border-radius:8px;padding:10px}.bl-raw a{margin-left:10px;font-weight:700;color:var(--green)}
+.bl-pvh .bl-x{margin-left:auto}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -1348,7 +1349,7 @@ function overlay(me, pm, r, mat) {                          // pm: a key for wha
 }
 function paint() {
   if (!MAT) return;
-  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); plLegend();   // DEMO
+  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); legend3d();   // DEMO
   const sm = !SEC && sel && SELI == null ? (LN.find((x) => x.id === sel) || {}).mark : null;    // All sections: the same mark in every section lights up
   if (HLM) HLM.visible = false;
   const TC = new THREE.Color(), WH = new THREE.Color(0xffffff);
@@ -1359,6 +1360,7 @@ function paint() {
     me.visible = true;
     if (BLMODE) { blPaint1(me, icOff); continue; }   // DEMO: beamline tab
     if (MODE === "pl") { plPaint1(me, icOff); continue; }   // DEMO: plates tab
+    if (MODE === "mat") { matPaint1(me, icOff); continue; }   // DEMO: steel tab, ordered or not always shown
     const l = me.userData, s = stage(l), m = mod(l), one = SELI != null && sel === l.id, on = (sel === l.id && !one) || (sm && l.mark === sm) || (HL && HL.has(l.id));
     if (one && HLM && SELI < me.count) { const mx = new THREE.Matrix4(); me.getMatrixAt(SELI, mx); HLM.geometry = me.geometry; HLM.matrix.copy(mx); HLM.visible = true; }   // only the piece tapped
     const pr = HL && HLP && HL.has(l.id) && (l.m.pp || {})[HLP], br = l.m.br || [], sh = shown(l), hl = HL && HL.has(l.id);
@@ -1883,10 +1885,10 @@ function blRender(keep3d) {                                  // DEMO beamline: a
       tb = `<div class="bl-dat"><div class="bl-dh">${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}${nc.gr ? " · " + esc(nc.gr) : ""}</div>
         <table><tr><th>${es ? "Cara" : "Face"}</th><th>X</th><th>Y</th><th>Ø</th></tr>${r.map(([f, x, y, d]) => `<tr><td>${esc(FN[f] || f)}</td><td>${Math.round(x * 10) / 10}</td><td>${Math.round(y * 10) / 10}</td><td>${d}</td></tr>`).join("") || `<tr><td colspan="4">${esc(t.blnoholes)}</td></tr>`}</table>
         ${nc.mk.length ? `<div class="bl-dh">${nc.mk.length} ${esc(t.blmarks)}</div>` : ""}</div>`; }
-    m.innerHTML = bar + `<div class="bld"><div class="blhd"><button class="blback" data-bla="back">✕ ${es ? "Cerrar" : "Close"}</button><div class="blmk">${esc(P.pm)}</div>
+    m.innerHTML = bar + `<div class="bld"><div class="blhd bl-pvh"><div class="blmk">${esc(P.pm)}</div>
       <div class="bldt"><b>${esc(P.pf)}</b> · ${esc(P.gr)} · <b>${Math.round(P.len)} mm</b><br><span>${es ? "Archivo NC" : "NC file"}: ${nc ? `${esc(nc.prof)} · ${Math.round(nc.d[0])} mm · ${es ? "cant." : "qty"} ${nc.q}` : "—"}</span></div>
       ${nc ? `<span class="tag"><i style="background:#222"></i>${nc.ho.length ? Object.entries(nd).map(([d, k]) => `${k} × Ø${d}`).join(" · ") : esc(t.blnoholes)}</span>${nc.mk.length ? `<span class="tag"><i style="background:#8A3FD1"></i>${nc.mk.length} ${esc(t.blmarks)}</span>` : ""}` : ""}
-      <span class="tag ${bad.length ? "bad" : "good"}">${bad.length ? "⚠ " + bad.map((x) => esc(t["blw_" + x].replace("{nc}", x === "qty" ? nc.q : x === "len" ? nc.d[0] : nc.prof).replace("{m}", x === "qty" ? P.tot : x === "len" ? P.len : P.pf))).join(" · ") : "✓ " + esc(t.blok)}</span></div>
+      <span class="tag ${bad.length ? "bad" : "good"}">${bad.length ? "⚠ " + bad.map((x) => esc(t["blw_" + x].replace("{nc}", x === "qty" ? nc.q : x === "len" ? nc.d[0] : nc.prof).replace("{m}", x === "qty" ? P.tot : x === "len" ? P.len : P.pf))).join(" · ") : "✓ " + esc(t.blok)}</span><button class="blback bl-x" data-bla="back">✕ ${es ? "Cerrar" : "Close"}</button></div>
       <div class="bldb">${a ? `<button data-dwgm="${esc(a)}">📄 ${esc(tx.plan)}${P.main ? "" : " " + esc(a)}</button>` : `<button disabled>📄 ${esc(tx.plan)}</button>`}${nc ? `<button data-bla="dat" class="${BL.dat ? "on" : ""}">☰ ${es ? "Datos del NC" : "NC data"}</button>` : ""}${nc ? `<button data-bla="raw" class="${BL.raw ? "on" : ""}">🗎 ${es ? "Archivo NC" : "NC file"}</button>` : ""}</div>
       ${nc ? `<div class="bl-pv"><div class="blv" id="blv"></div>${tb}</div>` : `<div class="blempty">${esc(t.blw_nonc)}</div>`}</div>`;
     if (nc) { blScene(P); if (BL.G) { BL.G.userData.saw.visible = false; blPos(BL.G.userData.L, false); requestAnimationFrame(() => BL && BL.ctr && blFrame(true)); } }
@@ -2333,6 +2335,23 @@ function plTap(ray) {                                          // Plates tab: ta
 let NCRAW = null;                                              // the NC files as they came out of Tekla, loaded the first time one is opened
 async function ncRawLoad() { if (NCRAW) return NCRAW; const n = `nc${JOB.job}.json`;
   NCRAW = DEMO ? await (await fetch(n)).json() : await (await G(fileUrl(n), {}, true)).json(); return NCRAW; }
+// ---------- DEMO: Steel to order - the 3D always shows what is ordered and what is not, whatever type is picked ----------
+function matPaint1(me, icOff) {
+  const l = me.userData, br = l.m.br || [], P = plMats(); icOff(me);
+  if (!inSec(l) || isPl(l) || !br.length) { overlay(me, null); me.material = inSec(l) ? P.st : MAT.far; return; }
+  const c = cntOf(l), q = l.q, on = MATSEL.has(l.id) || MATL.has(l.id);
+  const k = on ? 9 : c[1] < q ? 0 : c[3] >= q ? 3 : c[2] >= q ? 2 : 1;     // picked, not ordered, ordered, arrived, cut
+  const mt = k === 9 ? MAT.hit : k === 0 ? (P.m0 || (P.m0 = new THREE.MeshLambertMaterial({color: 0x5C5C5B}))) : MAT.s[k];
+  overlay(me, "m" + k, br, mt); me.material = P.st; }
+function legend3d() {                                          // the colour key in the 3D: Plates and Steel to order
+  const md = BLMODE || !M ? null : MODE === "pl" ? "pl" : MODE === "mat" ? "mat" : null; let d = $("#pllg");
+  if (md !== "pl" && POV.size) plClear();
+  if (!md) { if (d) d.hidden = true; return; }
+  if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
+  const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  d.innerHTML = md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
+    : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
+  d.hidden = false; }
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }

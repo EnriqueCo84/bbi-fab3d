@@ -218,3 +218,20 @@ function plTap(ray) {                                          // Plates tab: ta
 let NCRAW = null;                                              // the NC files as they came out of Tekla, loaded the first time one is opened
 async function ncRawLoad() { if (NCRAW) return NCRAW; const n = `nc${JOB.job}.json`;
   NCRAW = DEMO ? await (await fetch(n)).json() : await (await G(fileUrl(n), {}, true)).json(); return NCRAW; }
+// ---------- DEMO: Steel to order - the 3D always shows what is ordered and what is not, whatever type is picked ----------
+function matPaint1(me, icOff) {
+  const l = me.userData, br = l.m.br || [], P = plMats(); icOff(me);
+  if (!inSec(l) || isPl(l) || !br.length) { overlay(me, null); me.material = inSec(l) ? P.st : MAT.far; return; }
+  const c = cntOf(l), q = l.q, on = MATSEL.has(l.id) || MATL.has(l.id);
+  const k = on ? 9 : c[1] < q ? 0 : c[3] >= q ? 3 : c[2] >= q ? 2 : 1;     // picked, not ordered, ordered, arrived, cut
+  const mt = k === 9 ? MAT.hit : k === 0 ? (P.m0 || (P.m0 = new THREE.MeshLambertMaterial({color: 0x5C5C5B}))) : MAT.s[k];
+  overlay(me, "m" + k, br, mt); me.material = P.st; }
+function legend3d() {                                          // the colour key in the 3D: Plates and Steel to order
+  const md = BLMODE || !M ? null : MODE === "pl" ? "pl" : MODE === "mat" ? "mat" : null; let d = $("#pllg");
+  if (md !== "pl" && POV.size) plClear();
+  if (!md) { if (d) d.hidden = true; return; }
+  if (!d) { d = document.createElement("div"); d.id = "pllg"; $("#v3").appendChild(d); }
+  const es = L === "es", it = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  d.innerHTML = md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut")
+    : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
+  d.hidden = false; }
