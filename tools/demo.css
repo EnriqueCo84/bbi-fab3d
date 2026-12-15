@@ -78,3 +78,4 @@ body.blmode #rows{container-type:inline-size}
 .bm-ic .bm-un{color:#A43BD6;font-size:18px}
 #bmtop{padding:6px max(3vw,14px) 4px}body:not(.blmode) #bmtop{display:none}#bmtop .bm-prog{height:12px;border-radius:6px;margin:4px 0 10px}#bmtop .bm-st{padding:0 0 4px}
 .bm-selg{background:#F7EEFC;border-color:#A43BD6;color:#5b1d7a}
+.bm-sep{width:1px;height:28px;background:var(--line);margin:0 4px}.bm-ty b{margin-left:6px}

@@ -398,6 +398,7 @@ body.blmode #rows{container-type:inline-size}
 .bm-ic .bm-un{color:#A43BD6;font-size:18px}
 #bmtop{padding:6px max(3vw,14px) 4px}body:not(.blmode) #bmtop{display:none}#bmtop .bm-prog{height:12px;border-radius:6px;margin:4px 0 10px}#bmtop .bm-st{padding:0 0 4px}
 .bm-selg{background:#F7EEFC;border-color:#A43BD6;color:#5b1d7a}
+.bm-sep{width:1px;height:28px;background:var(--line);margin:0 4px}.bm-ty b{margin-left:6px}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -2042,11 +2043,11 @@ $("#hm").addEventListener("change", (e) => { if (e.target.id !== "hmr") return; 
 $("#hmb").onclick = () => homeOpen();
 function demoReady() { if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else homeOpen(); }
 // ---------- DEMO: the beamline tab = the same screen as the 3D, showing only cutting: the job's 3D painted by cut / to cut, and the list of sections to cut ----------
-let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(); let BLMAP = new Map(), BLMAT = null;
+let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, ty: null, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(); let BLMAP = new Map(), BLMAT = null;
 function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0})}; return BLMAT; }
 function blPaint1(me, icOff) {                                 // one mark in the 3D: only its beamline steel, grey = to cut, blue = cut; the rest of the shed see-through
   const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
-  if (!info || !inSec(l) || !Bm) { overlay(me, null); me.material = MAT.far; return; }
+  if (!info || !inSec(l) || !Bm || (BLS.ty && l.m.group !== BLS.ty)) { overlay(me, null); blInstOv(me, null); blSelOv(me, null); me.material = MAT.far; return; }
   const c = Math.min(l.q, cntOf(l)[3] || 0), mt = c >= l.q ? Bm.cut : c ? Bm.part : Bm.todo, key = c >= l.q ? "blc" : c ? "blp" : "blt";
   const part = c > 0 && c < l.q && info.main;                 // some cut: paint the very pieces cut, not the first ones
   if (part && br.length) { overlay(me, null); blInstOv(me, br, new Set(blCutArr(l, c))); me.material = MAT.ghost; }
@@ -2152,14 +2153,17 @@ function blList() {                                           // like the 3D scr
   const PMS = new Set(ps.map((p) => p.pm)); BLMAP = new Map();
   for (const l of LN) { const k = (l.m.kit || []).map((x) => x[0]).filter((pm) => PMS.has(pm)); if (k.length) BLMAP.set(l.id, {pms: new Set(k), main: PMS.has(l.mark) || PMS.has(((l.m.kit || [])[0] || [])[0])}); }
   const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done;
-  const fit = (p) => !BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0);
+  for (const p of ps) p.grp = new Set([...p.asm.keys()].map((a) => (M.marks[a] || {}).group || "—"));   // the kind of element it goes into: Rafter, Column, Beam...
+  const TY = new Map(); for (const p of ps) for (const g of p.grp) TY.set(g, (TY.get(g) || 0) + Math.max(0, p.need - p.cut));
+  if (BLS.ty && !TY.has(BLS.ty)) BLS.ty = null;
+  const fit = (p) => (!BLS.ty || p.grp.has(BLS.ty)) && (!BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0));
   const show = ps.filter((p) => (fit(p) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
   BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm));
   const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.pf);
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
-  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}</div>`;
+  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {
       const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
@@ -2202,7 +2206,8 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.t
     if (P) { if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.sel && BLS.sel !== P.pm) { const S = P_(BLS.sel); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); else if (S) blMsRow(S); } BLS.sel = null; BLS.one = null; } blMsRow(P); } render(); return; }
   if (b.dataset.bmp && BLS.multi) { BLS.multi = false; BLS.ms.clear(); }
   if (b.dataset.bmp) blFly(b.dataset.bmp); }, true);   // like the 3D screen: a row picked = lit and the view goes to it
-document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest("#bmtop [data-bmst]"); if (!b) return; BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); });
+document.addEventListener("click", (e) => { const b = BLMODE && e.target.closest("#bmtop [data-bmst],#bmtop [data-bmty]"); if (!b) return;
+  if (b.dataset.bmty) BLS.ty = BLS.ty === b.dataset.bmty ? null : b.dataset.bmty; else BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); });
 $("#rows").addEventListener("change", (e) => { if (BLMODE && e.target.id === "bmsec") { const x = $("#sec"); x.value = e.target.value; x.dispatchEvent(new Event("change")); } });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
 async function refresh() {                                 // other people's changes
