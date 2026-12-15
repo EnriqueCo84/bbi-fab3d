@@ -160,3 +160,5 @@ body.matmode #rows{padding-bottom:80px}
 .bm-bx .t.av{background:#13A89E;color:#fff}
 .bm-bx .t.avp{background:linear-gradient(90deg,#13A89E var(--avp),#C9CCC6 var(--avp));color:#fff;text-shadow:0 0 3px rgba(0,0,0,.35)}
 .mt-stk{font-style:normal;font-size:11px;font-weight:700;background:#F4F4F4;border:1px solid #C9CCC6;border-radius:8px;padding:1px 6px;color:#5C5C5B}
+.bm-tc{gap:6px}.bm-tc .bm-key{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--grey);padding-left:8px;border-left:1px solid var(--line);margin-left:2px}
+.bm-tc .bm-key i{width:10px;height:10px;border-radius:3px;display:inline-block}

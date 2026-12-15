@@ -58,7 +58,7 @@ function blAvail() {                                            // the steel her
     for (const {l, n, main} of e.lines) { if (!main || r <= 0) continue; const u = l.q - Math.min(l.q, cntOf(l)[3] || 0), g = Math.min(u, Math.floor(r / (n || 1)));
       if (g > 0) { BLAV.set(l.id, (BLAV.get(l.id) || 0) + g); r -= g * (n || 1); } } }
   return BLAV; }
-function blStNext(k) { return BLS.st === k ? (k[0] === "t" ? "t" : null) : k; }   // a To cut chip: only that one; tapped again: both To cut
+function blStNext(k) { return BLS.st === k ? null : k; }
 function blStOk(c) { const left = c.need - c.cut; return BLS.st === "c" ? c.cut > 0 : BLS.st === "ta" ? c.av > 0 : BLS.st === "tn" ? left - c.av > 0 : left > 0; }
 function blCutArr(l, c) {                                      // which copies of the row are cut (kept with the count; if missing, the first ones)
   const a = [], seen = new Set(); for (const i of ((st[l.id] || {}).bi || [])) if (i >= 0 && i < l.q && !seen.has(i)) { seen.add(i); a.push(i); }
@@ -142,10 +142,10 @@ function blList() {                                           // like the 3D scr
   const show = ps.filter((p) => (fit(p) || fxOn(p) || BLS.stick.has(p.pm) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
   BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm)); BLCUT = new Map(ps.map((p) => [p.pm, {cut: p.cut, need: p.need, av: p.av}]));
   const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.grp);
-  const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k || (BLS.st === "t" && k[0] === "t") ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
+  const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let top = $("#bmtop"); if (!top) { top = document.createElement("div"); top.id = "bmtop"; $("#steps").after(top); }   // like the 3D screen: progress and step boxes on top, across
-  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st">${chip("ta", "#13A89E", es ? "Con material" : "Steel here", lav)}${chip("tn", "#8F948D", es ? "Sin material" : "No steel yet", left - lav)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
+  top.innerHTML = `<div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div><div class="steps bm-st"><button class="lg bm-tc${BLS.st === "t" ? " on" : BLS.st ? " off" : ""}" data-bmst="t">${es ? "Por cortar" : "To cut"}<b>${left}</b><span class="bm-key"><i style="background:#13A89E"></i>${es ? "con material" : "steel here"} ${lav}</span><span class="bm-key"><i style="background:#8F948D"></i>${es ? "sin material" : "no steel yet"} ${left - lav}</span></button>${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}<span class="bm-sep"></span>${[...TY].sort((a, b) => a[0].localeCompare(b[0])).map(([g, n]) => `<button class="lg bm-ty${BLS.ty === g ? " on" : BLS.ty ? " off" : ""}" data-bmty="${esc(g)}">${esc(g)}<b>${n}</b></button>`).join("")}</div>`;
   let h = `<div class="bm-head"><div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
   const rowH = (p) => {                                         // mark + total | piece, where it goes | drawing, NC | to cut, cut | how many + Cut | undo
     const ok = p.cut >= p.need, left = Math.max(0, p.need - p.cut), a = dwgOf(p.pm) ? p.pm : [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
