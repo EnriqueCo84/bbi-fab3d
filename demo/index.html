@@ -391,6 +391,10 @@ body.blmode #rows{container-type:inline-size}
 .bl-dat table{width:100%;border-collapse:collapse}.bl-dat th{background:#EAF7E3;text-align:left;padding:5px 6px;font-size:13px}.bl-dat td{padding:4px 6px;border-bottom:1px solid var(--line)}
 .bl-dh{font-weight:800;margin:4px 0 8px}
 @media(max-width:800px){.bl-pv{flex-direction:column}.bl-dat{width:auto;border-left:0;border-top:1px solid var(--line)}}
+.bm-mul{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap}.bm-mul.on{background:#A43BD6;border-color:#A43BD6;color:#fff}
+.bm-ns{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:9px;background:#A43BD6;color:#fff;font:700 11px 'Open Sans',sans-serif;vertical-align:top}
+.bm-mbar{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:12px;background:#F7EEFC;border:2px solid #A43BD6;font-size:15px}.bm-mbar span{flex:1}
+.bm-mx{height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--green);color:#fff;font-weight:800;font-size:16px}.bm-mz{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font-weight:700}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -1680,7 +1684,7 @@ async function start3d() {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
       const r = cv.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
-      if (BLMODE) { blTap(ray); return; }   // DEMO: beamline tab
+      if (BLMODE) { blTap(ray, e); return; }   // DEMO: beamline tab
       const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
       if (hit) { const id = hit.object.userData.id, ii = hit.instanceId ?? null;
         if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); return; }   // another one of the same row
@@ -2035,7 +2039,7 @@ $("#hm").addEventListener("change", (e) => { if (e.target.id !== "hmr") return; 
 $("#hmb").onclick = () => homeOpen();
 function demoReady() { if (PENDJ && JOB && PENDJ === JOB.job) { PENDJ = null; jobOpen(); } else homeOpen(); }
 // ---------- DEMO: the beamline tab = the same screen as the 3D, showing only cutting: the job's 3D painted by cut / to cut, and the list of sections to cut ----------
-let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false}, SOV = new Map(); let BLMAP = new Map(), BLMAT = null;
+let BLMODE = false; const BLS = {sel: null, one: null, q: "", st: "t", open: new Set(), scroll: false, multi: false, ms: new Map(), spm: null}, SOV = new Map(); let BLMAIN = new Set(); let BLMAP = new Map(), BLMAT = null;
 function blMat() { if (!BLMAT && THREE) BLMAT = {todo: new THREE.MeshLambertMaterial({color: 0x8F948D}), part: new THREE.MeshLambertMaterial({color: 0x9CC7F5}), cut: new THREE.MeshLambertMaterial({color: 0x2F7FE0})}; return BLMAT; }
 function blPaint1(me, icOff) {                                 // one mark in the 3D: only its beamline steel, grey = to cut, blue = cut; the rest of the shed see-through
   const l = me.userData, info = BLMAP.get(l.id), Bm = blMat(), br = l.m.br || []; icOff(me);
@@ -2046,18 +2050,25 @@ function blPaint1(me, icOff) {                                 // one mark in th
   else if (part) { overlay(me, null); blInstOv(me, null); const S = new Set(blCutArr(l, c)), C = new THREE.Color(); for (let j = 0; j < me.count; j++) me.setColorAt(j, C.setHex(S.has(j) ? 0x2F7FE0 : 0x8F948D)); me.instanceColor.needsUpdate = true; me.userData._ic = true; me.material = Bm.inst || (Bm.inst = new THREE.MeshLambertMaterial({color: 0xffffff})); }
   else if (br.length) { blInstOv(me, null); overlay(me, key, br, mt); me.material = MAT.ghost; } else { blInstOv(me, null); overlay(me, null); me.material = mt; }
   const pp = (l.m.pp || {})[BLS.sel], one = BLS.one && BLS.one.id === l.id ? BLS.one.ii : null;
-  blSelOv(me, BLS.sel && info.pms.has(BLS.sel) && (!BLS.one || one != null) ? (pp || br) : null, one); }
-function blSelOv(me, r, ii) {                                  // the picked part lit in purple: every copy, or only the one tapped
-  const key = r ? r.join(",") + "|" + ii : null, o = SOV.get(me);
-  if (o && o.userData.k === key && o.parent === scene) return;
-  if (o) { o.parent && o.parent.remove(o); o.geometry.dispose(); SOV.delete(me); }
+  let spec = null;
+  if (BLS.multi) { const by = new Map();
+    for (const v of BLS.ms.values()) { if (!info.pms.has(v.pm)) continue; if (v.fit != null) { by.set(v.pm, null); continue; } if (v.id !== l.id || by.get(v.pm) === null) continue; if (!by.has(v.pm)) by.set(v.pm, []); by.get(v.pm).push(v.ii); }
+    spec = [...by].map(([pm, ii]) => ({r: (l.m.pp || {})[pm] || br, ii})); }
+  else if (BLS.sel && info.pms.has(BLS.sel) && (!BLS.one || one != null)) spec = [{r: pp || br, ii: one == null ? null : [one]}];
+  blSelOv(me, spec && spec.length ? spec : null); }
+function blSelOv(me, spec) {                                   // the picked parts lit in purple: [{r: faces, ii: copies or null = every copy}]
+  const key = spec ? JSON.stringify(spec) : null, o = SOV.get(me);
+  if (o && o.k === key && o.m.every((x) => x.parent === scene)) return;
+  if (o) { for (const x of o.m) { x.parent && x.parent.remove(x); x.geometry.dispose(); } SOV.delete(me); }
   if (!key || !scene) return;
-  const ix = me.geometry.index.array, out = []; for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]);
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
   if (!BLMAT.sel) { BLMAT.sel = MAT.hit.clone(); BLMAT.sel.polygonOffset = true; BLMAT.sel.polygonOffsetFactor = -3; }
-  const im = new THREE.InstancedMesh(g, BLMAT.sel, ii == null ? me.count : 1), mx = new THREE.Matrix4();
-  if (ii == null) im.instanceMatrix.copy(me.instanceMatrix); else { me.getMatrixAt(ii, mx); im.setMatrixAt(0, mx); }
-  im.computeBoundingSphere(); im.userData = {k: key}; im.renderOrder = 4; scene.add(im); SOV.set(me, im); }
+  const ms = [], ix = me.geometry.index.array, mx = new THREE.Matrix4();
+  for (const {r, ii} of spec) { const out = []; for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
+    const im = new THREE.InstancedMesh(g, BLMAT.sel, ii == null ? me.count : ii.length);
+    if (ii == null) im.instanceMatrix.copy(me.instanceMatrix); else ii.forEach((j, n) => { me.getMatrixAt(j, mx); im.setMatrixAt(n, mx); });
+    im.computeBoundingSphere(); im.renderOrder = 4; scene.add(im); ms.push(im); }
+  SOV.set(me, {k: key, m: ms}); }
 const BOV = new Map();
 function blInstOv(me, r, S) {                                  // the beamline steel of a mark, each copy grey (to cut) or blue (cut)
   const key = r ? r.join(",") + "|" + [...S].sort((a, b) => a - b).join(",") : null, o = BOV.get(me);
@@ -2086,8 +2097,9 @@ function blCutDemo(P, n) {                                     // "cut" that als
     let na = a.slice(); if (n > 0) { for (let i = 0; na.length < nc && i < l.q; i++) if (!na.includes(i)) na.push(i); left -= k; } else { na = na.slice(0, nc); left += k; }
     const r = cntRec(l, 3, nc, now); r.bi = na; ch.push([l.id, r]); }
   if (ch.length) put(ch, `${P.pm}: ${P.cut + n}/${P.need} ${t.blcutd}`); return true; }
-function blSelClear() { for (const M_ of [SOV, BOV]) { for (const o of M_.values()) { o.parent && o.parent.remove(o); o.geometry.dispose(); } M_.clear(); } }
-function blTap(ray) {                                          // a tap in the 3D: the beamline part under the finger, only that copy; tap it again or tap empty space = none
+function blSelClear() { for (const o of SOV.values()) for (const x of o.m) { x.parent && x.parent.remove(x); x.geometry.dispose(); } SOV.clear();
+  for (const o of BOV.values()) { o.parent && o.parent.remove(o); o.geometry.dispose(); } BOV.clear(); }
+function blTap(ray, e) {                                          // a tap in the 3D: the beamline part under the finger, only that copy; tap it again or tap empty space = none
   const ok = objs.filter((o) => BLMAP.has(o.userData.id) && inSec(o.userData));
   for (const h of ray.intersectObjects(ok, false)) {
     const l = h.object.userData, info = BLMAP.get(l.id), f = h.faceIndex * 3, pp = l.m.pp || {};
@@ -2095,24 +2107,50 @@ function blTap(ray) {                                          // a tap in the 3
     if (!pm && !Object.keys(pp).length) pm = [...info.pms][0];
     if (!pm || !info.pms.has(pm)) continue;                   // a plate or a C-section of the mark: look behind it
     const ii = h.instanceId ?? null;
+    if (BLS.multi || (e && (e.ctrlKey || e.metaKey || e.shiftKey))) {   // several: each tap adds or takes out one piece
+      if (!BLS.multi) { BLS.multi = true; BLS.ms.clear(); if (BLS.one) blMsAdd(BLS.one.id, BLS.one.ii, BLS.sel); BLS.sel = null; BLS.one = null; }
+      const k = l.id + "|" + ii + "|" + pm; if (BLS.ms.has(k)) BLS.ms.delete(k); else blMsAdd(l.id, ii, pm);
+      BLS.spm = pm; BLS.scroll = true; render(); return; }
     if (BLS.sel === pm && BLS.one && BLS.one.id === l.id && BLS.one.ii === ii) { BLS.sel = null; BLS.one = null; render(); return; }
     BLS.sel = pm; BLS.one = {id: l.id, ii}; BLS.scroll = true;
     if (BLS.q && !pm.toLowerCase().includes(BLS.q.trim().toLowerCase())) BLS.q = "";
     render(); return; }
-  if (BLS.sel) { BLS.sel = null; BLS.one = null; render(); } }
+  if (!BLS.multi && BLS.sel) { BLS.sel = null; BLS.one = null; render(); } }
+function blFly(pm) {                                          // pick a part from the list and fly to it (all its copies in the section shown)
+  const ids = LN.filter((l) => inSec(l) && (BLMAP.get(l.id) || {pms: new Set()}).pms.has(pm)).map((l) => l.id);
+  BLS.sel = pm; BLS.one = null; sel = null; render(); if (ids.length === 1) flyTo(ids[0]); else if (ids.length) flyToMany(ids); }
+function blMsAdd(id, ii, pm) {                                 // one piece into the selection (not if that copy is already cut)
+  const l = LN.find((x) => x.id === id); if (!l || ii == null) return;
+  if (BLMAIN.has(pm) && blCutArr(l, Math.min(l.q, cntOf(l)[3] || 0)).includes(ii)) return;
+  BLS.ms.set(id + "|" + ii + "|" + pm, {pm, id, ii}); }
+function blMsN(pm) { let n = 0; for (const v of BLS.ms.values()) if (v.pm === pm) n += v.fit != null ? v.fit : 1; return n; }
+function blMsRow(P) {                                          // a row tapped with "several" on: all its pieces still to cut in or out
+  if (blMsN(P.pm)) { for (const [k, v] of BLS.ms) if (v.pm === P.pm) BLS.ms.delete(k); return; }
+  if (!P.main) { const n = P.need - P.cut; if (n > 0) BLS.ms.set("F|" + P.pm, {pm: P.pm, fit: n}); return; }
+  for (const l of P.lines) { if (!inSec(l)) continue; const a = blCutArr(l, Math.min(l.q, cntOf(l)[3] || 0)); for (let i = 0; i < l.q; i++) if (!a.includes(i)) BLS.ms.set(l.id + "|" + i + "|" + P.pm, {pm: P.pm, id: l.id, ii: i}); } }
+function blCutMany() {                                         // cut every selected piece at once
+  if (!canWrite || !BLS.ms.size) return; const now = new Date().toISOString(), t = T[L], byL = new Map(), fit = new Map(); let N = 0;
+  for (const v of BLS.ms.values()) { if (v.fit != null) { fit.set(v.pm, (fit.get(v.pm) || 0) + v.fit); continue; }
+    if (BLMAIN.has(v.pm)) { if (!byL.has(v.id)) byL.set(v.id, []); byL.get(v.id).push(v.ii); } else fit.set(v.pm, (fit.get(v.pm) || 0) + 1); }
+  const ch = [];
+  for (const [id, iis] of byL) { const l = LN.find((x) => x.id === id); if (!l) continue; const c3 = Math.min(l.q, cntOf(l)[3] || 0), a = blCutArr(l, c3);
+    for (const i of iis) if (!a.includes(i) && a.length < l.q) a.push(i); if (a.length === c3) continue; N += a.length - c3; const r = cntRec(l, 3, a.length, now); r.bi = a; ch.push([l.id, r]); }
+  const ps = blParts(); for (const [pm, n] of fit) { const P = ps.find((p) => p.pm === pm); if (!P) continue; const c = Math.max(0, Math.min(P.need, P.cut + n)); N += c - P.cut; if (c !== P.cut) ch.push(["N__" + pm, {cut: c, by: me(), at: now}]); }
+  BLS.ms.clear(); if (ch.length) put(ch, `${N} ${t.blcutd}`); else render(); }
 function blList() {                                           // like the 3D screen: progress, step boxes that filter, find, sections, one closed group per profile
   const t = T[L], es = L === "es"; BLSEC = SEC; const ps = blParts(), q = BLS.q.trim().toLowerCase();
   const PMS = new Set(ps.map((p) => p.pm)); BLMAP = new Map();
   for (const l of LN) { const k = (l.m.kit || []).map((x) => x[0]).filter((pm) => PMS.has(pm)); if (k.length) BLMAP.set(l.id, {pms: new Set(k), main: PMS.has(l.mark) || PMS.has(((l.m.kit || [])[0] || [])[0])}); }
   const left = ps.reduce((a, p) => a + Math.max(0, p.need - p.cut), 0), done = ps.reduce((a, p) => a + Math.min(p.need, p.cut), 0), tot = left + done;
   const fit = (p) => !BLS.st || (BLS.st === "t" ? p.cut < p.need : p.cut > 0);
-  const show = ps.filter((p) => (fit(p) || p.pm === BLS.sel) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
-  const selP = ps.find((p) => p.pm === BLS.sel); if (selP && BLS.scroll) BLS.open.add(selP.pf);
+  const show = ps.filter((p) => (fit(p) || p.pm === BLS.sel || (BLS.multi && blMsN(p.pm))) && (!q || p.pm.toLowerCase().includes(q) || p.pf.toLowerCase().includes(q) || [...p.asm.keys()].some((a) => a.toLowerCase().includes(q))));
+  BLMAIN = new Set(ps.filter((p) => p.main).map((p) => p.pm));
+  const selP = ps.find((p) => p.pm === (BLS.multi ? BLS.spm : BLS.sel)); if (selP && BLS.scroll) BLS.open.add(selP.pf);
   const chip = (k, c, lb, n) => `<button class="lg${BLS.st === k ? " on" : BLS.st ? " off" : ""}" data-bmst="${k}"><i style="background:${c}"></i>${lb}<b>${n}</b></button>`;
   const secs = M.sections.length > 1 ? `<select id="bmsec">${[["", t.allsec], ...M.sections.map((x) => [x, x])].map(([v, lb]) => `<option value="${esc(v)}"${v === SEC ? " selected" : ""}>${esc(lb)}</option>`).join("")}</select>` : "";
   let h = `<div class="bm-head"><div class="bm-prog"><i style="width:${tot ? (100 * done / tot).toFixed(1) : 0}%"></i></div>
     <div class="steps bm-st">${chip("t", "#8F948D", es ? "Por cortar" : "To cut", left)}${chip("c", "#2F7FE0", es ? "Cortadas" : "Cut", done)}</div>
-    <div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}</div></div>`;
+    <div class="bm-top"><input id="bmq" type="search" placeholder="${esc(t.blfind)}" value="${esc(BLS.q)}">${secs}${canWrite ? `<button class="bm-mul${BLS.multi ? " on" : ""}" data-bmm="1" title="${es ? "Seleccionar varias (o Ctrl + clic en el 3D)" : "Select several (or Ctrl + click in the 3D)"}">☑ ${es ? "Varias" : "Several"}</button>` : ""}</div></div>`;
   const pfs = [...new Set(show.map((p) => p.pf))], many = q || pfs.length === 1;
   for (const pf of pfs) {
     const g = show.filter((x) => x.pf === pf), all = ps.filter((x) => x.pf === pf), op = many || BLS.open.has(pf);
@@ -2120,27 +2158,33 @@ function blList() {                                           // like the 3D scr
     h += `<h2 class="gh bm-gh${op ? " op" : ""}" data-bmg="${esc(pf)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(pf)} · ${gc}/${gn}</span></h2>`;
     if (!op) continue;
     for (const p of g) {
-      const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), on = p.pm === BLS.sel;
-      h += `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
+      const ok = p.cut >= p.need, a = [...p.asm.keys()].find((k) => dwgOf(k)), nsel = BLS.multi ? blMsN(p.pm) : 0, on = BLS.multi ? nsel > 0 : p.pm === BLS.sel;
+      h += `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}" data-bmp="${esc(p.pm)}"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b><span class="bm-l">${(p.len / 1000).toFixed(3)} m${p.main ? "" : `<br><small>${esc(t.blfit)}</small>`}</span><span class="bm-w">${p.warn.filter((x) => x !== "nonc").length ? `<i class="blw" title="${esc(p.warn.filter((x) => x !== "nonc").map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}</span>
       <span class="bm-bx"><span class="t" title="${es ? "Por cortar" : "To cut"}">${Math.max(0, p.need - p.cut)}</span><span class="c" title="${es ? "Cortadas" : "Cut"}">${p.cut}</span></span>
       <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}<button data-bmf="${esc(p.pm)}" title="3D">◎</button>${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}</span>
       ${!ok && canWrite ? `<button class="bm-ok" data-bmc="${esc(p.pm)}" title="${esc(t.blcut1)}">✓</button>` : `<span class="bm-done">${ok ? "✓" : ""}</span>`}</div>`; } }
   if (!show.length) h += `<div class="blempty">${esc(BLS.st === "t" ? t.blalldone : t.blnone)}</div>`;
+  if (BLS.multi) { const n = [...BLS.ms.values()].reduce((x, v) => x + (v.fit != null ? v.fit : 1), 0);
+    h += `<div class="bm-mbar"><span>${n ? `<b>${n}</b> ${es ? "seleccionadas" : "selected"}` : (es ? "Tocá piezas en el 3D o filas de la lista" : "Tap pieces in the 3D or rows in the list")}</span>${n ? `<button class="bm-mz" data-bmz="1">${es ? "Limpiar" : "Clear"}</button><button class="bm-mx" data-bmx="1">✓ ${es ? "Cortar" : "Cut"} ${n}</button>` : ""}<button class="bm-mz" data-bmm="1">✕</button></div>`; }
   $("#rows").innerHTML = h;
-  if (BLS.scroll) { BLS.scroll = false; const r = $("#rows .bm-r.on"); let sc = r && r.parentElement;   // only the list moves, never the page
+  if (BLS.scroll) { BLS.scroll = false; const r = BLS.multi && BLS.spm ? $(`#rows .bm-r[data-bmp="${CSS.escape(BLS.spm)}"]`) : $("#rows .bm-r.on"); let sc = r && r.parentElement;   // only the list moves, never the page
     while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
     if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }
   const qi = $("#bmq"); if (BLS.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); BLS.focusQ = false; } }
 function blSkip(l) { return /hand ?rail|top rail/i.test(l.m.group || "") || /^HR\//i.test(l.mark); }   // handrails: bought and made in the workshop, not cut on the beamline
-$("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmst],[data-bmg],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
-  const P = (pm) => blParts().find((p) => p.pm === pm);
+$("#rows").addEventListener("click", (e) => { if (!BLMODE) return; const b = e.target.closest("[data-bmm],[data-bmx],[data-bmz],[data-bmst],[data-bmg],[data-bmd],[data-bmf],[data-bmn],[data-bmc],[data-bmp]"); if (!b) return; e.stopPropagation();
+  const P = (pm) => blParts().find((p) => p.pm === pm), P_ = P;
+  if (b.dataset.bmm) { BLS.multi = !BLS.multi; BLS.ms.clear(); BLS.sel = null; BLS.one = null; render(); return; }
+  if (b.dataset.bmx) { blCutMany(); return; }
+  if (b.dataset.bmz) { BLS.ms.clear(); render(); return; }
   if (b.dataset.bmst) { BLS.st = BLS.st === b.dataset.bmst ? null : b.dataset.bmst; render(); return; }
   if (b.dataset.bmg) { const g = b.dataset.bmg; BLS.open.has(g) ? BLS.open.delete(g) : BLS.open.add(g); render(); return; }
   if (b.dataset.bmd) { openDwg(b.dataset.bmd); return; }
-  if (b.dataset.bmf) { const pm = b.dataset.bmf, ids = LN.filter((l) => inSec(l) && (BLMAP.get(l.id) || {pms: new Set()}).pms.has(pm)).map((l) => l.id); BLS.sel = pm; BLS.one = null; sel = null; render(); if (ids.length === 1) flyTo(ids[0]); else if (ids.length) flyToMany(ids); return; }
+  if (b.dataset.bmf) { blFly(b.dataset.bmf); return; }
   if (b.dataset.bmn) { BL = {sel: b.dataset.bmn, all: false, q: "", n: 1, follow: false, pos: 0, play: false, sim: true, pv: true, dat: false}; BLSEC = SEC; const m = $("#blm"); m.hidden = false; document.body.classList.add("bling"); blRender(); return; }
   if (b.dataset.bmc) { const p = P(b.dataset.bmc); if (p && canWrite) blCut(p, 1); return; }
-  if (b.dataset.bmp) { BLS.sel = BLS.sel === b.dataset.bmp && !BLS.one ? null : b.dataset.bmp; BLS.one = null; sel = null; render(); } }, true);
+  if (b.dataset.bmp && BLS.multi) { const P = P_(b.dataset.bmp); if (P) blMsRow(P); render(); return; }
+  if (b.dataset.bmp) blFly(b.dataset.bmp); }, true);   // like the 3D screen: a row picked = lit and the view goes to it
 $("#rows").addEventListener("change", (e) => { if (BLMODE && e.target.id === "bmsec") { const x = $("#sec"); x.value = e.target.value; x.dispatchEvent(new Event("change")); } });
 $("#rows").addEventListener("input", (e) => { if (BLMODE && e.target.id === "bmq") { BLS.q = e.target.value; BLS.focusQ = true; render(); } });
 async function refresh() {                                 // other people's changes
