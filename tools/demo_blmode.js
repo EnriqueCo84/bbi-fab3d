@@ -567,7 +567,7 @@ async function dwgPages(mark, d, pages) {                       // a drawing, on
 // ---------- the saw cuts up to 45 deg: pieces with a steeper end are cut straight and finished in the workshop ----------
 function pmAng(pm) { const a = (ncOf(pm) || {}).ang; return a ? Math.max(...a.map(Math.abs)) : 0; }
 function angTag(pm) { const a = pmAng(pm); if (a <= 45) return ""; const es = L === "es";
-  return ` <span class="angt" title="${esc(es ? `Corte a ${Math.round(a)}°: la sierra llega a 45°. Cortar recto y terminar el corte en el workshop` : `${Math.round(a)}° cut: the saw goes to 45°. Cut it straight, the workshop finishes the cut`)}">⚠ ${Math.round(a)}° ${es ? "cortar recto" : "cut straight"}</span>`; }
+  return ` <span class="angt" title="${esc(es ? `Corte a ${Math.round(a)}° (la sierra llega a 45°)` : `${Math.round(a)}° cut (the saw goes to 45°)`)}">⚠ ${Math.round(a)}°</span>`; }
 // ---------- a note on a beamline piece (e.g. "cut straight, 53 deg still to do"): shown on its row and on its assemblies ----------
 const NOTEK = "X__note"; let NOTEE = null;
 const pmNote = (pm) => (st[NOTEK] || {})[pm] || null;
@@ -579,18 +579,27 @@ function noteModal() { const m = $("#kitm"), es = L === "es";
   m.innerHTML = `<div class="kbox kq"><button class="kx" data-nx="1" aria-label="Close">×</button><div class="kh">🗒 ${esc(NOTEE)}</div>
     ${n ? `<div class="nl">${esc(n.by || "")} · ${esc(when(n.at))}</div>` : ""}
     <textarea id="notet" rows="3" maxlength="200" placeholder="${esc(es ? "Ej: cortada recta, falta el corte a 53°" : "E.g. cut straight, 53° cut still to do")}">${esc(n ? n.t : "")}</textarea>
+    <div class="ntag" id="ntag2"></div><div class="nl">${esc(es ? "Con @nombre avisás a alguien. La nota va también a la campana de los conjuntos donde va la pieza." : "Type @name to tag someone. The note also goes to the bell of the assemblies the piece goes in.")}</div>
     <div class="nbtn">${n ? `<button data-ndel="1">${esc(es ? "Borrar" : "Delete")}</button>` : ""}<button data-nok="1" class="go">${esc(es ? "Guardar" : "Save")}</button></div></div>`;
-  setTimeout(() => { const ta = $("#notet"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 30);
-  m.onclick = (e) => { const b = e.target.closest("[data-nx],[data-ndel],[data-nok]");
+  setTimeout(() => { const ta = $("#notet"); if (!ta) return; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    ta.oninput = () => { const mt = /@([^\s@]*)$/.exec(ta.value.slice(0, ta.selectionStart)), box = $("#ntag2"); if (!box) return;   // @: who to tag
+      box.innerHTML = mt ? people().filter((p) => p.toLowerCase().includes(mt[1].toLowerCase())).slice(0, 8).map((p) => `<button data-ntg="${esc(p)}">@${esc(p)}</button>`).join("") : ""; }; }, 30);
+  m.onclick = (e) => { const g = e.target.closest("[data-ntg]");
+    if (g) { const ta = $("#notet"); ta.value = ta.value.replace(/@[^\s@]*$/, "@" + g.dataset.ntg + " "); $("#ntag2").innerHTML = ""; ta.focus(); return; }
+    const b = e.target.closest("[data-nx],[data-ndel],[data-nok]");
     if (e.target === m || (b && b.dataset.nx)) { NOTEE = null; noteModal(); return; } if (!b || !canWrite) return;
     const pm = NOTEE, v = {...(st[NOTEK] || {})}, txt = ($("#notet").value || "").trim();
-    if (b.dataset.ndel || !txt) delete v[pm]; else v[pm] = {t: txt, by: me(), at: new Date().toISOString()};
-    NOTEE = null; noteModal(); put([[NOTEK, v]], `${pm}: ${b.dataset.ndel || !txt ? (es ? "nota borrada" : "note deleted") : (es ? "nota guardada" : "note saved")}`); }; }
+    const now = new Date().toISOString(), ch = [[NOTEK, v]];
+    if (b.dataset.ndel || !txt) delete v[pm]; else { v[pm] = {t: txt, by: me(), at: now};
+      const tg = tagsOf(txt);                                    // the note goes to the bell of each assembly with this piece (the workshop sees it)
+      for (const l of LN) { if (!(l.m.kit || []).some((it) => it[0] === pm)) continue; const k = NK(l), o = st[k], base = {sec: l.sec, mark: l.mark};
+        if (ch.some((c) => c[0] === k)) continue; ch.push([k, {...(o || base), ...base, log: [...logOf(o), {k: "msg", by: me(), at: now, txt: `🗒 ${pm}: ${txt}`, tags: tg}]}]); } }
+    NOTEE = null; noteModal(); put(ch, `${pm}: ${b.dataset.ndel || !txt ? (es ? "nota borrada" : "note deleted") : (es ? "nota guardada" : "note saved")}`); }; }
 document.addEventListener("click", (e) => { const b = e.target.closest("#rows [data-bmnote]"); if (!b) return; e.stopPropagation(); e.preventDefault();
   if (!canWrite) { const n = pmNote(b.dataset.bmnote); if (n) toast(n.t); return; } NOTEE = b.dataset.bmnote; noteModal(); }, true);
 function lineNotes(l) {                                         // Assemblies: the notes and steep cuts of the beamline pieces of this assembly
   const es = L === "es", out = [];
   for (const it of l.m.kit || []) { const pm = it[0], n = pmNote(pm), a = pmAng(pm);
-    if (a > 45) out.push(`<span class="angt" title="${esc(es ? `${pm} sale recta de la beamline (la sierra llega a 45°): terminar el corte a ${Math.round(a)}° en el workshop` : `${pm} comes straight from the beamline (the saw goes to 45°): finish the ${Math.round(a)}° cut in the workshop`)}">⚠ ${esc(pm)} ${Math.round(a)}° ${es ? "terminar corte" : "finish cut"}</span>`);
+    if (a > 45) out.push(`<span class="angt" title="${esc(es ? `${pm}: corte a ${Math.round(a)}° (la sierra llega a 45°)` : `${pm}: ${Math.round(a)}° cut (the saw goes to 45°)`)}">⚠ ${esc(pm)} ${Math.round(a)}°</span>`);
     if (n) out.push(`<span class="nnote">🗒 ${esc(pm)}: ${esc(n.t)}</span>`); }
   return out.length ? `<div class="lnotes">${[...new Set(out)].join("")}</div>` : ""; }

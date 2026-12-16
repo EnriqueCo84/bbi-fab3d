@@ -194,3 +194,4 @@ body.matmode #rows{padding-bottom:80px}
 .nnote{display:inline-block;padding:1px 7px;border-radius:8px;background:#F4ECFA;border:1px solid #C9A3E6;color:#6A2F96;font:700 11px 'Open Sans',sans-serif}
 #notet{width:100%;box-sizing:border-box;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:14px 'Open Sans',sans-serif;resize:vertical}
 .lnotes{max-width:calc(100% - 4px)}.lnotes>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntag{display:flex;flex-wrap:wrap;gap:4px}.ntag button{border:1px solid var(--line);border-radius:12px;background:#fff;padding:2px 8px;font:600 12px 'Open Sans',sans-serif;cursor:pointer}
