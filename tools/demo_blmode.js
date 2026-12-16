@@ -624,3 +624,43 @@ function blCutFit(P, n) { const now = new Date().toISOString(), t = T[L], k = "N
   if (c == null) c = Math.max(0, Math.min(P.need, P.cut + n));
   if (n < 0) { let s = 0; const cps = new Map(fitCopies(P.pm).map((x) => [x.id + "#" + x.j, x.n])); bi = bi.filter((x) => { s += cps.get(x) || 1; return s <= c; }); }
   put([[k, {...o, cut: c, bi, by: me(), at: now}]], `${P.pm}: ${c}/${P.need} ${t.blcutd}`); }
+
+// ---------- the view: Section 1 in front when it opens; the camera glides to where it goes; section names in the 3D ----------
+let VSIDE = null;
+function viewSide(list) {                                       // from which corner the shed is seen: the one Section 1 is on (Section 1 in front, the rest behind)
+  if (VSIDE && VSIDE.m === M) return VSIDE.d; let d = [-1.2, -1.35];
+  try { const s1 = (M.sections || [])[0], P = (im) => im.userData.inst || [];
+    if (s1 && M.sections.length > 1) { let ax = 0, ay = 0, an = 0, sx = 0, sy = 0, sn = 0;
+      for (const im of list) for (const t of P(im)) { ax += t[9]; ay += t[10]; an++; if (im.userData.sec === s1) { sx += t[9]; sy += t[10]; sn++; } }
+      if (an && sn) { const vx = sx / sn - ax / an, vy = sy / sn - ay / an;
+        const cs = [[-1.2, -1.35], [1.2, -1.35], [-1.2, 1.35], [1.2, 1.35]]; d = cs.reduce((b, c) => (c[0] * vx + c[1] * vy > b[0] * vx + b[1] * vy ? c : b), cs[0]); } } }
+  catch (e) {}
+  VSIDE = {m: M, d}; return d; }
+let CAMA = null;                                                // a camera move in progress {p0, t0, p1, t1, s}
+function camAnim(p0, t0, p1, t1) { if (!cam || !ctr) return; CAMA = {p0, t0, p1, t1, s: performance.now()}; cam.position.copy(p0); ctr.target.copy(t0); }
+function camStep() { if (!CAMA) return; const k = Math.min(1, (performance.now() - CAMA.s) / 850), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const t = CAMA.t0.clone().lerp(CAMA.t1, e), o0 = CAMA.p0.clone().sub(CAMA.t0), o1 = CAMA.p1.clone().sub(CAMA.t1), l = o0.length() + (o1.length() - o0.length()) * e;
+  const q = new THREE.Quaternion().setFromUnitVectors(o0.clone().normalize(), o1.clone().normalize()), qe = new THREE.Quaternion().slerp(q, e);   // turns round the shed, not through it
+  ctr.target.copy(t); cam.position.copy(t.clone().add(o0.normalize().applyQuaternion(qe).multiplyScalar(l)));
+  if (k >= 1) { cam.position.copy(CAMA.p1); ctr.target.copy(CAMA.t1); CAMA = null; } }
+function camWrap() {                                            // fitAll / flyTo / flyToMany glide instead of jumping (the first view of a job does not)
+  if (!cam || !ctr || fitAll._g) return; const g = (f) => { const w = (...a) => { const p0 = cam.position.clone(), t0 = ctr.target.clone(), n0 = CAMN;
+      CAMA = null; f(...a); const p1 = cam.position.clone(), t1 = ctr.target.clone(); if (!n0 || p0.distanceTo(p1) < 0.01) return; camAnim(p0, t0, p1, t1); }; w._g = true; return w; };
+  fitAll = g(fitAll); flyTo = g(flyTo); flyToMany = g(flyToMany);
+  if (ctr.addEventListener) ctr.addEventListener("start", () => { CAMA = null; }); }
+let CAMN = false; setTimeout(function cn() { if (cam && M) CAMN = true; else setTimeout(cn, 1500); }, 4000);   // after the first view: moves glide
+let SLAB = {m: null, c: []};
+function secLabels() {                                          // a small name tag at floor level in the middle of each section
+  let box = document.getElementById("seclab"); const secs = (M && M.sections) || [];
+  if (!M || !cam || secs.length < 2 || BLMODE && false) { if (box) box.hidden = true; return; }
+  if (!box) { box = document.createElement("div"); box.id = "seclab"; $("#v3").appendChild(box); }
+  if (SLAB.m !== M || SLAB.n !== objs.length) { const acc = new Map(); let zmin = Infinity;
+    for (const im of objs) { const s = im.userData.sec; if (!s) continue; const a = acc.get(s) || [0, 0, 0]; for (const t of im.userData.inst || []) { a[0] += t[9]; a[1] += t[10]; a[2]++; zmin = Math.min(zmin, t[11]); } acc.set(s, a); }
+    SLAB = {m: M, n: objs.length, c: secs.filter((s) => acc.get(s) && acc.get(s)[2]).map((s) => { const a = acc.get(s); return {s, v: new THREE.Vector3(a[0] / a[2], a[1] / a[2], isFinite(zmin) ? zmin : 0)}; })};
+    box.innerHTML = SLAB.c.map((x) => `<span data-sl="${esc(x.s)}">${esc(x.s)}</span>`).join(""); }
+  box.hidden = false; const r = $("#cv").getBoundingClientRect(), w = r.width, h = r.height;
+  SLAB.c.forEach((x, i) => { const el = box.children[i]; if (!el) return; const p = x.v.clone().project(cam);
+    const on = SEC === x.s, vis = p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
+    el.style.display = vis ? "" : "none"; if (!vis) return;
+    el.style.transform = `translate(${((p.x + 1) / 2 * w).toFixed(1)}px, ${((1 - p.y) / 2 * h).toFixed(1)}px) translate(-50%, -50%)`;
+    el.classList.toggle("on", on); el.classList.toggle("dim", !!SEC && !on); }); }

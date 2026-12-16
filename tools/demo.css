@@ -195,3 +195,7 @@ body.matmode #rows{padding-bottom:80px}
 #notet{width:100%;box-sizing:border-box;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:14px 'Open Sans',sans-serif;resize:vertical}
 .lnotes{max-width:calc(100% - 4px)}.lnotes>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ntag{display:flex;flex-wrap:wrap;gap:4px}.ntag button{border:1px solid var(--line);border-radius:12px;background:#fff;padding:2px 8px;font:600 12px 'Open Sans',sans-serif;cursor:pointer}
+/* section names in the 3D */
+#seclab{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#seclab span{position:absolute;left:0;top:0;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.82);color:#5C5C5B;font:700 11px Montserrat,'Segoe UI',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 3px #0002;transition:opacity .2s,background .2s}
+#seclab span.on{background:#19D42F;color:#fff}#seclab span.dim{opacity:.45}
