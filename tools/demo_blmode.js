@@ -18,9 +18,11 @@ function blPaint1(me, icOff) {                                 // one mark in th
   const fitPms = [...info.pms].filter((pm) => pm !== mainPm && PP[pm]);
   let fc; { let left = false, avl = false, any = false; for (const pm of fitPms) { const x = BLCUT.get(pm); if (!x) continue; any = true; if (x.need - x.cut > 0) { left = true; if (x.av > 0) avl = true; } }
     fc = !any ? undefined : left ? (avl ? (BLS.st === "tn" ? null : AV) : (BLS.st === "ta" ? null : TD)) : hc ? "G" : CU; }
-  const ff = fitPms.flatMap((pm) => PP[pm]);
+  const onlyCut = BLS.st === "c";                              // Cut filter: only what is cut, in blue
+  if (onlyCut) fc = fitPms.some((pm) => (BLCUT.get(pm) || {}).cut > 0) ? CU : null;
+  const ff = (onlyCut ? fitPms.filter((pm) => (BLCUT.get(pm) || {}).cut > 0) : fitPms).flatMap((pm) => PP[pm]);
   if (mf) { const S = new Set(blCutArr(l, c)); let av = blAvail().get(l.id) || 0; const cols = [];
-    for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? "G" : CU; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
+    for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? "G" : CU; else if (onlyCut) k = null; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
     overlay(me, fc != null && ff.length ? "blf" + fc : null, ff, fc != null ? mo(fc) : null);
     const same = cols.every((x) => x === cols[0]);
     if (same && cols[0] == null) blInstOv(me, null); else blInstOv(me, mf, cols);
