@@ -521,7 +521,7 @@ body.matmode #rows{padding-bottom:80px}
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v113</p></div></div>
+<div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v114</p></div></div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -815,7 +815,7 @@ function legend(t, n, cols, names, tot, lastI) {
   $("#bar").innerHTML = cols.map((c, i) => i ? `<i style="width:${tot ? 100 * n[i] / tot : 0}%;background:${c}"></i>` : "").join("");
   return names.map((s, i) => lgi("s" + i, `<i style="background:${cols[i]}"></i>`, s, n[i])).join("");
 }
-const VER = "v113";
+const VER = "v114";
 // ---------- a newer version published: a bar to update (and on its own when nothing is open) ----------
 let NEWV = "";
 async function checkVer() {
@@ -1455,7 +1455,7 @@ function overlay(me, pm, r, mat) {                          // pm: a key for wha
 }
 function paint() {
   if (!MAT) return;
-  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); BLAV = null; legend3d();   // DEMO
+  if (!BLMODE && (SOV.size || BOV.size)) blSelClear(); BLAV = null; FITC = null; legend3d();   // DEMO
   const sm = !SEC && sel && SELI == null ? (LN.find((x) => x.id === sel) || {}).mark : null;    // All sections: the same mark in every section lights up
   if (HLM) HLM.visible = false;
   const TC = new THREE.Color(), WH = new THREE.Color(0xffffff);
@@ -2244,14 +2244,14 @@ function blPaint1(me, icOff) {                                 // one mark in th
     fc = !any ? undefined : left ? (avl ? (BLS.st === "tn" ? null : AV) : (BLS.st === "ta" ? null : TD)) : hc ? "G" : CU; }
   const onlyCut = BLS.st === "c";                              // Cut filter: only what is cut, in blue
   if (onlyCut) fc = fitPms.some((pm) => (BLCUT.get(pm) || {}).cut > 0) ? CU : null;
-  const ff = (onlyCut ? fitPms.filter((pm) => (BLCUT.get(pm) || {}).cut > 0) : fitPms).flatMap((pm) => PP[pm]);
+  const fitG = [];                                               // each piece welded on it: per copy cut / to cut, like the main piece
+  for (const pm of fitPms) { const x = BLCUT.get(pm); if (!x) continue; const S = fitCut(pm).get(l.id) || new Set(), avl = x.av > 0;
+    const cols = []; for (let j = 0; j < n; j++) cols.push(S.has(j) ? (hc ? "G" : CU) : onlyCut ? null : avl ? (BLS.st === "tn" ? null : AV) : (BLS.st === "ta" ? null : TD));
+    if (cols.some((v) => v != null)) fitG.push({r: PP[pm], cols}); }
   if (mf) { const S = new Set(blCutArr(l, c)); let av = blAvail().get(l.id) || 0; const cols = [];
     for (let j = 0; j < n; j++) { let k; if (S.has(j)) k = hc ? "G" : CU; else if (onlyCut) k = null; else if (av > 0) { av--; k = BLS.st === "tn" ? null : AV; } else k = BLS.st === "ta" ? null : TD; cols.push(k); }
-    overlay(me, fc != null && ff.length ? "blf" + fc : null, ff, fc != null ? mo(fc) : null);
-    const same = cols.every((x) => x === cols[0]);
-    if (same && cols[0] == null) blInstOv(me, null); else blInstOv(me, mf, cols);
-    me.material = MAT.ghost; }
-  else if (ff.length) { blInstOv(me, null); overlay(me, fc != null ? "blf" + fc : null, ff, fc != null ? mo(fc) : null); me.material = MAT.ghost; }
+    overlay(me, null); blInstOv(me, mf, cols, fitG); me.material = MAT.ghost; }
+  else if (fitG.length) { overlay(me, null); blInstOv(me, fitG[0].r, fitG[0].cols, fitG.slice(1)); me.material = MAT.ghost; }
   else { blInstOv(me, null); overlay(me, null); me.material = fc != null ? mo(fc) : MAT.far; }
   const pp = (l.m.pp || {})[BLS.sel], one = BLS.one && BLS.one.id === l.id ? BLS.one.ii : null;
   let spec = null;
@@ -2274,19 +2274,20 @@ function blSelOv(me, spec) {                                   // the picked par
     im.computeBoundingSphere(); im.renderOrder = 4; scene.add(im); ms.push(im); }
   SOV.set(me, {k: key, m: ms}); }
 const BOV = new Map();
-function blInstOv(me, r, cols) {                               // the beamline steel of a mark, each copy in its own colour (null = not drawn); r: faces or null = the whole piece
-  const key = cols ? (r ? r.join(",") : "all") + "|" + cols.join(",") : null, o = BOV.get(me);
+function blInstOv(me, r, cols, more) {                         // the beamline steel of a mark, each copy in its own colour (null = not drawn, "G" = faint); r: faces or null = the whole piece; more: other pieces [{r, cols}]
+  const gs0 = cols ? [{r, cols}, ...(more || [])] : null, key = gs0 ? gs0.map((x) => (x.r ? x.r.join(",") : "all") + "|" + x.cols.join(",")).join(";") : null, o = BOV.get(me);
   if (o && o.userData.k === key && o.parent === scene) return;
-  if (o) { o.parent && o.parent.remove(o); o.geometry.dispose(); BOV.delete(me); }
+  if (o) { o.parent && o.parent.remove(o); o.traverse((x) => { if (x.geometry) x.geometry.dispose(); }); BOV.delete(me); }
   if (!key || !scene) return;
-  const ix = me.geometry.index.array; let out = [];
-  if (r) { for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]); } else out = ix;
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
-  const Bm = blMat(); Bm.inst = Bm.inst || new THREE.MeshLambertMaterial({color: 0xffffff});
-  const js = cols.map((c, j) => (c == null || c === "G" ? -1 : j)).filter((j) => j >= 0), gs = cols.map((c, j) => (c === "G" ? j : -1)).filter((j) => j >= 0), im = new THREE.InstancedMesh(g, Bm.inst, Math.max(1, js.length)), C = new THREE.Color(), mx = new THREE.Matrix4();
-  js.forEach((j, n) => { me.getMatrixAt(j, mx); im.setMatrixAt(n, mx); im.setColorAt(n, C.setHex(cols[j])); }); if (!js.length) im.count = 0;
-  if (gs.length) { const ig = new THREE.InstancedMesh(g, blGhost(), gs.length); gs.forEach((j, n) => { me.getMatrixAt(j, mx); ig.setMatrixAt(n, mx); }); ig.computeBoundingSphere(); ig.renderOrder = 3; im.add(ig); }   // cut copies: faint blue
-  im.computeBoundingSphere(); im.userData = {k: key}; im.renderOrder = 2; scene.add(im); BOV.set(me, im); }
+  const Bm = blMat(); Bm.inst = Bm.inst || new THREE.MeshLambertMaterial({color: 0xffffff}); const C = new THREE.Color(), mx = new THREE.Matrix4(), ix = me.geometry.index.array;
+  const one = (r, cols) => { let out = []; if (r) { for (let i = 0; i < r.length; i += 2) for (let k = r[i]; k < r[i] + r[i + 1]; k++) out.push(ix[k]); } else out = ix;
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", me.geometry.getAttribute("position")); g.setAttribute("normal", me.geometry.getAttribute("normal")); g.setIndex(new THREE.BufferAttribute(new Uint32Array(out), 1));
+    const js = cols.map((c, j) => (c == null || c === "G" ? -1 : j)).filter((j) => j >= 0), gs = cols.map((c, j) => (c === "G" ? j : -1)).filter((j) => j >= 0), im = new THREE.InstancedMesh(g, Bm.inst, Math.max(1, js.length));
+    js.forEach((j, n) => { me.getMatrixAt(j, mx); im.setMatrixAt(n, mx); im.setColorAt(n, C.setHex(cols[j])); }); if (!js.length) im.count = 0;
+    if (gs.length) { const ig = new THREE.InstancedMesh(g, blGhost(), gs.length); gs.forEach((j, n) => { me.getMatrixAt(j, mx); ig.setMatrixAt(n, mx); }); ig.computeBoundingSphere(); ig.renderOrder = 3; im.add(ig); }   // cut copies: faint blue
+    im.computeBoundingSphere(); im.renderOrder = 2; return im; };
+  const root = one(gs0[0].r, gs0[0].cols); for (const x of gs0.slice(1)) root.add(one(x.r, x.cols));
+  root.userData = {k: key}; scene.add(root); BOV.set(me, root); }
 let BLGH = null;
 function blGhost() { return BLGH || (BLGH = new THREE.MeshLambertMaterial({color: 0x7FB2E5, transparent: true, opacity: 0.22, depthWrite: false})); }
 let BLAV = null;
@@ -2302,7 +2303,8 @@ function blCutArr(l, c) {                                      // which copies o
   const a = [], seen = new Set(); for (const i of ((st[l.id] || {}).bi || [])) if (i >= 0 && i < l.q && !seen.has(i)) { seen.add(i); a.push(i); }
   a.length = Math.min(a.length, c); for (let i = 0; a.length < c && i < l.q; i++) if (!a.includes(i)) a.push(i); return a; }
 function blCutDemo(P, n) {                                     // "cut" that also keeps which piece: the one tapped in the 3D if there is one
-  if (!P.main) return false; const now = new Date().toISOString(), t = T[L], ch = []; let left = n;
+  if (!P.main) { blCutFit(P, n); return true; }
+  const now = new Date().toISOString(), t = T[L], ch = []; let left = n;
   if (n > 0 && BLS.one) { const l = P.lines.find((x) => x.id === BLS.one.id);
     if (l) { const c3 = Math.min(l.q, cntOf(l)[3] || 0), a = blCutArr(l, c3);
       if (c3 < l.q && !a.includes(BLS.one.ii)) { a.push(BLS.one.ii); const r = cntRec(l, 3, c3 + 1, now); r.bi = a; put([[l.id, r]], `${P.pm}: ${P.cut + 1}/${P.need} ${t.blcutd}`); }
@@ -2827,6 +2829,25 @@ function lineNotes(l) {                                         // Assemblies: t
     if (a > 45) out.push(`<span class="angt" title="${esc(es ? `${pm}: corte a ${Math.round(a)}° (la sierra llega a 45°)` : `${pm}: ${Math.round(a)}° cut (the saw goes to 45°)`)}">⚠ ${esc(pm)} ${Math.round(a)}°</span>`);
     if (n) out.push(`<span class="nnote">🗒 ${esc(pm)}: ${esc(n.t)}</span>`); }
   return out.length ? `<div class="lnotes">${[...new Set(out)].join("")}</div>` : ""; }
+
+// ---------- the pieces welded on an assembly (fittings): which copy is cut, like the main piece ----------
+let FITC = null;
+function fitCopies(pm) { const o = []; for (const l of LN) { const it = (l.m.kit || []).find((r) => r[0] === pm); if (!it) continue; for (let j = 0; j < l.q; j++) o.push({id: l.id, j, n: it[4] || 1}); } return o; }
+function fitCut(pm) {                                           // line id -> Set of the copies whose piece(s) are cut: the ones picked first, then in order
+  FITC = FITC || new Map(); if (FITC.has(pm)) return FITC.get(pm);
+  const r = st["N__" + pm] || {}, cps = fitCopies(pm), by = new Map(cps.map((c) => [c.id + "#" + c.j, c])), seen = new Set(), ord = [];
+  for (const k of r.bi || []) if (by.has(k) && !seen.has(k)) { seen.add(k); ord.push(by.get(k)); }
+  for (const c of cps) { const k = c.id + "#" + c.j; if (!seen.has(k)) ord.push(c); }
+  let left = r.cut || 0; const out = new Map();
+  for (const c of ord) { if (left < c.n) break; left -= c.n; if (!out.has(c.id)) out.set(c.id, new Set()); out.get(c.id).add(c.j); }
+  FITC.set(pm, out); return out; }
+function blCutFit(P, n) { const now = new Date().toISOString(), t = T[L], k = "N__" + P.pm, o = st[k] || {}; let bi = (o.bi || []).slice(), c;
+  if (n > 0 && BLS.one && BLS.sel === P.pm) { const l = LN.find((x) => x.id === BLS.one.id), it = l && (l.m.kit || []).find((r) => r[0] === P.pm);
+    if (l && it) { const key = l.id + "#" + BLS.one.ii; if ((fitCut(P.pm).get(l.id) || new Set()).has(BLS.one.ii)) return;   // that one is already cut
+      bi = bi.filter((x) => x !== key); bi.push(key); c = Math.min(P.need, P.cut + (it[4] || 1)); } }
+  if (c == null) c = Math.max(0, Math.min(P.need, P.cut + n));
+  if (n < 0) { let s = 0; const cps = new Map(fitCopies(P.pm).map((x) => [x.id + "#" + x.j, x.n])); bi = bi.filter((x) => { s += cps.get(x) || 1; return s <= c; }); }
+  put([[k, {...o, cut: c, bi, by: me(), at: now}]], `${P.pm}: ${c}/${P.need} ${t.blcutd}`); }
 async function refresh() {                                 // other people's changes
   if (!JOB || !M || document.hidden) return;
   try { await pull(); if (offline) { offline = false; note(""); } render(); if (BL) blRender(); } catch (e) { offline = true; note(T[L].offline); }
