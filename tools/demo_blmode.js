@@ -515,7 +515,7 @@ function foundBtns(mark) { const es = L === "es";                // on the "foun
   return `<span class="fbt">${dwgOf(mark) ? `<button data-fdwg="${esc(mark)}" title="${es ? "Plano" : "Drawing"}">${DOC}</button>` : ""}<button data-ffly="1" title="${es ? "Ver en el 3D" : "Show in the 3D"}">◎</button></span>`; }
 document.addEventListener("click", (e) => { const b = e.target.closest(".found [data-fdwg],.found [data-ffly]"); if (!b) return; e.stopPropagation();
   if (b.dataset.fdwg) { const d = dwgOf(b.dataset.fdwg); if (!d) return; const p = d.k && d.k.length === d.p.length ? d.p.filter((_, i) => d.k[i] === "d") : [];
-    pdfView(b.dataset.fdwg, null, p.length ? p : d.p); return; }
+    dwgPages(b.dataset.fdwg, d, p.length ? p : d.p); return; }
   const hs = hlInSec(); if (hs.length === 1) flyTo(hs[0]); else if (hs.length) flyToMany(hs); }, true);
 
 // ---------- a plate's own steps (this job): Cut / Folded / Galv-paint / Done, picked by hand ----------
@@ -558,3 +558,8 @@ document.addEventListener("click", (e) => { const b = e.target.closest("#rows [d
   if (b.dataset.plbo) { PLBO = !PLBO; render(); return; } if (!canWrite) return;
   const mk = b.dataset.plbuy, o = buyv(), pl = (o.plates || []).slice(), on = pl.includes(mk), es = L === "es";
   put([[BUYK, {...o, plates: on ? pl.filter((x) => x !== mk) : [...pl, mk]}]], `${mk}: ${on ? (es ? "se corta acá" : "cut here") : (es ? "comprada" : "bought")}`); }, true);
+
+async function dwgPages(mark, d, pages) {                       // a drawing, only these sheets (loads the book like openDwg)
+  pdfView(mark, null, pages);
+  try { if (!BOOKS[d.b]) BOOKS[d.b] = await (await G(fileUrl(d.b), {}, true)).arrayBuffer(); if (PV && PV.mark === mark) pdfView(mark, BOOKS[d.b], pages); }
+  catch (e) { pdfClose(); toast(T[L].nodwg); } }
