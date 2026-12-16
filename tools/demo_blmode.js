@@ -170,8 +170,8 @@ function blList() {                                           // like the 3D scr
       : `<button class="bm-cut off" data-bmc="${esc(p.pm)}" title="${es ? "Primero elegí la pieza" : "Pick the piece first"}">${SAW}<span>${es ? "Cortar" : "Cut"}</span></button>`;
     return `<div class="bm-r${on ? " on" : ""}${ok ? " ok" : ""}${fresh ? " fx-" + fx : ""}" data-bmp="${esc(p.pm)}">
       <span class="bm-mk"><b>${esc(p.pm)}${nsel ? `<sup class="bm-ns">${nsel}</sup>` : ""}</b>${caseDup(p.pm)}</span>
-      <span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm${bad.length ? ` <i class="blw" title="${esc(bad.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}<br><small>${esc(blWhere(p))}</small></span>
-      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}</span>
+      <span class="bm-l"><span class="bm-pfn">${esc(p.pf)}</span> · ${Math.round(p.len)} mm${bad.length ? ` <i class="blw" title="${esc(bad.map((x) => t["blw_" + x]).join(" · "))}">!</i>` : ""}${angTag(p.pm)}<br><small>${pmNote(p.pm) ? `<b class="bm-nt">🗒 ${esc(pmNote(p.pm).t)}</b> · ` : ""}${esc(blWhere(p))}</small></span>
+      <span class="bm-ic">${a ? `<button data-bmd="${esc(a)}" title="${esc(t.dwg)}">${DOC}</button>` : `<button disabled title="${esc(t.dwg)}">${DOC}</button>`}${p.nc ? `<button data-bmn="${esc(p.pm)}" title="NC">NC</button>` : `<button disabled title="NC">NC</button>`}${noteBtn(p.pm)}</span>
       <span class="bm-bx"><span class="n"><small>Total</small>${p.need}</span><span class="t${fresh && fx === "un" ? " bmpop" : ""}${left && p.av >= left ? " av" : left && p.av ? " avp" : ""}" style="--avp:${left ? (100 * p.av / left).toFixed(0) : 0}%" title="${left ? `${p.av} ${es ? "con material" : "with steel here"} · ${left - p.av} ${es ? "sin material" : "no steel yet"}` : ""}"><small>${es ? "Faltan" : "To cut"}</small>${left}</span><span class="c${fresh && fx === "cut" ? " bmpop" : ""}"><small>${es ? "Cortadas" : "Cut"}</small>${p.cut}</span>${fresh && BLS.fx.n ? `<i class="bm-plus ${fx}">${fx === "cut" ? "+" : "−"}${BLS.fx.n}</i>` : ""}</span>
       <span class="bm-act">${act}</span>
       <span class="bm-u">${p.cut && canWrite ? `<button class="bm-un" data-bmu="${esc(p.pm)}" title="${es ? "Deshacer un corte" : "Undo one cut"}">↶</button>` : ""}</span></div>`; };
@@ -563,3 +563,34 @@ async function dwgPages(mark, d, pages) {                       // a drawing, on
   pdfView(mark, null, pages);
   try { if (!BOOKS[d.b]) BOOKS[d.b] = await (await G(fileUrl(d.b), {}, true)).arrayBuffer(); if (PV && PV.mark === mark) pdfView(mark, BOOKS[d.b], pages); }
   catch (e) { pdfClose(); toast(T[L].nodwg); } }
+
+// ---------- the saw cuts up to 45 deg: pieces with a steeper end are cut straight and finished in the workshop ----------
+function pmAng(pm) { const a = (ncOf(pm) || {}).ang; return a ? Math.max(...a.map(Math.abs)) : 0; }
+function angTag(pm) { const a = pmAng(pm); if (a <= 45) return ""; const es = L === "es";
+  return ` <span class="angt" title="${esc(es ? `Corte a ${Math.round(a)}°: la sierra llega a 45°. Cortar recto y terminar el corte en el workshop` : `${Math.round(a)}° cut: the saw goes to 45°. Cut it straight, the workshop finishes the cut`)}">⚠ ${Math.round(a)}° ${es ? "cortar recto" : "cut straight"}</span>`; }
+// ---------- a note on a beamline piece (e.g. "cut straight, 53 deg still to do"): shown on its row and on its assemblies ----------
+const NOTEK = "X__note"; let NOTEE = null;
+const pmNote = (pm) => (st[NOTEK] || {})[pm] || null;
+function noteBtn(pm) { const n = pmNote(pm), es = L === "es";
+  return `<button class="bm-nb${n ? " on" : ""}" data-bmnote="${esc(pm)}" title="${esc(n ? n.t : (es ? "Agregar una nota" : "Add a note"))}">🗒</button>`; }
+function noteModal() { const m = $("#kitm"), es = L === "es";
+  if (!NOTEE) { if (m.dataset.note) { m.hidden = true; m.innerHTML = ""; m.dataset.note = ""; } return; }
+  const n = pmNote(NOTEE); m.hidden = false; m.dataset.note = "1"; m.dataset.key = "";
+  m.innerHTML = `<div class="kbox kq"><button class="kx" data-nx="1" aria-label="Close">×</button><div class="kh">🗒 ${esc(NOTEE)}</div>
+    ${n ? `<div class="nl">${esc(n.by || "")} · ${esc(when(n.at))}</div>` : ""}
+    <textarea id="notet" rows="3" maxlength="200" placeholder="${esc(es ? "Ej: cortada recta, falta el corte a 53°" : "E.g. cut straight, 53° cut still to do")}">${esc(n ? n.t : "")}</textarea>
+    <div class="nbtn">${n ? `<button data-ndel="1">${esc(es ? "Borrar" : "Delete")}</button>` : ""}<button data-nok="1" class="go">${esc(es ? "Guardar" : "Save")}</button></div></div>`;
+  setTimeout(() => { const ta = $("#notet"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 30);
+  m.onclick = (e) => { const b = e.target.closest("[data-nx],[data-ndel],[data-nok]");
+    if (e.target === m || (b && b.dataset.nx)) { NOTEE = null; noteModal(); return; } if (!b || !canWrite) return;
+    const pm = NOTEE, v = {...(st[NOTEK] || {})}, txt = ($("#notet").value || "").trim();
+    if (b.dataset.ndel || !txt) delete v[pm]; else v[pm] = {t: txt, by: me(), at: new Date().toISOString()};
+    NOTEE = null; noteModal(); put([[NOTEK, v]], `${pm}: ${b.dataset.ndel || !txt ? (es ? "nota borrada" : "note deleted") : (es ? "nota guardada" : "note saved")}`); }; }
+document.addEventListener("click", (e) => { const b = e.target.closest("#rows [data-bmnote]"); if (!b) return; e.stopPropagation(); e.preventDefault();
+  if (!canWrite) { const n = pmNote(b.dataset.bmnote); if (n) toast(n.t); return; } NOTEE = b.dataset.bmnote; noteModal(); }, true);
+function lineNotes(l) {                                         // Assemblies: the notes and steep cuts of the beamline pieces of this assembly
+  const es = L === "es", out = [];
+  for (const it of l.m.kit || []) { const pm = it[0], n = pmNote(pm), a = pmAng(pm);
+    if (a > 45) out.push(`<span class="angt" title="${esc(es ? `${pm} sale recta de la beamline (la sierra llega a 45°): terminar el corte a ${Math.round(a)}° en el workshop` : `${pm} comes straight from the beamline (the saw goes to 45°): finish the ${Math.round(a)}° cut in the workshop`)}">⚠ ${esc(pm)} ${Math.round(a)}° ${es ? "terminar corte" : "finish cut"}</span>`);
+    if (n) out.push(`<span class="nnote">🗒 ${esc(pm)}: ${esc(n.t)}</span>`); }
+  return out.length ? `<div class="lnotes">${[...new Set(out)].join("")}</div>` : ""; }

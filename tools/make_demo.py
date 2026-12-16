@@ -95,5 +95,6 @@ rep("const psteps = (p) => [1, 2, 3, 4].filter(", "const psteps = (p) => { const
 rep("${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)", "${plBuyBtn(E)}${plRtBtn(E)}${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)")
 rep('<div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\\d+\\s*/, ""))}${rec ?', '<div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\\d+\\s*/, ""))}${plNeed(E)}${rec ?')   # needed now, and for which assemblies
 rep('  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");', '  h += plBuyList();   // the plates bought\n  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");')
+rep(': ""}<div class="dt">${dinf(l.mark)[0] ?', ': ""}${lineNotes(l)}<div class="dt">${dinf(l.mark)[0] ?')   # notes and steep cuts of its beamline pieces
 out = root / ("index.html" if LIVE else "demo/index.html"); out.parent.mkdir(exist_ok=True); out.write_text(s, encoding="utf-8")
 print(out.relative_to(root), len(s) // 1024, "KB")

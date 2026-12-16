@@ -185,3 +185,12 @@ body.matmode #rows{padding-bottom:80px}
   .gh .gmv{width:30px;height:30px}.gh .gmv svg{width:16px;height:16px}
 }
 @container lst (max-width:440px){ .gh{flex-wrap:wrap;row-gap:6px}.gh>span{flex:1 1 calc(100% - 30px);white-space:normal}.gh .gpi:first-of-type{margin-left:24px}.gh :not(.gmv)+.gmv{margin-left:auto} }   /* very narrow: the name on its own line, counts and buttons under it */
+/* steep cuts + notes */
+.angt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#FFF1DC;border:1px solid #F0B35B;color:#9A5B00;font:700 11px 'Open Sans',sans-serif;white-space:nowrap;vertical-align:middle}
+.bm-r .bm-l{overflow:hidden}.bm-r .bm-l small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bm-nt{color:#7A3FB0}
+.bm-ic button.bm-nb{font-size:15px;opacity:.5}.bm-ic button.bm-nb.on{opacity:1;border-color:#A43BD6;box-shadow:0 0 0 1px #A43BD6}
+.bm-r{grid-template-columns:92px minmax(150px,1fr) 120px 222px 196px 40px}
+.lnotes{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.lnotes .angt{margin-left:0}
+.nnote{display:inline-block;padding:1px 7px;border-radius:8px;background:#F4ECFA;border:1px solid #C9A3E6;color:#6A2F96;font:700 11px 'Open Sans',sans-serif}
+#notet{width:100%;box-sizing:border-box;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:14px 'Open Sans',sans-serif;resize:vertical}
+.lnotes{max-width:calc(100% - 4px)}.lnotes>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
