@@ -199,3 +199,12 @@ body.matmode #rows{padding-bottom:80px}
 #seclab{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 #seclab span{position:absolute;left:0;top:0;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.82);color:#5C5C5B;font:700 11px Montserrat,'Segoe UI',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 1px 3px #0002;transition:opacity .2s,background .2s}
 #seclab span.on{background:#19D42F;color:#fff}#seclab span.dim{opacity:.45}
+/* plasma programs (.CNC) */
+.cncbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:8px 10px;border:1.5px dashed #C9CCC6;border-radius:10px;background:var(--card)}
+.cncbar button{font:700 13px Montserrat,'Segoe UI',sans-serif;background:var(--green,#19D42F);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+.cncbar span{color:var(--grey);font-size:13px}
+body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
+.cncb .cnf{font-size:13px;color:var(--grey);margin:2px 0}.cncb .cnf.again{color:#B25E09}.cncb .cnf small{margin-left:6px}
+.cncb .cnt{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.cncb .cnt th{text-align:left;background:#EAF7E3;padding:6px 8px;font:700 12px Montserrat,'Segoe UI',sans-serif}
+.cncb .cnt td{padding:6px 8px;border-bottom:1px solid #EEE}.cncb tr.ok td:first-child{border-left:4px solid #2F6FD6}.cncb tr.ov td:first-child{border-left:4px solid #D9534F}
+.cncb .cnov{color:#D9534F;font-weight:700;margin-left:6px}

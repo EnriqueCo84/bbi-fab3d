@@ -50,7 +50,7 @@ rep('<button data-m="mat"></button></div>', '<button data-m="mat"></button><butt
 rep('<div class="blm" id="blm" hidden></div>', '<div class="blm" id="blm" hidden></div><div class="hm" id="hm" hidden></div>')
 css = open(root / "tools" / "demo.css", encoding="utf-8").read()
 rep("</style>\n", css + "</style>\n")
-js = open(root / "tools" / "demo.js", encoding="utf-8").read() + open(root / "tools" / "demo_blmode.js", encoding="utf-8").read()
+js = open(root / "tools" / "demo.js", encoding="utf-8").read() + open(root / "tools" / "demo_blmode.js", encoding="utf-8").read() + open(root / "tools" / "demo_cnc.js", encoding="utf-8").read()
 rep("async function refresh() {", js + "async function refresh() {")
 # open the home screen once the job is loaded (instead of ?bl); closing the beamline goes home
 rep('  if (/[?&]bl\\b/.test(location.search)) { openBeam();', '  demoReady(); if (false) { openBeam();')
@@ -94,7 +94,7 @@ rep("  render(); if (sel) flyTo(sel); else fitAll(); };\n$(\"#pfl\")",
 rep("const psteps = (p) => [1, 2, 3, 4].filter(", "const psteps = (p) => { const o = (st[\"X__prt\"] || {})[p.mark]; return Array.isArray(o) && o.length ? o : psteps0(p); };   // a plate's own steps, picked by hand\nconst psteps0 = (p) => [1, 2, 3, 4].filter(")
 rep("${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)", "${plBuyBtn(E)}${plRtBtn(E)}${dwgBtn(E.mark)}</div>\n      <div class=\"dots\">${psteps(E)")
 rep('<div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\\d+\\s*/, ""))}${rec ?', '<div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\\d+\\s*/, ""))}${plNeed(E)}${rec ?')   # needed now, and for which assemblies
-rep('  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");', '  h += plBuyList();   // the plates bought\n  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");')
+rep('  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");', '  h = cncBar() + h; h += plBuyList();   // the plasma programs bar on top; the plates bought at the end\n  $("#rows").innerHTML = h || `<div class="empty">${esc(t.none)}</div>`;\n  const qi = $("#pqn");')
 rep(': ""}<div class="dt">${dinf(l.mark)[0] ?', ': ""}${lineNotes(l)}<div class="dt">${dinf(l.mark)[0] ?')   # notes and steep cuts of its beamline pieces
 
 # camera: Section 1 in front on opening, smooth moves, section labels in the 3D
