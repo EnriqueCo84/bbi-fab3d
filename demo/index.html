@@ -199,7 +199,7 @@ h2.gh .gmv{flex:none;width:34px;height:34px;border:1px solid var(--line);border-
 .flt{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
 .flt input{flex:1 1 100%;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
 .pall{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#F4F4F4;font-size:14px}.pall span{flex:1;min-width:200px}
-.pall button{height:38px;padding:0 16px;border:0;border-radius:19px;background:var(--c);color:#fff;font:700 14px Montserrat,'Segoe UI',sans-serif;cursor:pointer}.pall button.sure{background:#3a3a39}.pall button:disabled{opacity:.35;cursor:default}
+.pall button{height:38px;padding:0 16px;border:0;border-radius:19px;background:var(--c);color:#fff;font:700 14px Montserrat,'Segoe UI',sans-serif;cursor:pointer}.pall button.sure{background:#3a3a39}.pall button:disabled{opacity:.35;cursor:default}.pall button.pdone{background:#fff;color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
 #pfl[hidden]{display:none}#pfl{display:flex;gap:6px;flex:0 0 100%}#pfl select.on{border-color:var(--green);background:#EAF7E3;font-weight:700}
 .flt select{flex:1;min-width:0;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
 h2{font:700 14px Montserrat,'Segoe UI',sans-serif;margin:12px 12px 5px;display:flex;align-items:center;gap:8px;color:var(--char)}
@@ -537,7 +537,7 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 18/12 09:12 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 18/12 09:24 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -1091,7 +1091,7 @@ async function matCsv() {                                   // the list as an Ex
 // plates: counts per step (cut 50 of 78); with "All sections" one row per mark (the sections added up)
 const pcnt0 = (p) => { const r = st[p.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === PCOL.length) return r.cnt; const s = pstage0(p); return PCOL.map((_, i) => (i <= s ? p.q : 0)); };
 const pcnt = (p) => { const c = pcnt0(p).slice(), ps = psteps(p), lr = Math.max(...ps.filter((i) => i < PLAST));   // its last step done = finished
-  c[PLAST] = Math.max(c[PLAST], c[lr]); for (let j = PLAST - 1; j > lr; j--) c[j] = Math.max(c[j], c[j + 1]); return c; };
+  c[PLAST] = c[lr]; for (let j = PLAST - 1; j > lr; j--) c[j] = c[PLAST]; return c; };   // "done" is never set by hand: only its real steps count
 function pnorm(p, c) { const ps = psteps(p), lr = Math.max(...ps.filter((i) => i < PLAST));   // finished = its last step done (no "Done" to press)
   c[PLAST] = c[lr]; for (let j = PLAST - 1; j >= 1; j--) if (!ps.includes(j)) c[j] = c[j + 1]; c[0] = p.q; return c; }   // a step it does not have counts as the next one
 function pset(p, i, k, now) {                               // k pieces of this plate reached step i
@@ -1141,9 +1141,9 @@ function renderPlates(t) {
   let h = FOUND ? `<div class="found">${FOUND}</div>` : "", g = null;
   PVIS = vis.flatMap(fst);                                    // filtered: one tap for all the plates on screen
   if (canWrite && PVIS.length && (PF.k || PF.e || PF.t || Q.trim())) { const nq = PVIS.reduce((a, p) => a + p.q, 0);
-    h += `<div class="pall"><span>${esc(t.pallq)} <b>${PVIS.length}</b> ${esc(t.pallm)} · <b>${nq}</b> ${esc(t.pallp)}</span>${[1, 2, 4].filter((i) => i !== 2 || PVIS.some((p) => p.folded)).map((i) => {
-      const done = PVIS.every((p) => pcnt(p)[i] >= p.q || !psteps(p).includes(i) && i !== 4); const sure = SURE === "pall|" + i;
-      return `<button data-pall="${i}" class="${sure ? "sure" : ""}" style="--c:${PCOL[i]}"${done ? " disabled" : ""}>${esc(sure ? t.pallsure : t.PS[i] + " " + t.pallall)}</button>`; }).join("")}</div>`; }
+    h += `<div class="pall"><span>${esc(t.pallq)} <b>${PVIS.length}</b> ${esc(t.pallm)} · <b>${nq}</b> ${esc(t.pallp)}</span>${[1, 2, 3].filter((i) => PVIS.some((p) => psteps(p).includes(i))).map((i) => {
+      const has = PVIS.filter((p) => psteps(p).includes(i)), done = has.every((p) => pcnt(p)[i] >= p.q), sure = SURE === "pall|" + i;   // all done: tap to take it back
+      return `<button data-pall="${i}" class="${sure ? "sure" : ""}${done ? " pdone" : ""}" style="--c:${PCOL[i]}" title="${done ? "Tap twice to take it back" : ""}">${esc(sure ? t.pallsure : (done ? "✓ " : "") + t.PS[i] + " " + t.pallall)}</button>`; }).join("")}</div>`; }
   const pk = (x) => x.moved ? "M|" + x.comp : "P|" + x.thk + "|" + x.grade, po = {}; PLA.forEach((x, i) => { if (!(pk(x) in po)) po[pk(x)] = i; });
   const ix = new Map(PLA.map((p, i) => [p, i])), first = (E) => ix.get(E.virt ? E.parts[0] : E);
   vis.sort((a, b) => po[pk(a)] - po[pk(b)] || first(a) - first(b));
@@ -1400,7 +1400,8 @@ $("#rows").addEventListener("click", (e) => {
   const mm2 = e.target.closest("[data-mvm]"); if (mm2) { moveTo(mm2.dataset.to === "p", mm2.dataset.mvm); return; }
   const pa = e.target.closest("[data-pall]"); if (pa && canWrite) { const i = +pa.dataset.pall, key = "pall|" + i, t = T[L];   // the filtered plates, all at once (tap twice)
     if (SURE !== key) { SURE = key; clearTimeout(SURET); SURET = setTimeout(() => { SURE = null; render(); }, 5000); render(); return; }
-    SURE = null; const ch = PVIS.filter((p) => pcnt(p)[i] < p.q).map((p) => [p.id, pset(p, i, p.q)]);
+    SURE = null; const has = PVIS.filter((p) => psteps(p).includes(i)), undo = has.every((p) => pcnt(p)[i] >= p.q);   // all there already: take them back
+    const ch = undo ? has.map((p) => [p.id, pset(p, i, 0)]) : has.filter((p) => pcnt(p)[i] < p.q).map((p) => [p.id, pset(p, i, p.q)]);
     if (ch.length) put(ch, `${ch.length} ${t.pallm}: ${t.PS[i]}`); else render(); return; }
   const gh = e.target.closest("h2[data-gh]"); if (gh) { const k = gh.dataset.gh; if (gOpen(k, null)) { GOPEN.delete(k); GSHUT.add(k); } else { GOPEN.add(k); GSHUT.delete(k); } render(); return; }
   const b = e.target.closest("[data-a]"); if (!b) return;
