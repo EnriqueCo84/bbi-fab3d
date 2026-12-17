@@ -167,6 +167,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .kit td:nth-last-child(2){color:var(--grey);font-size:13px}.kit td.kdw{width:40px;padding:2px}.kit td.kdw .dwg{width:32px;height:32px}.kit small{color:var(--grey)}
 .kit td .kd1{color:#0a8f1d;font-weight:700;margin-right:8px}.kit td .knx{color:#c62828;font-weight:700;white-space:nowrap}
 .kfin{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--grey)}.kfin span{margin-right:4px}.kfin button{height:34px;padding:0 16px;border:1px solid var(--line);border-radius:17px;background:#fff;font:600 14px Open Sans,sans-serif;color:var(--ink);cursor:pointer}.kfin button.on{background:#E6A23C;border-color:#E6A23C;color:#fff;font-weight:700}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.ptc{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:16px;background:#F1F3F0;font-size:13px;color:#5C5C5B;cursor:pointer;border:2px solid transparent}
+.ptc b{color:#333}.ptc i{font-style:normal;font-weight:700}.ptc.on{border-color:#A43BD6;background:#f4e9fa}.ptc em{font-style:normal;color:#B0B3AE;padding:0 6px}
+.ptc .pdw{width:28px;height:28px;border:0;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.ptc .pdw svg{width:16px;height:16px}
 .kst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 10px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:15px}.kst.ok{background:#EAF7E3;color:#0a8f1d}.kst.no{background:#fdecec;color:#c62828}
 .kst button{margin-left:auto;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:18px;background:#c62828;color:#fff;font:700 14px Montserrat,'Segoe UI',sans-serif}.kst button svg{width:16px;height:16px}
 .row .top:has(.rst){flex-wrap:wrap}#newv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;display:flex;align-items:center;gap:16px;background:#3a3a39;color:#fff;padding:16px 16px 16px 24px;border-radius:16px;box-shadow:0 12px 40px #0006;font:600 17px Open Sans,sans-serif}#newv button{height:44px;padding:0 22px;font-size:15px!important;border:0;border-radius:16px;background:var(--green);color:#fff;font:700 13px Montserrat,sans-serif;cursor:pointer}
@@ -361,7 +364,7 @@ const C = window.FAB_CONFIG;
 const COL = ["#C9CCC6", "#E0529C", "#13A89E", "#7FB2E5", "#8D6E63", "#2F6FD6", "#E6A23C", "#19D42F"], MODC = "#D9534F", LAST = COL.length - 1;
 // the office's 3 categories: Awaiting production (not started, material ordered) · Production (cut .. galv/paint done) · Sent to site
 const CAT = (s) => s <= 2 ? 0 : s < LAST ? 1 : 2, CCOL = ["#A9AEA7", "#2F6FD6", "#19D42F"];
-let SELI = null, TAP3D = false, HLM = null;                   // the one piece tapped in the 3D (instance), else the whole row
+let SELI = null, TAP3D = false, HLM = null, SELP = null;   // SELP: the part of the assembly tapped in the 3D (its own mark)                   // the one piece tapped in the 3D (instance), else the whole row
 let ONLY = null;                                              // report pictures: l => {s} / {w} to draw it in that colour, null to leave it out
 let BYCAT = false; try { BYCAT = localStorage.getItem("bbi-bycat") === "1"; } catch (e) {}
 const T = {
@@ -607,7 +610,8 @@ function texts() {
 }
 const CHEV = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>`;
 const PCOL = ["#C9CCC6", "#2F6FD6", "#13A89E", "#E6A23C", "#19D42F"], PLAST = 4;   // to cut, cut, folded, galv/paint, done
-const pstage = (p) => (st[p.id] && st[p.id].stage) || 0;
+const pstage0 = (p) => (st[p.id] && st[p.id].stage) || 0;
+const pstage = (p) => { const c = pcnt(p); let s = 0; for (let j = 1; j <= PLAST; j++) if (c[j] >= p.q) s = j; return s; };   // finished when its last step is done
 const pnext = (p, s) => psteps(p).find((i) => i > s) || PLAST;
 const psteps = (p) => [1, 2, 3, 4].filter((i) => (i !== 2 || p.folded) && (i !== 3 || p.fin));   // fold only if it folds; galv/paint only for loose pieces (a plate welded into an assembly is galvanised with it)
 const lgi = (f, sw, name, v, st = "") => `<button class="lg${filter === f ? " on" : filter !== "all" ? " off" : ""}" data-f="${f}"${st}>${sw}${esc(name)} <b>${v}</b></button>`;   // a legend item: tap to show only that
@@ -708,6 +712,7 @@ function renderAsm(t) {
         if (stage(l) >= 5) return `<div class="kst ok rst">✓ ${esc(t.kfabd)}</div>`;
         return miss.length ? `<div class="kst no rst"><span>✗ ${esc(t.kmiss)}: ${miss.map((r) => `${esc(r.ref)} → ${esc(r.nx)}`).join(" · ")}</span>${canWrite && !needOf(l) ? `<button data-a="miss">${BELL}${esc(t.kaskm)}</button>` : ""}</div>`
           : `<div class="kst ok rst">✓ ${esc(t.kready)}</div>`; })() : ""}
+      ${(sel === l.id || (l.mem && l.mem.some((x) => x.id === sel))) ? partsHtml(l, t) : ""}
       ${mod(l) ? oldDots(l, t, s) : `<div class="pipe">${pipeHtml(l, t)}</div>`}
       ${PICK && PICK.id === l.id ? (PICK.col != null ? pipePanel(l, t) : stepPanel(l, t)) : ""}</div>`;
   }
@@ -865,8 +870,11 @@ async function matCsv() {                                   // the list as an Ex
   XLSX.writeFile(wb, `${JOB.job} steel to order${SEC ? " - " + SEC : ""}.xlsx`);
 }
 // plates: counts per step (cut 50 of 78); with "All sections" one row per mark (the sections added up)
-const pcnt = (p) => { const r = st[p.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === PCOL.length) return r.cnt; const s = pstage(p); return PCOL.map((_, i) => (i <= s ? p.q : 0)); };
-function pnorm(p, c) { const ps = psteps(p); for (let j = PLAST - 1; j >= 1; j--) if (!ps.includes(j)) c[j] = c[j + 1]; c[0] = p.q; return c; }   // a step it does not have counts as the next one
+const pcnt0 = (p) => { const r = st[p.id]; if (r && Array.isArray(r.cnt) && r.cnt.length === PCOL.length) return r.cnt; const s = pstage0(p); return PCOL.map((_, i) => (i <= s ? p.q : 0)); };
+const pcnt = (p) => { const c = pcnt0(p).slice(), ps = psteps(p), lr = Math.max(...ps.filter((i) => i < PLAST));   // its last step done = finished
+  c[PLAST] = Math.max(c[PLAST], c[lr]); for (let j = PLAST - 1; j > lr; j--) c[j] = Math.max(c[j], c[j + 1]); return c; };
+function pnorm(p, c) { const ps = psteps(p), lr = Math.max(...ps.filter((i) => i < PLAST));   // finished = its last step done (no "Done" to press)
+  c[PLAST] = c[lr]; for (let j = PLAST - 1; j >= 1; j--) if (!ps.includes(j)) c[j] = c[j + 1]; c[0] = p.q; return c; }   // a step it does not have counts as the next one
 function pset(p, i, k, now) {                               // k pieces of this plate reached step i
   const c = pcnt(p).slice(); for (let j = 1; j <= PLAST; j++) c[j] = j < i ? Math.max(c[j], k) : j === i ? k : Math.min(c[j], k);
   pnorm(p, c); let ns = 0; for (let j = 1; j <= PLAST; j++) if (c[j] >= p.q) ns = j;
@@ -933,7 +941,7 @@ function renderPlates(t) {
       <div class="top"><div class="info" data-a="psee"><div class="mk">${CHEV}${esc(E.mark)}${E.q > 1 ? `<em>×${E.q}</em>` : ""}${!E.virt && M.sections.length > 1 && !SEC ? `<span>${esc(E.sec)}</span>` : ns > 1 ? `<span>${ns} ${esc(t.nsecs)}</span>` : ""}${E.folded ? `<span class="tag">${esc(t.folds)}</span>` : ""}</div>
         <div class="dt">${esc(E.size)} · ${esc(String(E.comp || "").replace(/^#\d+\s*/, ""))}${rec ? ` · ${esc(t.PS[rec.stage] || "")} ${esc(when(rec.at))}${rec.by ? " · " + esc(rec.by) : ""}` : ""}</div></div>
       ${E.moved && canWrite && !mv().groups.includes(E.comp) ? `<button class="dwg" data-mvm="${esc(E.mark)}" data-to="a" title="${esc(t.mvA)}" aria-label="${esc(t.mvA)}">${ASM_I}</button>` : ""}${dwgBtn(E.mark)}</div>
-      <div class="dots">${psteps(E).map((i) => { const kq = c[i], pa = kq > 0 && kq < E.q;
+      <div class="dots">${psteps(E).filter((i) => i < PLAST).map((i) => { const kq = c[i], pa = kq > 0 && kq < E.q;
         return `<button data-a="pset" data-s="${i}" class="${kq >= E.q ? "on" : pa ? "pa" : ""}" style="--w:${PCOL[i]};--p:${Math.round(100 * kq / E.q)}%">${esc(t.PS[i])}${E.q > 1 && kq ? ` <b>${kq}/${E.q}</b>` : ""}</button>`; }).join("")}</div>
       ${PPICK && PPICK.id === E.id ? plPanel(E, t) : ""}</div>`;
   }
@@ -1175,6 +1183,7 @@ $("#rows").addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]"); if (!b) return;
   const t = T[L], now = new Date().toISOString(), A = b.dataset.a;
   if (A === "dwg") { openDwg(b.dataset.mk); return; }
+  if (A === "selp") { SELP = SELP === b.dataset.pm ? null : b.dataset.pm; render(); return; }
   if (A === "gx") { const gk = b.dataset.grp; OPENG.has(gk) ? OPENG.delete(gk) : OPENG.add(gk); render(); return; }
   if (A === "gto") { const gk = b.dataset.grp, to = +b.dataset.s, key = gk + "|" + to; let ch;
     if (SURE !== key) { SURE = key; clearTimeout(SURET); SURET = setTimeout(() => { SURE = null; render(); }, 5000);   // a whole group: tap twice
@@ -1264,7 +1273,9 @@ function paint() {
       me.instanceColor.needsUpdate = true; me.userData._ic = true; me.material = MAT.inst; continue; }
     icOff(me);
     const bo = !pr && (!HL || hl) && !BYCAT && !m && inSec(l) && passA(l) && sh >= 1 && sh <= 4 && s <= 4 && br.length;   // ordered .. cut (and fabricating): only the bought steel is coloured; the whole piece once fabricated
+    const spp = !pr && SELP && sel === l.id && (l.m.pp || {})[SELP];
     if (pr) overlay(me, "p:" + HLP, l.m.pp[HLP], MAT.hit);
+    else if (spp) overlay(me, "sp:" + SELP, spp, MAT.hit);
     else if (bo) { const w = wip(l), mt = w ? MAT.w[w] : ahead(l) ? MAT.w[sh] : (on ? MAT.sel : MAT.s)[sh]; overlay(me, "b:" + sh + (w ? "f" + w : ahead(l) ? "w" : "") + (on ? "o" : ""), br, mt); }
     else overlay(me, null);
     const nd = !pr && !HL && inSec(l) && needOf(l); if (nd) { overlay(me, null); me.material = nd.lvl === 2 ? MAT.nred : MAT.nyel; continue; }
@@ -1552,7 +1563,7 @@ function popupOld() {
   box.innerHTML = `<div class="top"><div class="info"><div class="mk">${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}<span>${esc(M.sections.length > 1 ? l.sec + " · " : "")}${esc(l.m.prof)}</span></div>
     <div class="dt" style="${m ? "color:var(--mod);font-weight:700" : ""}">${esc(m ? t.fixq + " " + why(l) : wip(l) ? t.wk[wip(l)] : t.S[s])}</div></div>
     <button class="dwg" data-a="row" title="List" aria-label="List">${ROWI}</button>${(() => { const n = needOf(l); return canWrite || n ? `<button class="dwg nb${n ? " nb" + n.lvl : ""}" data-a="need" aria-label="${esc(t.nreq)}">${BELL}</button>` : ""; })()}${(l.m.kit || []).length ? `<button class="dwg${KIT === l.id ? " kon" : ""}" data-a="kit" title="${esc(t.kit)}" aria-label="${esc(t.kit)}">${KITI}</button>` : ""}${dwgBtn(l.mark)}${!canWrite ? "" : m ? `<button class="next fix" data-a="fix">${esc(t.fixed)}</button>` : s < LAST ? `<button class="next" data-a="next">→ ${esc(WIP.includes(s + 1) && !wip(l) ? t.wk[s + 1] : t.nx[s])}</button>` : ""}</div>
-    ${PICK && PICK.id === l.id ? stepPanel(l, t) : ""}`; kitModal(l, t);
+    ${partsHtml(l, t)}${PICK && PICK.id === l.id ? stepPanel(l, t) : ""}`; kitModal(l, t);
   box.innerHTML = `<button class="px" data-a="unsel" aria-label="Close">×</button>` + box.innerHTML;
   box.querySelectorAll("[data-a]").forEach((b) => b.addEventListener("click", (e) => { const a = e.currentTarget.dataset.a;
     if (a === "unsel") { if (!unlay("sel")) { sel = null; render(); } return; }
@@ -1560,11 +1571,22 @@ function popupOld() {
     if (a === "kit") { KIT = KIT === l.id ? null : l.id; popup(); return; }
     if (a === "mvpl") { moveTo(true, l.mark); return; }
     if (a === "kshare" || a === "kcopy") { kitSend(l, a === "kshare"); return; }
+    if (a === "selp") { SELP = SELP === e.currentTarget.dataset.pm ? null : e.currentTarget.dataset.pm; render(); return; }
     if (a === "dwg") openDwg(e.currentTarget.dataset.mk); else act(l, a, e.currentTarget); }));
+}
+function partAt(l, face) {                                 // the part of an assembly under a face of its mesh (pp: index ranges per part)
+  const f = face * 3, pp = (l.m && l.m.pp) || {};
+  for (const [k, r] of Object.entries(pp)) for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) return k;
+  return null;
+}
+function partsHtml(l, t) {                                 // the parts of the assembly, each with its own drawing; the one tapped lit
+  const kit = l.m.kit || []; if (kit.length < 2) return "";
+  return `<div class="parts">${kit.map(([ref, pf, len, , n]) => `<span class="ptc${SELP === ref ? " on" : ""}" data-a="selp" data-pm="${esc(ref)}"><b>${esc(ref)}</b> ${esc(pf)}${len ? ` · ${len}` : ""}${n > 1 ? ` <i>×${n}</i>` : ""}${dwgOf(ref) ? `<button class="pdw" data-a="dwg" data-mk="${esc(ref)}" title="${esc(t.dwg)} ${esc(ref)}" aria-label="${esc(t.dwg)}">${DOC}</button>` : `<em title="No drawing for this part">–</em>`}</span>`).join("")}</div>`;
 }
 function select(k, fly) { GSHUT.clear(); if (!TAP3D) SELI = null; if (k !== sel) GOPEN.clear();   // a piece picked: only its group open
   if (MODE === "mat") { const l = LN.find((x) => x.id === k); if (l && (l.m.bar || []).length && pend(l) > 0) { MATL.has(k) ? MATL.delete(k) : MATL.add(k); MATG.add(l.m.group); render(); } return; }   // steel tab: tap a piece to add it
-  if (sel === k && !fly) { if (!unlay("sel")) { sel = null; GOPEN.clear(); render(); } return; }
+  if (!TAP3D && k !== sel) SELP = null;
+  if (sel === k && !fly) { if (!unlay("sel")) { sel = null; SELP = null; GOPEN.clear(); render(); } return; }
   sel = k; lay("sel"); render();
   if (sel && fly) flyTo(sel);
   if (sel && !fly && innerWidth >= 900) { if (filter !== "all") { filter = "all"; texts(); render(); } ($(`.row[data-k="${CSS.escape(sel)}"]`) || $(".row.sel"))?.scrollIntoView({block: "center", behavior: "smooth"}); }   // on a phone the piece box at the bottom does it
@@ -1601,9 +1623,10 @@ async function start3d() {
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
       const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData)), false)[0];
       if (hit) { const id = hit.object.userData.id, ii = hit.instanceId ?? null;
+        SELP = partAt(hit.object.userData, hit.faceIndex);   // which part of the assembly (step, stringer, cleat...)
         if (sel === id && SELI !== ii && MODE !== "mat") { SELI = ii; render(); return; }   // another one of the same row
         TAP3D = true; select(id, false); TAP3D = false; if (sel === id) { SELI = ii; render(); } }   // a tap in the 3D only paints it: the view stays where it is
-      else if (sel && !unlay("sel")) { sel = null; SELI = null; render(); }
+      else if (sel && !unlay("sel")) { sel = null; SELI = null; SELP = null; render(); }
     });
     $("#fit").onclick = () => { sel = null; render(); fitAll(); };
     $("#rep").onclick = () => { if (M) openReport(); };
