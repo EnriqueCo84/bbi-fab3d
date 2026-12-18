@@ -52,7 +52,7 @@ function blRender(keep3d) {                                  // DEMO beamline: a
   if (BL.sim) blScene(P); else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } }
 $("#blm").addEventListener("click", (e) => { if (!BL) return;                   // DEMO: quick "cut one" from the list, back to the list, 3D on/off
   const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"],[data-bla="dat"],[data-bla="raw"]'), dw = e.target.closest("[data-dwgm]");
-  if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
+  if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm, "d"); return; }
   const dl = e.target.closest("[data-ncdl]"); if (dl) { e.preventDefault(); e.stopPropagation(); const R = NCRAW && NCRAW[dl.dataset.ncdl]; if (!R) return;
     const u = URL.createObjectURL(new Blob([R.t], {type: "text/plain"})), a = document.createElement("a"); a.href = u; a.download = R.f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }

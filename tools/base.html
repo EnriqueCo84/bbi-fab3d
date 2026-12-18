@@ -428,7 +428,7 @@ const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const dwgOf = (mark) => (!DEMO && M && M.dwg && M.dwg[mark]) || null;
 const dwgBtn = (mark) => dwgOf(mark) ? `<button class="dwg" data-a="dwg" data-mk="${esc(mark)}" title="${esc(T[L].dwg)}" aria-label="${esc(T[L].dwg)}">${DOC}</button>` : "";
 const BOOKS = {};
-async function openDwg(mark) {                            // the drawing's own sheet(s), in a window inside the app
+async function openDwg(mark, want) {                      // the drawing's own sheet(s), in a window inside the app
   const d = dwgOf(mark); if (!d) return;
   pdfView(mark, null, d.p);
   try {
@@ -1544,7 +1544,7 @@ function kitModal(l, t, force) {
   m.onclick = (e) => { if (needClick(l, e)) return;
     const fb = e.target.closest("[data-fin]"); if (fb) { const v = {...(st["X__fin"] || {})}; v[l.mark] = fb.dataset.fin; put([["X__fin", v]], `${l.mark}: ${fb.dataset.fin === "g" ? T[L].ngalv : T[L].npaint}`); return; }   // this piece goes to galv or to paint
     const rb = e.target.closest('[data-k="rt"]'); if (rb) { const r = (st[RTK] || {})["m:" + l.mark]; RTE = {g: l.m.group, mk: l.mark, steps: new Set(routeOf(l)), own: Array.isArray(r)}; routeModal(); return; }   // the steps of this one piece
-    const kd = e.target.closest("[data-kd]"); if (kd) { openDwg(kd.dataset.kd); return; } const b = e.target.closest("[data-a],[data-k]");
+    const kd = e.target.closest("[data-kd]"); if (kd) { openDwg(kd.dataset.kd, "d"); return; } const b = e.target.closest("[data-a],[data-k]");
     if (e.target === m || (b && b.dataset.k === "x")) { if (!unlay("kit")) { KIT = null; NF = null; KQ = false; render(); } return; }
     if (b && b.dataset.k === "mv") { KIT = null; moveTo(true, l.mark); return; }
     if (b && (b.dataset.a === "kshare" || b.dataset.a === "kcopy")) kitSend(l, b.dataset.a === "kshare"); };

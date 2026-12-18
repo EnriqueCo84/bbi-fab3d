@@ -537,7 +537,7 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 18/12 09:24 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 18/12 10:37 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -641,8 +641,8 @@ const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const dwgOf = (mark) => (!DEMO && M && M.dwg && M.dwg[mark]) || null;
 const dwgBtn = (mark) => dwgOf(mark) ? `<button class="dwg" data-a="dwg" data-mk="${esc(mark)}" title="${esc(T[L].dwg)}" aria-label="${esc(T[L].dwg)}">${DOC}</button>` : "";
 const BOOKS = {};
-async function openDwg(mark) {                            // the drawing's own sheet(s), in a window inside the app
-  const d = dwgPick(dwgOf(mark)); if (!d) return;   // DEMO: one drawing - the assembly one in Assemblies, the part one in Plates
+async function openDwg(mark, want) {                      // the drawing's own sheet(s), in a window inside the app
+  const d = dwgPick(dwgOf(mark), want); if (!d) return;   // DEMO: one drawing - the assembly one in Assemblies, the part one in Plates
   pdfView(mark, null, d.p);
   try {
     if (!BOOKS[d.b]) BOOKS[d.b] = await (await G(fileUrl(d.b), {}, true)).arrayBuffer();
@@ -1775,7 +1775,7 @@ function kitModal(l, t, force) {
   m.onclick = (e) => { if (needClick(l, e)) return;
     const fb = e.target.closest("[data-fin]"); if (fb) { const v = {...(st["X__fin"] || {})}; v[l.mark] = fb.dataset.fin; put([["X__fin", v]], `${l.mark}: ${fb.dataset.fin === "g" ? T[L].ngalv : T[L].npaint}`); return; }   // this piece goes to galv or to paint
     const rb = e.target.closest('[data-k="rt"]'); if (rb) { const r = (st[RTK] || {})["m:" + l.mark]; RTE = {g: l.m.group, mk: l.mark, steps: new Set(routeOf(l)), own: Array.isArray(r)}; routeModal(); return; }   // the steps of this one piece
-    const kd = e.target.closest("[data-kd]"); if (kd) { openDwg(kd.dataset.kd); return; } const b = e.target.closest("[data-a],[data-k]");
+    const kd = e.target.closest("[data-kd]"); if (kd) { openDwg(kd.dataset.kd, "d"); return; } const b = e.target.closest("[data-a],[data-k]");
     if (e.target === m || (b && b.dataset.k === "x")) { if (!unlay("kit")) { KIT = null; NF = null; KQ = false; render(); } return; }
     if (b && b.dataset.k === "mv") { KIT = null; moveTo(true, l.mark); return; }
     if (b && (b.dataset.a === "kshare" || b.dataset.a === "kcopy")) kitSend(l, b.dataset.a === "kshare"); };
@@ -2050,7 +2050,7 @@ function blRender(keep3d) {                                  // DEMO beamline: a
   if (BL.sim) blScene(P); else if (BL.R) { BL.R.dispose(); BL.R = null; BL.ctr = null; BL.built = null; } }
 $("#blm").addEventListener("click", (e) => { if (!BL) return;                   // DEMO: quick "cut one" from the list, back to the list, 3D on/off
   const q = e.target.closest("[data-blq]"), b = e.target.closest('[data-bla="back"],[data-bla="sim"],[data-bla="dat"],[data-bla="raw"]'), dw = e.target.closest("[data-dwgm]");
-  if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm); return; }
+  if (dw) { e.stopPropagation(); openDwg(dw.dataset.dwgm, "d"); return; }
   const dl = e.target.closest("[data-ncdl]"); if (dl) { e.preventDefault(); e.stopPropagation(); const R = NCRAW && NCRAW[dl.dataset.ncdl]; if (!R) return;
     const u = URL.createObjectURL(new Blob([R.t], {type: "text/plain"})), a = document.createElement("a"); a.href = u; a.download = R.f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
   if (q) { e.stopPropagation(); const P = blParts().find((p) => p.pm === q.dataset.blq); if (P && canWrite) blCut(P, 1); blRender(); return; }
@@ -2466,7 +2466,7 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; if (e.target.
   if (b.dataset.bmz) { BLS.ms.clear(); render(); return; }
   if (b.dataset.bmst) { BLS.st = blStNext(b.dataset.bmst); render(); return; }
   if (b.dataset.bmg) { const g = b.dataset.bmg; BLS.open.has(g) ? BLS.open.delete(g) : BLS.open.add(g); render(); return; }
-  if (b.dataset.bmd) { openDwg(b.dataset.bmd); return; }
+  if (b.dataset.bmd) { openDwg(b.dataset.bmd, "d"); return; }
   if (b.dataset.bmf) { blFly(b.dataset.bmf); return; }
   if (b.dataset.bmn) { BL = {sel: b.dataset.bmn, all: false, q: "", n: 1, follow: false, pos: 0, play: false, sim: true, pv: true, dat: false}; BLSEC = SEC; const m = $("#blm"); m.hidden = false; document.body.classList.add("bling"); blRender(); return; }
   if (b.dataset.bmca) { const pm = b.dataset.bmca, p = P(pm); if (!p || !canWrite) return; const n = p.need - p.cut;
@@ -2582,8 +2582,8 @@ function plVid(p) { return "V__" + ((p.moved ? "M" : "P") + "|" + p.mark).replac
 function listTo(q) { requestAnimationFrame(() => { const r = $("#rows " + q); let sc = r && r.parentElement;   // bring a row into view: only the list moves, never the page
   while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
   if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }); }
-function dwgPick(d) {                                          // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
-  if (!d || !d.k || d.k.length !== d.p.length) return d; const want = MODE === "pl" && !BLMODE ? "d" : "a", p = d.p.filter((_, i) => d.k[i] === want);
+function dwgPick(d, w) {                                       // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
+  if (!d || !d.k || d.k.length !== d.p.length) return d; const want = w || (BLMODE || MODE === "pl" ? "d" : "a"), p = d.p.filter((_, i) => d.k[i] === want);   // beamline / plates: the part's own sheet
   return p.length ? {...d, p} : d; }
 function ncLen(nc) { let m = 0;                                // the piece's real length from the NC outlines (the header length includes angled ends)
   for (const v of Object.values(nc.ak || {})) for (const a of v || []) for (let i = 0; i < a.length; i += 2) m = Math.max(m, a[i]);

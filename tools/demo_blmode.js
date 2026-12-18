@@ -208,7 +208,7 @@ $("#rows").addEventListener("click", (e) => { if (!BLMODE) return; if (e.target.
   if (b.dataset.bmz) { BLS.ms.clear(); render(); return; }
   if (b.dataset.bmst) { BLS.st = blStNext(b.dataset.bmst); render(); return; }
   if (b.dataset.bmg) { const g = b.dataset.bmg; BLS.open.has(g) ? BLS.open.delete(g) : BLS.open.add(g); render(); return; }
-  if (b.dataset.bmd) { openDwg(b.dataset.bmd); return; }
+  if (b.dataset.bmd) { openDwg(b.dataset.bmd, "d"); return; }
   if (b.dataset.bmf) { blFly(b.dataset.bmf); return; }
   if (b.dataset.bmn) { BL = {sel: b.dataset.bmn, all: false, q: "", n: 1, follow: false, pos: 0, play: false, sim: true, pv: true, dat: false}; BLSEC = SEC; const m = $("#blm"); m.hidden = false; document.body.classList.add("bling"); blRender(); return; }
   if (b.dataset.bmca) { const pm = b.dataset.bmca, p = P(pm); if (!p || !canWrite) return; const n = p.need - p.cut;
@@ -324,8 +324,8 @@ function plVid(p) { return "V__" + ((p.moved ? "M" : "P") + "|" + p.mark).replac
 function listTo(q) { requestAnimationFrame(() => { const r = $("#rows " + q); let sc = r && r.parentElement;   // bring a row into view: only the list moves, never the page
   while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
   if (r && sc && sc !== document.body) { const d = r.getBoundingClientRect().top - sc.getBoundingClientRect().top - (sc.clientHeight - r.offsetHeight) / 2; sc.scrollBy({top: d, behavior: "smooth"}); } }); }
-function dwgPick(d) {                                          // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
-  if (!d || !d.k || d.k.length !== d.p.length) return d; const want = MODE === "pl" && !BLMODE ? "d" : "a", p = d.p.filter((_, i) => d.k[i] === want);
+function dwgPick(d, w) {                                       // a mark with an assembly drawing and a part drawing (same name): show the one for this tab
+  if (!d || !d.k || d.k.length !== d.p.length) return d; const want = w || (BLMODE || MODE === "pl" ? "d" : "a"), p = d.p.filter((_, i) => d.k[i] === want);   // beamline / plates: the part's own sheet
   return p.length ? {...d, p} : d; }
 function ncLen(nc) { let m = 0;                                // the piece's real length from the NC outlines (the header length includes angled ends)
   for (const v of Object.values(nc.ak || {})) for (const a of v || []) for (let i = 0; i < a.length; i += 2) m = Math.max(m, a[i]);
