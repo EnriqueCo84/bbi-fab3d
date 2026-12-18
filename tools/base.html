@@ -1117,10 +1117,11 @@ function act(l, a, el) {
       if (a === "pfin") { for (const m of l.mem) { if (!n) break; const k = Math.min(n, cur(m).w); if (k > 0) { fin(m, k); n -= k; } }   // the ones being worked on first
         for (const m of l.mem) { if (!n) break; const {c} = cur(m), k = Math.min(n, m.q - c); if (k > 0) { fin(m, k); n -= k; } } }
       if (ch.size) put([...ch.entries()], `${l.mark}: ${a === "pst" || a === "pwm" ? t.wk[S] : t.S[S]}`); return; }
-    if (a === "see") { select(m0.id, true); return; }
-    if (a === "kit") { KQ = false; NF = null; KIT = KIT === l.id ? null : l.id; select(m0.id, true); return; }
-    if (a === "miss") { KQ = true; NF = {id: l.id, parts: new Set(kitRows(l).filter((r) => r.ok === false).map((r) => r.ref)), why: "", lvl: 1, txt: "", to: ""}; KIT = l.id; select(m0.id, true); return; }
-    if (a === "need") { KQ = true; NF = null; KIT = l.id; select(m0.id, true); return; }
+    const m1 = l.mem.find((x) => x.id === sel) || m0;   // a row of several sections: stay on the one picked in the 3D
+    if (a === "see") { select(m1.id, true); return; }
+    if (a === "kit") { KQ = false; NF = null; KIT = KIT === l.id ? null : l.id; select(m1.id, true); return; }
+    if (a === "miss") { KQ = true; NF = {id: l.id, parts: new Set(kitRows(l).filter((r) => r.ok === false).map((r) => r.ref)), why: "", lvl: 1, txt: "", to: ""}; KIT = l.id; select(m1.id, true); return; }
+    if (a === "need") { KQ = true; NF = null; KIT = l.id; select(m1.id, true); return; }
     if (a === "nopick") { PICK = null; render(); return; }
     if (a === "cnt" || a === "cntin") { const step = PICK.step, k = Math.max(0, Math.min(l.q, a === "cnt" ? +el.dataset.n : parseInt(($("#aqn") || {}).value || "0", 10) || 0));
       const cur = l.mem.map((m) => cntOf(m)[step]); let d = k - cur.reduce((x, y) => x + y, 0); const nw = cur.slice();
@@ -1579,12 +1580,13 @@ function partAt(l, face) {                                 // the part of an ass
   for (const [k, r] of Object.entries(pp)) for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) return k;
   return null;
 }
-function select(k, fly) { GSHUT.clear(); if (!TAP3D) SELI = null; if (k !== sel) GOPEN.clear();   // a piece picked: only its group open
+function select(k, fly) { GSHUT.clear(); if (!TAP3D && k !== sel) SELI = null;   // the same piece again (its bell, its list, its row): keep the one tapped in the 3D
+  if (k !== sel) GOPEN.clear();   // a piece picked: only its group open
   if (MODE === "mat") { const l = LN.find((x) => x.id === k); if (l && (l.m.bar || []).length && pend(l) > 0) { MATL.has(k) ? MATL.delete(k) : MATL.add(k); MATG.add(l.m.group); render(); } return; }   // steel tab: tap a piece to add it
   if (!TAP3D && k !== sel) SELP = null;
   if (sel === k && !fly) { if (!unlay("sel")) { sel = null; SELP = null; GOPEN.clear(); render(); } return; }
   sel = k; lay("sel"); render();
-  if (sel && fly) flyTo(sel);
+  if (sel && fly) flyTo(sel, SELI ?? undefined);
   if (sel && !fly && innerWidth >= 900) { if (filter !== "all") { filter = "all"; texts(); render(); } ($(`.row[data-k="${CSS.escape(sel)}"]`) || $(".row.sel"))?.scrollIntoView({block: "center", behavior: "smooth"}); }   // on a phone the piece box at the bottom does it
 }
 async function start3d() {
