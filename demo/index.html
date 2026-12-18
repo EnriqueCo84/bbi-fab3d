@@ -573,6 +573,9 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 .mtd-box label.mtd-ck{flex-direction:row;align-items:center;gap:8px}
 .mt-onl b{background:#A43BD6;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}.mt-onl.on{background:#A43BD6!important;color:#fff!important;border-color:#A43BD6!important}.mt-onl.on b{background:#fff;color:#A43BD6}
 .mt-tab tr.mt-p.on td{background:#EEDCF8}.mt-tab tr.mt-p.on td:first-child{box-shadow:inset 4px 0 #A43BD6}.mt-tab tr.mt-g.on td:first-child{box-shadow:inset 4px 0 #A43BD6}
+
+.row .mk .mt-inl{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px;border-radius:10px;background:#A43BD6;color:#fff;font:700 11px/1.3 Montserrat,sans-serif;vertical-align:middle;white-space:nowrap}
+.row .mk .mt-inl.part{background:#F1E4F8;color:#7A2AA3}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -581,7 +584,7 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 18/12 18:01 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 18/12 18:17 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -964,7 +967,7 @@ function renderAsm(t) {
     const s = stage(l), m = mod(l), rec = st[l.id];
     const nd = needOf(l);
     h += `<div class="row${m ? " mod" : ""}${nd ? " need" + nd.lvl : ""}${sel === l.id || (l.mem && l.mem.some((x) => x.id === sel)) ? " sel" : ""}${OPEN === l.id || m ? " open" : ""}" data-k="${esc(l.id)}" style="--c:${BYCAT ? CCOL[catOf(l)] : COL[shown(l)]}">${!BYCAT && !m ? rowBar(l) : ""}
-      <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>
+      <div class="top"><div class="info" data-a="see"><div class="mk">${CHEV}${esc(l.mark)}${l.q > 1 ? `<em>×${l.q}</em>` : ""}${secTag ? `<span>${esc(l.sec)}</span>` : ""}${asmInList(l)}</div>
         ${(() => { const lp = looseOf(l.mem ? l.mem[0] : l); if (lp) return `<div class="prd lp" title="${esc(t.loosew)}">${esc(t.loose)}</div>`;
           const ps = plOf(l); if (!ps.length) return "";   // its plasma plates: how many are done
           const d = ps.filter((p) => pstage(p) === PLAST).length; return `<div class="prd${d === ps.length ? " ok" : ""}">${esc(t.tP)} ${d}/${ps.length}</div>`; })()}${nd ? `<div class="nrow">${BELL}${nd.to ? `<b>→ ${esc(nd.to)}</b> ` : ""}${esc([...(nd.parts || []), nd.why, nd.txt].filter(Boolean).join(" · "))}${nd.seen ? ` <i>✓ ${esc(T[L].nseen)}</i>` : ""}</div>` : ""}${lineNotes(l)}<div class="dt">${dinf(l.mark)[0] ? `<span class="dtt">${esc(dinf(l.mark)[0])}</span> · ` : ""}${esc(l.m.prof)} · ${Math.round(l.m.kg * l.q)} kg${(() => { const b = (l.m.bar || []).find((x) => x[0] === l.m.prof), L = b ? b[1] : l.m.L; return L ? ` · ${(L / 1000).toFixed(2)} m` : ""; })()}${(() => { const P = pipeCols(l).filter((k) => k.at + k.w > 0).reverse();   // pieces at different steps: where each lot is now
@@ -2595,7 +2598,7 @@ function matPaint1(me, icOff) {                                 // Steel to orde
   const PM = matPartsMap(), pp = l.m.pp || {}, by = new Map(); me.material = P.st;
   for (const [pm, pf] of (l.m.kit || []).map((x) => [x[0], x[1]])) { if (PLRE.test(pf)) continue; const e = PM.get(mpk(l.sec, pm, pf)); if (!e) continue;
     if (MATF.ty && blFam(e.pf) !== MATF.ty) continue; const n = matNumP(e); if (MATF.st && MATF.st !== "chk" && !n[MATF.st]) continue;
-    const pick = MATP.has(e.k) && (MATPA.has(l.id) || !MATPA.size || MATP.get(e.k) >= matNumP(e).no || !e.lines.some((x) => MATPA.has(x.l.id)));
+    const pick = MATP.has(e.k) && (MATPA.has(l.id) || !e.lines.some((x) => MATPA.has(x.l.id)));   // a piece an assembly put in: purple only on that assembly
     const c = pick ? 0xA43BD6 : MATSTEP === 2 && !MATF.st ? null : MATF.st ? (n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5) : n.no ? 0x5C5C5B : 0x9CC7F5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
     if (c == null) continue;
     if (!r || !r.length) continue; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
@@ -2784,6 +2787,11 @@ function asmToggle(ls, per) {                                   // an assembly t
   for (const [x, n] of it) { const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = inAll ? Math.max(cur - n, Math.min(nn, cur, keep.get(x.k) || 0)) : Math.min(nn, cur + n); if (v > 0) MATP.set(x.k, v); else MATP.delete(x.k); k += v - cur; }
   const pend = it.some(([x]) => matNumP(x).no > 0); if (inAll || pend) for (const ln of ls) inAll ? MATPA.delete(ln.id) : MATPA.add(ln.id);
   return {k, out: inAll, was: !inAll && pend && !k}; }
+function asmInList(l) {                                         // Assemblies: a chip when this assembly's steel is in the Steel to order list
+  if (!MATP.size) return ""; const ls = l.mem || [l], es = L === "es", a = ls.filter((x) => MATPA.has(x.id));
+  if (a.length) return `<b class="mt-inl" title="${es ? "Su acero está en la lista de Steel to order" : "Its steel is in the Steel to order list"}">${es ? "En la lista de acero" : "In the steel list"}${ls.length > 1 ? ` · ${a.map((x) => esc(x.sec.replace(/^Section\s*/i, "S"))).join(", ")}` : ""}</b>`;
+  const PM = matPartsMap(); let n = 0; for (const x of ls) for (const [p2, pf2] of x.m.kit || []) { const e = PM.get(mpk(x.sec, p2, pf2)); if (e && MATP.has(e.k) && !e.lines.some((y) => MATPA.has(y.l.id))) n++; }   // a piece another assembly put in does not count here
+  return n ? `<b class="mt-inl part" title="${es ? "Algunas de sus piezas están en la lista de Steel to order" : "Some of its pieces are in the Steel to order list"}">${n} ${es ? (n > 1 ? "piezas en la lista" : "pieza en la lista") : (n > 1 ? "pieces in the list" : "piece in the list")}</b>` : ""; }
 function grpPend(xs) { let no = 0, pk = 0; for (const {e, q} of xs) { const n = Math.min(q, matNumP(e).no); no += n; pk += Math.min(n, MATP.get(e.k) || 0); } return {no, pk}; }
 function grpToggle(g) {                                         // the box of a group: all of it into the list (and open it), or all of it out
   const xs = (matGroups("").find((x) => x[0] === g) || [, []])[1], {no, pk} = grpPend(xs), out = pk >= no;

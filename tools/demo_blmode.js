@@ -290,7 +290,7 @@ function matPaint1(me, icOff) {                                 // Steel to orde
   const PM = matPartsMap(), pp = l.m.pp || {}, by = new Map(); me.material = P.st;
   for (const [pm, pf] of (l.m.kit || []).map((x) => [x[0], x[1]])) { if (PLRE.test(pf)) continue; const e = PM.get(mpk(l.sec, pm, pf)); if (!e) continue;
     if (MATF.ty && blFam(e.pf) !== MATF.ty) continue; const n = matNumP(e); if (MATF.st && MATF.st !== "chk" && !n[MATF.st]) continue;
-    const pick = MATP.has(e.k) && (MATPA.has(l.id) || !MATPA.size || MATP.get(e.k) >= matNumP(e).no || !e.lines.some((x) => MATPA.has(x.l.id)));
+    const pick = MATP.has(e.k) && (MATPA.has(l.id) || !e.lines.some((x) => MATPA.has(x.l.id)));   // a piece an assembly put in: purple only on that assembly
     const c = pick ? 0xA43BD6 : MATSTEP === 2 && !MATF.st ? null : MATF.st ? (n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5) : n.no ? 0x5C5C5B : 0x9CC7F5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
     if (c == null) continue;
     if (!r || !r.length) continue; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
@@ -479,6 +479,11 @@ function asmToggle(ls, per) {                                   // an assembly t
   for (const [x, n] of it) { const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = inAll ? Math.max(cur - n, Math.min(nn, cur, keep.get(x.k) || 0)) : Math.min(nn, cur + n); if (v > 0) MATP.set(x.k, v); else MATP.delete(x.k); k += v - cur; }
   const pend = it.some(([x]) => matNumP(x).no > 0); if (inAll || pend) for (const ln of ls) inAll ? MATPA.delete(ln.id) : MATPA.add(ln.id);
   return {k, out: inAll, was: !inAll && pend && !k}; }
+function asmInList(l) {                                         // Assemblies: a chip when this assembly's steel is in the Steel to order list
+  if (!MATP.size) return ""; const ls = l.mem || [l], es = L === "es", a = ls.filter((x) => MATPA.has(x.id));
+  if (a.length) return `<b class="mt-inl" title="${es ? "Su acero está en la lista de Steel to order" : "Its steel is in the Steel to order list"}">${es ? "En la lista de acero" : "In the steel list"}${ls.length > 1 ? ` · ${a.map((x) => esc(x.sec.replace(/^Section\s*/i, "S"))).join(", ")}` : ""}</b>`;
+  const PM = matPartsMap(); let n = 0; for (const x of ls) for (const [p2, pf2] of x.m.kit || []) { const e = PM.get(mpk(x.sec, p2, pf2)); if (e && MATP.has(e.k) && !e.lines.some((y) => MATPA.has(y.l.id))) n++; }   // a piece another assembly put in does not count here
+  return n ? `<b class="mt-inl part" title="${es ? "Algunas de sus piezas están en la lista de Steel to order" : "Some of its pieces are in the Steel to order list"}">${n} ${es ? (n > 1 ? "piezas en la lista" : "pieza en la lista") : (n > 1 ? "pieces in the list" : "piece in the list")}</b>` : ""; }
 function grpPend(xs) { let no = 0, pk = 0; for (const {e, q} of xs) { const n = Math.min(q, matNumP(e).no); no += n; pk += Math.min(n, MATP.get(e.k) || 0); } return {no, pk}; }
 function grpToggle(g) {                                         // the box of a group: all of it into the list (and open it), or all of it out
   const xs = (matGroups("").find((x) => x[0] === g) || [, []])[1], {no, pk} = grpPend(xs), out = pk >= no;

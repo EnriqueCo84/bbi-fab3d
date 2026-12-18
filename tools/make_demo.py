@@ -26,6 +26,7 @@ if LIVE:
 
 drep('<head>\n', '<head>\n<base href="../">\n')
 rep('if (!BLRE.test(pf) && !ncOf(pm)) return; if (/^[CZ]\\d/i.test(pf)) return;', 'if (!BLRE.test(pf) && !ncOf(pm)) return; if (/^(CC|[CZ])\\d/i.test(pf)) return;   // C and Z: cut in the plasma sector')
+drep('${secTag ? `<span>${esc(l.sec)}</span>` : ""}</div>', '${secTag ? `<span>${esc(l.sec)}</span>` : ""}${asmInList(l)}</div>')   # Assemblies: its steel is in the Steel to order list
 drep('<title>BBI Fabrication 3D</title>', '<title>BBI Fabrication · DEMO</title>')
 # its own rows: reads the real ones as a starting point, writes only its own
 drep('const title = k[0] === "@" ? "_all__" + k.slice(1) : JOB.job + "__" + k;',

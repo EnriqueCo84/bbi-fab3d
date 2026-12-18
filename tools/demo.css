@@ -252,3 +252,6 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 .mtd-box label.mtd-ck{flex-direction:row;align-items:center;gap:8px}
 .mt-onl b{background:#A43BD6;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}.mt-onl.on{background:#A43BD6!important;color:#fff!important;border-color:#A43BD6!important}.mt-onl.on b{background:#fff;color:#A43BD6}
 .mt-tab tr.mt-p.on td{background:#EEDCF8}.mt-tab tr.mt-p.on td:first-child{box-shadow:inset 4px 0 #A43BD6}.mt-tab tr.mt-g.on td:first-child{box-shadow:inset 4px 0 #A43BD6}
+
+.row .mk .mt-inl{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px;border-radius:10px;background:#A43BD6;color:#fff;font:700 11px/1.3 Montserrat,sans-serif;vertical-align:middle;white-space:nowrap}
+.row .mk .mt-inl.part{background:#F1E4F8;color:#7A2AA3}
