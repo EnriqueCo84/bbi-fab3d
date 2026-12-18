@@ -559,6 +559,13 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 .mtd-box h2{margin:0;font:700 20px Montserrat,sans-serif}.mtd-sum{color:var(--grey);font-size:13px}.mtd-box label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--char)}
 .mtd-box input,.mtd-box textarea{font:inherit;font-weight:400;font-size:15px;padding:8px 10px;border:1px solid #CFCFCF;border-radius:8px}.mtd-act{display:flex;justify-content:flex-end;gap:8px}.mtd-act button{padding:10px 16px;border-radius:8px;border:1px solid #CFCFCF;background:#fff;font-weight:700;cursor:pointer}
 .mtd-act .go{background:#19D42F;border-color:#19D42F;color:#fff}.mtd-msg{color:#B26A00;font-size:13px;min-height:16px}.mtd-st{font-size:12px;color:var(--grey)}
+.mt-tab .n,.mt-tab th.n{text-align:center}.mt-tab td.c,.mt-tab th.c{text-align:center}
+.mt-pc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mt-pc .mt-dw{margin:0}.mt-dw0{width:28px;flex:none}
+.mt-pl.stk{background:#EFE3F8;color:#6B3FB0}.mt-buy{font-size:15px}
+.mt-ga td{background:#FAFAF8;padding:4px 6px}.mt-gab{border:1px dashed #A43BD6;background:#fff;color:#7A2AA3;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer}
+.mt-skt{border-collapse:collapse;margin:6px 0 12px}.mt-skt th{font:700 12px Montserrat,sans-serif;color:var(--grey);padding:4px 14px;text-align:center}.mt-skt td{padding:5px 14px;text-align:center;font-size:15px;border-top:1px solid var(--line)}.mt-skt input{width:70px;text-align:center;font-size:15px}
+.mt-opt .cbar{margin:10px 0}.mt-opt .ctr{height:58px}.mt-opt .cp b{font-size:15px}.mt-opt .cp small{font-size:12.5px}.mt-opt .cq{font-size:17px;width:52px}.mt-opt .cl{font-size:16px;width:66px}
+.mt-opt tr.mdet td{padding:10px 16px 18px}
 </style>
 <script>window.addEventListener("error",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+(e.message||(e.target&&e.target.src)||"script failed")},true);window.addEventListener("unhandledrejection",function(e){var m=document.getElementById("gmsg");if(m)m.textContent="Error: "+((e.reason&&(e.reason.errorCode||e.reason.message))||e.reason)})</script>
 <script src="config.js"></script>
@@ -567,7 +574,7 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 18/12 16:57 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 18/12 17:13 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -2581,7 +2588,8 @@ function matPaint1(me, icOff) {                                 // Steel to orde
   const PM = matPartsMap(), pp = l.m.pp || {}, by = new Map(); me.material = P.st;
   for (const [pm, pf] of (l.m.kit || []).map((x) => [x[0], x[1]])) { if (PLRE.test(pf)) continue; const e = PM.get(mpk(l.sec, pm, pf)); if (!e) continue;
     if (MATF.ty && blFam(e.pf) !== MATF.ty) continue; const n = matNumP(e); if (MATF.st && MATF.st !== "chk" && !n[MATF.st]) continue;
-    const c = MATP.has(e.k) ? 0xA43BD6 : n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
+    const c = MATP.has(e.k) ? 0xA43BD6 : MATSTEP === 2 && !MATF.st ? null : MATF.st ? (n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5) : n.no ? 0x5C5C5B : 0x9CC7F5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
+    if (c == null) continue;
     if (!r || !r.length) continue; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
   plOv(me, [...by].map(([c, r]) => [c, r])); }
 function legend3d() {                                          // the colour key in the 3D: Plates and Steel to order
@@ -2594,7 +2602,9 @@ function legend3d() {                                          // the colour key
   d.classList.toggle("bl", md === "bl");
   d.innerHTML = md === "bl" ? bt("ta", "#13A89E", es ? "Con material" : "Steel here", (BLS.nav || [0, 0])[0]) + bt("tn", "#8F948D", es ? "Sin material" : "No steel yet", (BLS.nav || [0, 0])[1])
     : md === "pl" ? it("#5C5C5B", es ? "Por cortar" : "To cut") + it("#E67E22", es ? "Hace falta (el perfil ya está cortado)" : "Needed (its steel is cut)") + it("#2F6FD6", es ? "Cortada" : "Cut") + it("#13A89E", es ? "Plegada" : "Folded") + it("#9CC7F5", es ? "Perfil cortado" : "Steel cut") + it("#D9C27A", es ? "Comprada" : "Bought")
-    : it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order");
+    : MATF.st ? it("#5C5C5B", es ? "Sin pedir" : "Not ordered") + it(COL[1], es ? "Pedido" : "Ordered") + it(COL[2], es ? "Llegó" : "Arrived") + it(COL[3], es ? "Cortado" : "Cut") + it("#A43BD6", es ? "Elegido para pedir" : "Picked to order")
+    : MATSTEP === 2 ? it("#A43BD6", es ? "Lo que estás pidiendo" : "What you are ordering")
+    : it("#5C5C5B", es ? "Falta pedir" : "To order") + it("#9CC7F5", es ? "Ya pedido o en el taller" : "Ordered or at the workshop") + it("#A43BD6", es ? "En la lista" : "In the list");
   d.hidden = false; }
 // ---------- DEMO: bought / standard - a type (or a mark) that comes bought: not cut here, not ordered as steel, still followed to site ----------
 const BUYK = "X__buy";
@@ -2749,6 +2759,7 @@ function matRowsByGrp(es, row) { const gs = [...new Set(es.map((e) => e.grp))]; 
     h += `<h2 class="gh bm-gh${op ? " op" : ""}" data-mtg="${esc(g)}"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><span>${esc(g)} · ${xs.length}</span>${MATF.st ? "" : `<button class="mt-all" data-mtall="${esc(g)}">${L === "es" ? "Todo" : "All"}</button><button class="mt-all" data-mtnone="${esc(g)}">${L === "es" ? "Nada" : "None"}</button>`}</h2>`;
     if (op) h += xs.map(row).join(""); }
   return h; }
+const stkOf = (e) => (st[oKey(e)] || {}).stock || 0;            // pieces of a line that came from the workshop's stock
 const gkey = (e) => MATF.by === "pf" ? e.pf : e.grp;               // the list grouped by kind of element (Columns, Beams...) or by material (UB310*40...)
 function matStages(es, n) { return `<div class="mstp mt-stg"><button class="${MATSTEP === 1 ? "on" : "ok"}" data-mstep="1">1 · ${es ? "Armar la lista" : "Make the list"}${n ? ` <b>${n}</b>` : ""}</button><button class="${MATSTEP === 2 ? "on" : ""}"${n ? "" : " disabled"} data-mstep="2">2 · ${es ? "Optimizar y pedir" : "Optimise and order"}</button></div>`; }
 function matPartsList() {                                      // stage 1: make the list - a table by kind of element or by material; ticks never move a row; the 3D adds too
@@ -2760,19 +2771,20 @@ function matPartsList() {                                      // stage 1: make 
   let h = matStages(es, nsel) + `<div class="mt-bar"><div class="mtog"><button data-mtby="grp" class="${MATF.by !== "pf" ? "on" : ""}">${es ? "Por tipo" : "By type"}</button><button data-mtby="pf" class="${MATF.by === "pf" ? "on" : ""}">${es ? "Por material" : "By material"}</button></div>
     <input id="mtq" type="search" placeholder="${esc(T[L].blfind)}" value="${esc(MQ)}"><div class="mtog"><button data-mtshow="0" class="${MATF.all ? "" : "on"}">${es ? "Sin pedir" : "To order"}</button><button data-mtshow="1" class="${MATF.all ? "on" : ""}">${es ? "Todo" : "All"}</button></div></div>
     <div class="mtip">${es ? "Tildá un grupo entero o abrilo para elegir piezas · también podés tocar las piezas en el 3D" : "Tick a whole group or open it to pick pieces · you can also tap pieces in the 3D"}</div>
-    <table class="mt-tab"><thead><tr><th class="c"></th><th>${MATF.by === "pf" ? (es ? "Material" : "Material") : (es ? "Tipo de elemento" : "Kind of element")}</th><th class="n">${es ? "Piezas" : "Pieces"}</th><th class="n">${es ? "Metros" : "Metres"}</th><th class="n">${es ? "Sin pedir" : "To order"}</th><th class="n">${es ? "Pedido" : "Ordered"}</th><th class="n">${es ? "Llegó" : "Here"}</th><th class="n">${es ? "En la lista" : "In the list"}</th></tr></thead><tbody>`;
+    <table class="mt-tab"><thead><tr><th class="c"></th><th>${MATF.by === "pf" ? (es ? "Material" : "Material") : (es ? "Tipo de elemento" : "Kind of element")}</th><th class="n">${es ? "Piezas" : "Pieces"}</th><th class="n">${es ? "Metros" : "Metres"}</th><th class="n">${es ? "Sin pedir" : "To order"}</th><th class="n">${es ? "Pedido" : "Ordered"}</th><th class="n">${es ? "Llegó" : "Arrived"}</th><th class="n">${es ? "De stock" : "From stock"}</th><th class="n">${es ? "En la lista" : "In the list"}</th></tr></thead><tbody>`;
   const pill = (v, c) => v ? `<span class="mt-pl ${c}">${v}</span>` : `<span class="mt-0">–</span>`;
   let shown = 0;
   for (const [g, xs] of [...PMm].sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true}))) {
-    let need = 0, mm = 0, no = 0, ord = 0, arr = 0, pk = 0;
-    for (const e of xs) { const n = matNumP(e); need += e.need; mm += e.need * e.len; no += n.no; ord += n.ord; arr += n.arr + n.cut; pk += MATP.get(e.k) || 0; }
+    let need = 0, mm = 0, no = 0, ord = 0, arr = 0, pk = 0, sk = 0;
+    for (const e of xs) { const n = matNumP(e), s0 = Math.min(stkOf(e), n.arr + n.cut); need += e.need; mm += e.need * e.len; no += n.no; ord += n.ord; arr += n.arr + n.cut - s0; sk += s0; pk += MATP.get(e.k) || 0; }
     if (!no && !MATF.all) continue; shown++;
     const op = MATOP.has(g) || !!q, st = !pk ? "none" : pk >= no ? "all" : "part";
-    h += `<tr class="mt-g${pk ? " on" : ""}${op ? " op" : ""}" data-mtg="${esc(g)}"><td class="c">${no && canWrite ? `<button class="mt-cbb" data-mtgc="${esc(g)}" aria-label="${esc(g)}">${cb(st)}</button>` : ""}</td>
-      <td><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><b>${esc(g)}</b> <small>${xs.length} ${es ? "marcas" : "marks"}</small></td><td class="n">${need}</td><td class="n">${m1(mm)}</td><td class="n">${pill(no, "no")}</td><td class="n">${pill(ord, "ord")}</td><td class="n">${pill(arr, "arr")}</td><td class="n">${pk ? `<b class="mt-in">${pk}</b>` : ""}</td></tr>`;
+    h += `<tr class="mt-g${pk ? " on" : ""}${op ? " op" : ""}" data-mtg="${esc(g)}"><td class="c">${pk ? cb(st) : ""}</td>
+      <td><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><b>${esc(g)}</b> <small>${xs.length} ${es ? "marcas" : "marks"}</small></td><td class="n">${need}</td><td class="n">${m1(mm)}</td><td class="n">${pill(no, "no")}</td><td class="n">${pill(ord, "ord")}</td><td class="n">${pill(arr, "arr")}</td><td class="n">${pill(sk, "stk")}</td><td class="n">${pk ? `<b class="mt-in">${pk}</b>` : ""}</td></tr>`;
+    if (op && no && canWrite) h += `<tr class="mt-ga"><td></td><td colspan="8"><button class="mt-gab" data-mtgc="${esc(g)}">${st === "all" ? (es ? "Quitar todas de la lista" : "Take them all out of the list") : `+ ${es ? "Agregar las" : "Add the"} ${no - pk} ${es ? "que faltan pedir" : "still to order"}`}</button></td></tr>`;
     if (op) for (const e of xs) { const n = matNumP(e); if (!n.no && !MATF.all) continue; const on = MATP.has(e.k), qn = MATP.get(e.k) || 0;
       h += `<tr class="mt-p${on ? " on" : ""}"${n.no ? ` data-mtp="${esc(e.k)}"` : ""}><td class="c">${n.no && canWrite ? cb(on ? (qn >= n.no ? "all" : "part") : "none") : ""}</td>
-        <td>${dwgOf(e.pm) ? `<button class="dwg mt-dw" data-mtdw="${esc(e.pm)}" aria-label="${es ? "Plano" : "Drawing"}">${DOC}</button>` : ""}<b>${esc(e.pm)}</b> <span class="mt-d">${esc(MATF.by === "pf" ? e.grp : e.pf)} · ${Math.round(e.len)} mm${ncTag(e)}${M.sections.length > 1 && !SEC ? " · " + esc(e.sec) : ""}</span></td><td class="n">${e.need}</td><td class="n">${m1(e.need * e.len)}</td><td class="n">${pill(n.no, "no")}</td><td class="n">${pill(n.ord, "ord")}</td><td class="n">${pill(n.arr + n.cut, "arr")}</td>
+        <td><div class="mt-pc">${dwgOf(e.pm) ? `<button class="dwg mt-dw" data-mtdw="${esc(e.pm)}" aria-label="${es ? "Plano" : "Drawing"}">${DOC}</button>` : `<span class="mt-dw0"></span>`}<b>${esc(e.pm)}</b><span class="mt-d">${esc(MATF.by === "pf" ? e.grp : e.pf)} · ${Math.round(e.len)} mm${ncTag(e)}${M.sections.length > 1 && !SEC ? " · " + esc(e.sec) : ""}</span></div></td><td class="n">${e.need}</td><td class="n">${m1(e.need * e.len)}</td><td class="n">${pill(n.no, "no")}</td><td class="n">${pill(n.ord, "ord")}</td><td class="n">${pill(n.arr + n.cut - Math.min(stkOf(e), n.arr + n.cut), "arr")}</td><td class="n">${pill(Math.min(stkOf(e), n.arr + n.cut), "stk")}</td>
         <td class="n">${on ? `<input class="bm-q" type="number" min="1" max="${n.no}" value="${qn}" data-mtq="${esc(e.k)}" aria-label="${esc(e.pm)}">` : ""}</td></tr>`; } }
   h += `</tbody></table>`;
   if (!shown) h += `<div class="blempty">${es ? "Todo pedido" : "All ordered"}</div>`;
@@ -2782,13 +2794,16 @@ function matPartsList() {                                      // stage 1: make 
 function matOpt() {                                            // stage 2: the list joined by material - bars to buy, lengths, order
   const t = T[L], es = L === "es", {out, np} = matData(); if (!np) { MATSTEP = 1; matPartsList(); return; }
   let h = matStages(es, np) + `<div class="mtip">${es ? "Lo de la lista, junto por material. Abrí un perfil para ver las barras o cambiar los largos." : "The list joined by material. Open a profile to see the bars or change the lengths."}</div>
-    <table class="mt-tab mt-opt"><thead><tr><th>${es ? "Material" : "Material"}</th><th class="n">${es ? "Piezas" : "Pieces"}</th><th class="n">${es ? "Metros" : "Metres"}</th><th>${es ? "Comprar" : "Buy"}</th><th class="n">${es ? "Desperdicio" : "Offcut"}</th><th class="c"></th></tr></thead><tbody>`;
+    <table class="mt-tab mt-opt"><thead><tr><th>${es ? "Material" : "Material"}</th><th class="n">${es ? "Piezas" : "Pieces"}</th><th class="n">${es ? "Metros" : "Metres"}</th><th class="n">${es ? "Barras necesarias" : "Bars needed"}</th><th class="n">${es ? "De stock" : "From stock"}</th><th class="n">${es ? "A comprar" : "To buy"}</th><th class="n">${es ? "Desperdicio" : "Offcut"}</th></tr></thead><tbody>`;
   let bars = 0, bm = 0, sb = 0;
   for (const r of out) { const op = MATOPEN.has(r.pf), w = r.n && r.n.bm ? Math.round(100 * (r.n.bm - r.tot) / r.n.bm) : null; if (r.n) for (const [L, n, k] of buyOf(r)) { bars += n; bm += n * L; sb += k; }
     h += `<tr class="mt-g${op ? " op" : ""}" data-mo="${esc(r.pf)}"><td><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg><b>${esc(r.pf)}</b> <small>${esc(r.gr)}</small></td><td class="n">${r.pcs.length}</td><td class="n">${(r.tot / 1000).toFixed(1)}</td>
-      <td>${r.n ? `<b>${buyTxt(r) || (es ? "nada" : "nothing")}</b>${buyOf(r).some((x) => x[2]) ? ` <span class="mt-skn">+ ${buyOf(r).filter((x) => x[2]).map(([L, , k]) => `${k} × ${mlen(L)} m`).join(" + ")} ${es ? "de stock" : "from stock"}</span>` : ""}${r.n.long.length ? ` <span class="mt-wn">· ${r.n.long.length} ${es ? "no entran: pedido especial" : "too long: special order"}</span>` : ""}` : esc(t.mlen)}</td><td class="n">${w == null ? "" : `<span class="mt-w${w > 15 ? " hi" : w > 8 ? " md" : ""}">${w}%</span>`}</td><td class="c">${r.isBest ? "" : r.best ? `<span class="mt-star" title="${esc(t.mbestis)}">★</span>` : ""}</td></tr>`;
+      ${r.n ? (() => { const bo = buyOf(r), tx = (f) => bo.filter((x) => x[f]).map((x) => `${x[f]} × ${mlen(x[0])} m`).join("<br>");
+        return `<td class="n">${bo.map(([L, n, k]) => `${n + k} × ${mlen(L)} m`).join("<br>")}</td><td class="n">${bo.some((x) => x[2]) ? `<span class="mt-pl stk">${tx(2)}</span>` : `<span class="mt-0">–</span>`}</td><td class="n"><b class="mt-buy">${tx(1) || (es ? "nada" : "nothing")}</b>${r.n.long.length ? `<br><span class="mt-wn">${r.n.long.length} ${es ? "no entran: pedido especial" : "too long: special order"}</span>` : ""}</td>`; })()
+        : `<td class="n" colspan="3">${esc(t.mlen)}</td>`}<td class="n">${w == null ? "" : `<span class="mt-w${w > 15 ? " hi" : w > 8 ? " md" : ""}">${w}%</span>`}</td></tr>`;
     if (op) { const tip = !r.best ? "" : r.isBest ? `<div class="mtipb ok">✓ ${esc(t.misbest)}</div>` : `<button class="mtipb" data-mbest="${esc(r.pf)}">★ ${esc(t.mbestis)} <b>${matBuy({n: r.best.n}).join(" + ")}</b> · ${r.best.w}% <span>${esc(t.muse)}</span></button>`;
-      h += `<tr class="mdet"><td colspan="6">${tip}<div class="msub">${esc(t.mhave)}</div><div class="mstk">${stockList(r.pf).map((m) => `<button data-stk="${esc(r.pf)}" data-m="${m}" class="${r.on.includes(m) ? "on" : ""}">${mlen(m * 1000)} m</button>`).join("")}<button data-stkadd="${esc(r.pf)}" title="${esc(t.madd)}">+</button></div>${r.n ? `<div class="msub">${es ? "En stock en el taller" : "In stock at the workshop"}</div><div class="mt-sk">${buyOf(r).map(([L, n, k]) => `<label>${mlen(L)} m <small>(${n + k})</small> <input type="number" min="0" max="${n + k}" value="${k}" data-mtsk="${esc(r.pf)}|${L}" aria-label="${mlen(L)} m ${es ? "en stock" : "in stock"}"></label>`).join("")}</div>` + matBars(r, t) : ""}</td></tr>`; } }
+      h += `<tr class="mdet"><td colspan="7">${tip}<div class="msub">${esc(t.mhave)}</div><div class="mstk">${stockList(r.pf).map((m) => `<button data-stk="${esc(r.pf)}" data-m="${m}" class="${r.on.includes(m) ? "on" : ""}">${mlen(m * 1000)} m</button>`).join("")}<button data-stkadd="${esc(r.pf)}" title="${esc(t.madd)}">+</button></div>${r.n ? `<div class="msub">${es ? "¿Hay barras en el taller? Poné cuántas: se descuentan de la compra y sus piezas quedan como \"de stock\"" : "Bars already at the workshop? Enter how many: they come off the order and their pieces are marked \"from stock\""}</div>
+        <table class="mt-skt"><thead><tr><th>${es ? "Largo" : "Length"}</th><th>${es ? "Necesarias" : "Needed"}</th><th>${es ? "En el taller" : "At the workshop"}</th><th>${es ? "A comprar" : "To buy"}</th></tr></thead><tbody>${buyOf(r).map(([L, n, k]) => `<tr><td><b>${mlen(L)} m</b></td><td>${n + k}</td><td><input type="number" min="0" max="${n + k}" value="${k}" data-mtsk="${esc(r.pf)}|${L}" aria-label="${mlen(L)} m ${es ? "en el taller" : "at the workshop"}"></td><td><b class="mt-buy">${n}</b></td></tr>`).join("")}</tbody></table>` + matBars(r, t) : ""}</td></tr>`; } }
   h += `</tbody></table><div class="mt-tot">${es ? "Total" : "Total"}: <b>${bars}</b> ${es ? "barras a comprar" : "bars to buy"} · <b>${(bm / 1000).toFixed(0)}</b> m${sb ? ` · ${sb} ${es ? "de stock" : "from stock"}` : ""} · ${np} ${es ? "piezas" : "pieces"}</div>`;
   const foot = `<button data-mstep="1">← ${es ? "Lista" : "List"}</button><span></span><button data-mtpdf="1" title="${es ? "Para mandar a cotizar o comparar" : "To send for a quote or compare"}">⤓ PDF</button><button data-mcsv="1">⤓ Excel</button>${canWrite ? `<button class="go" data-mtnew="1">${es ? "Generar orden" : "Create order"} →</button>` : ""}`;
   $("#rows").innerHTML = h + `<div class="mact mt-foot">${foot}</div>`; matFoot(); }
