@@ -581,7 +581,7 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 18/12 17:45 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 18/12 18:01 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -2777,12 +2777,13 @@ function matGroups(q) {                                      // the list's group
   else for (const e of ls) { const g = gkey(e); if (hit(e, g) || e.lines.some((x) => x.l.mark.toLowerCase().includes(q))) add(g, e, e.need); }
   return [...G].map(([g, m]) => [g, [...m].map(([e, n]) => ({e, q: n}))]).sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true})); }
 const MATPA = new Set();                                       // assemblies (line ids) whose material was put in the list as a whole
-function asmToggle(ls, per) {                                   // an assembly tapped: its bars into the list; tapped again (all already in): out of the list. per = one assembly (3D) or all of them
+function asmToggle(ls, per) {                                   // an assembly tapped: its bars into the list; tapped again: out. Whether it is in is kept per assembly (MATPA), so pieces shared with another assembly never take it out. per = one assembly (3D) or all of them
   const PM = matPartsMap(), it = []; for (const ln of ls) for (const [p2, pf2, , , n2] of ln.m.kit || []) { if (PLRE.test(pf2)) continue; const x = PM.get(mpk(ln.sec, p2, pf2)); if (x) it.push([x, n2 * (per ? 1 : ln.q)]); }
-  if (!it.length) return null; const inAll = it.every(([x, n]) => (MATP.get(x.k) || 0) >= Math.min(matNumP(x).no, n) && (matNumP(x).no === 0 || MATP.has(x.k))); let k = 0;
-  for (const [x, n] of it) { const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = inAll ? cur - n : Math.min(nn, cur + n); if (v > 0) MATP.set(x.k, v); else MATP.delete(x.k); k += v - cur; }
-  for (const ln of ls) inAll ? MATPA.delete(ln.id) : MATPA.add(ln.id);
-  return {k, out: inAll && it.some(([x]) => matNumP(x).no > 0)}; }
+  if (!it.length) return null; const inAll = ls.every((ln) => MATPA.has(ln.id)); let k = 0;
+  const keep = new Map(); if (inAll) for (const ln of LN) if (MATPA.has(ln.id) && !ls.includes(ln)) for (const [p2, pf2, , , n2] of ln.m.kit || []) { const x = PM.get(mpk(ln.sec, p2, pf2)); if (x) keep.set(x.k, (keep.get(x.k) || 0) + n2); }   // what the other assemblies in the list still need
+  for (const [x, n] of it) { const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = inAll ? Math.max(cur - n, Math.min(nn, cur, keep.get(x.k) || 0)) : Math.min(nn, cur + n); if (v > 0) MATP.set(x.k, v); else MATP.delete(x.k); k += v - cur; }
+  const pend = it.some(([x]) => matNumP(x).no > 0); if (inAll || pend) for (const ln of ls) inAll ? MATPA.delete(ln.id) : MATPA.add(ln.id);
+  return {k, out: inAll, was: !inAll && pend && !k}; }
 function grpPend(xs) { let no = 0, pk = 0; for (const {e, q} of xs) { const n = Math.min(q, matNumP(e).no); no += n; pk += Math.min(n, MATP.get(e.k) || 0); } return {no, pk}; }
 function grpToggle(g) {                                         // the box of a group: all of it into the list (and open it), or all of it out
   const xs = (matGroups("").find((x) => x[0] === g) || [, []])[1], {no, pk} = grpPend(xs), out = pk >= no;
@@ -2908,14 +2909,17 @@ $("#rows").addEventListener("change", (e) => { const k = MODE === "mat" && !BLMO
 function matFx(k) { requestAnimationFrame(() => { const r = document.querySelector(`#rows [data-mtp="${CSS.escape(k)}"]`); if (r) { r.classList.remove("fx-cut"); void r.offsetWidth; r.classList.add("fx-cut"); } }); }
 function matTap(ray) {                                         // a tap in the 3D picks that bar (in that section), not the whole assembly
   const hit = ray.intersectObjects(objs.filter((o) => inSec(o.userData) && !isPl(o.userData)), false)[0];
-  if (!hit) { if (MATP.size) { MATP.clear(); render(); } return; }   // a tap on empty space: nothing picked
+  if (!hit) return;                                             // a tap on empty space changes nothing (the list stays)
   const l = hit.object.userData, f = hit.faceIndex * 3, pp = l.m.pp || {}, PM = matPartsMap();
   let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
   if (MATF.by === "asm") { const r = asmToggle([l], true), es = L === "es"; MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; render();
-    if (r && r.out) toast(`${l.mark}: ${es ? "sacado de la lista" : "taken out of the list"}`); else if (!r || !r.k) toast(`${l.mark}: ${es ? "ya está todo pedido" : "all ordered"}`); listTo(`[data-mtg="${CSS.escape(l.mark)}"]`); return; }
+    if (r && r.out) toast(`${l.mark}: ${es ? "sacado de la lista" : "taken out of the list"}`); else if (r && r.was) toast(`${l.mark}: ${es ? "sus piezas ya estaban en la lista" : "its pieces were already in the list"}`); else if (!r || !r.k) toast(`${l.mark}: ${es ? "ya está todo pedido" : "all ordered"}`); listTo(`[data-mtg="${CSS.escape(l.mark)}"]`); return; }
   if (!pm) pm = (l.m.kit || [[l.mark]])[0][0]; const x = PM.get(mpk(l.sec, pm, ((l.m.kit || []).find((y) => y[0] === pm) || [])[1])); if (!x) return;
   const n = matNumP(x).no; if (n <= 0) { toast(`${x.pm}: ${L === "es" ? "ya está pedida" : "already ordered"}`); return; }
-  MATF.st = null; if (MATP.has(x.k)) MATP.delete(x.k); else MATP.set(x.k, 1); MATOP.add(gkey(x)); MATSTEP = 1; render(); matFx(x.k); listTo(`[data-mtp="${CSS.escape(x.k)}"]`); }   // the piece tapped: one; the row: all that are left
+  const viaA = x.lines.some((y) => MATPA.has(y.l.id)), cur = MATP.get(x.k) || 0;
+  if (cur && viaA && !MATPA.has(l.id)) { if (cur >= n) { toast(`${x.pm}: ${L === "es" ? "ya está en la lista (va con " : "already in the list (with "}${x.lines.filter((y) => MATPA.has(y.l.id)).map((y) => y.l.mark).join(", ")})`); return; } MATP.set(x.k, cur + 1); }   // one more of a piece an assembly put in
+  else if (cur && viaA) { toast(`${x.pm}: ${L === "es" ? "va con el ensamble " : "goes with assembly "}${l.mark} · ${L === "es" ? "pasá a \"Por ensamble\" para sacarlo" : "use \"By assembly\" to take it out"}`); return; }
+  MATF.st = null; if (cur && !viaA) MATP.delete(x.k); else if (!cur) MATP.set(x.k, 1); MATOP.add(gkey(x)); MATSTEP = 1; render(); matFx(x.k); listTo(`[data-mtp="${CSS.escape(x.k)}"]`); }   // the piece tapped: one; the row: all that are left
 function blink3d(items, color) {                               // a few pieces blink in the 3D: [{o: mesh, r: faces or null, ii: copies or null}]
   if (!scene || !THREE || !items.length) return; const mt = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0, depthTest: false}), ms = [], mx = new THREE.Matrix4();
   for (const {o, r, ii} of items) { const ix = o.geometry.index.array, out = []; if (r) for (let i = 0; i < r.length; i += 2) for (let q = r[i]; q < r[i] + r[i + 1]; q++) out.push(ix[q]);
@@ -3179,11 +3183,13 @@ document.addEventListener("click", async (e) => { const md = e.target.closest("#
 // ---------- DEMO: Assemblies - "Steel to order" / "Steel ordered" on an assembly puts its material in the steel list (no direct marking any more) ----------
 document.addEventListener("click", (e) => { if (MODE !== "asm" || BLMODE || !canWrite) return; const b = e.target.closest('#rows [data-a="pip"]'); if (!b || +b.dataset.i > 1) return;
   const row = b.closest("[data-k]"), id = row && row.dataset.k, v0 = id && (LN.find((x) => x.id === id) || (typeof VMAP !== "undefined" && VMAP.get(id))); if (!v0) return;
-  const ls = v0.mem || [v0], l = ls[0], es = L === "es", r = asmToggle(ls, false); if (!r) return; e.stopPropagation(); e.preventDefault();
-  if (r.out) { toast(`${l.mark}: ${-r.k} ${es ? "piezas sacadas de la lista de acero" : "pieces taken out of the steel list"}`); render(); return; }
-  const k = r.k; if (!k) { toast(`${l.mark}: ${es ? "su material ya está pedido" : "its steel is already ordered"}`); return; }
+  const all = v0.mem || [v0], one = all.length > 1 && all.find((x) => x.id === sel);   // a row that joins several sections: if one of them is selected in the 3D, only that one
+  const ls = one ? [one] : all, l = ls[0], nm = one ? `${l.mark} · ${l.sec}` : l.mark, es = L === "es", r = asmToggle(ls, false); if (!r) return; e.stopPropagation(); e.preventDefault();
+  if (r.was) { toast(`${nm}: ${es ? "sus piezas ya estaban en la lista" : "its pieces were already in the list"}`); render(); return; }
+  if (r.out) { toast(`${nm}: ${-r.k} ${es ? "piezas sacadas de la lista de acero" : "pieces taken out of the steel list"}`); render(); return; }
+  const k = r.k; if (!k) { toast(`${nm}: ${es ? "su material ya está pedido" : "its steel is already ordered"}`); return; }
   MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; render();
-  toast(`${l.mark}: ${k} ${es ? "piezas a la lista de acero" : "pieces to the steel list"} · ${es ? "en total" : "in total"} ${[...MATP.values()].reduce((a, n) => a + n, 0)} · ${es ? "tocá de nuevo para sacarlas" : "tap again to take them out"}`); }, true);
+  toast(`${nm}: ${k} ${es ? "piezas a la lista de acero" : "pieces to the steel list"} · ${es ? "en total" : "in total"} ${[...MATP.values()].reduce((a, n) => a + n, 0)} · ${es ? "tocá de nuevo para sacarlas" : "tap again to take them out"}`); }, true);
 // ---------- Plasma programs (.CNC, ProNest / Hypertherm): drop the programs you cut, the plates of the job are marked Cut ----------
 // Read what was cut: every "(Seq n - <name>)" is one piece, except common-cut blocks (pairs, grids) - those are counted by
 // their cells. The nest GUID stops a program being counted twice. Pieces not in the model (dealer brackets) are listed apart.
