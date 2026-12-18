@@ -470,6 +470,11 @@ function matGroups(q) {                                      // the list's group
   if (MATF.by === "asm") { for (const e of ls) for (const {l, n} of e.lines) if (hit(e, l.mark)) add(l.mark, e, n * l.q); }
   else for (const e of ls) { const g = gkey(e); if (hit(e, g) || e.lines.some((x) => x.l.mark.toLowerCase().includes(q))) add(g, e, e.need); }
   return [...G].map(([g, m]) => [g, [...m].map(([e, n]) => ({e, q: n}))]).sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true})); }
+function asmToggle(ls, per) {                                   // an assembly tapped: its bars into the list; tapped again (all already in): out of the list. per = one assembly (3D) or all of them
+  const PM = matPartsMap(), it = []; for (const ln of ls) for (const [p2, pf2, , , n2] of ln.m.kit || []) { if (PLRE.test(pf2)) continue; const x = PM.get(mpk(ln.sec, p2, pf2)); if (x) it.push([x, n2 * (per ? 1 : ln.q)]); }
+  if (!it.length) return null; const inAll = it.every(([x, n]) => (MATP.get(x.k) || 0) >= Math.min(matNumP(x).no, n) && (matNumP(x).no === 0 || MATP.has(x.k))); let k = 0;
+  for (const [x, n] of it) { const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = inAll ? cur - n : Math.min(nn, cur + n); if (v > 0) MATP.set(x.k, v); else MATP.delete(x.k); k += v - cur; }
+  return {k, out: inAll && it.some(([x]) => matNumP(x).no > 0)}; }
 function grpPend(xs) { let no = 0, pk = 0; for (const {e, q} of xs) { const n = Math.min(q, matNumP(e).no); no += n; pk += Math.min(n, MATP.get(e.k) || 0); } return {no, pk}; }
 function grpToggle(g) {                                         // the box of a group: all of it into the list (and open it), or all of it out
   const xs = (matGroups("").find((x) => x[0] === g) || [, []])[1], {no, pk} = grpPend(xs), out = pk >= no;
@@ -483,24 +488,24 @@ function matPartsList() {                                      // stage 1: make 
   const by = (k, tx) => `<button data-mtby="${k}" class="${(MATF.by || "grp") === k ? "on" : ""}">${tx}</button>`;
   let h = matStages(es, nsel) + `<div class="mt-title"><h2>${es ? "Qué hay que pedir" : "What needs ordering"}</h2><span>${es ? "Armá la lista: tildá un grupo entero, abrilo para elegir piezas o tocá en el 3D" : "Make the list: tick a whole group, open it to pick pieces, or tap in the 3D"}</span></div>
     <div class="mt-bar"><div class="mtog">${by("grp", es ? "Por tipo" : "By type")}${by("asm", es ? "Por ensamble" : "By assembly")}${by("pf", es ? "Por material" : "By material")}</div>
-    <input id="mtq" type="search" placeholder="${esc(T[L].blfind)}" value="${esc(MQ)}"><div class="mtog"><button data-mtshow="0" class="${MATF.all ? "" : "on"}">${es ? "Sin pedir" : "To order"}</button><button data-mtshow="1" class="${MATF.all ? "on" : ""}">${es ? "Todo" : "All"}</button></div></div>
+    <input id="mtq" type="search" placeholder="${esc(T[L].blfind)}" value="${esc(MQ)}"><div class="mtog"><button data-mtshow="0" class="${!MATF.all && !MATF.only ? "on" : ""}">${es ? "Sin pedir" : "To order"}</button><button data-mtshow="1" class="${MATF.all ? "on" : ""}">${es ? "Todo" : "All"}</button><button data-mtshow="L" class="mt-onl${MATF.only ? " on" : ""}">${es ? "Solo la lista" : "Only the list"}${nsel ? ` <b>${nsel}</b>` : ""}</button></div></div>
     <table class="mt-tab"><thead><tr><th class="c"></th><th>${MATF.by === "pf" ? "Material" : MATF.by === "asm" ? (es ? "Ensamble" : "Assembly") : (es ? "Tipo de elemento" : "Kind of element")}</th><th class="n">${es ? "Piezas" : "Pieces"}</th><th class="n">${es ? "Metros" : "Metres"}</th><th class="n">${es ? "Sin pedir" : "To order"}</th><th class="n">${es ? "Pedido" : "Ordered"}</th><th class="n">${es ? "Llegó" : "Arrived"}</th><th class="n">${es ? "De stock" : "From stock"}</th><th class="n">${es ? "En la lista" : "In the list"}</th></tr></thead><tbody>`;
   const pill = (v, c) => v ? `<span class="mt-pl ${c}">${v}</span>` : `<span class="mt-0">–</span>`;
   let shown = 0;
   for (const [g, xs] of groups) {
     let need = 0, mm = 0, ord = 0, arr = 0, sk = 0;
     for (const {e, q: n0} of xs) { const n = matNumP(e), f = n0 / e.need, s0 = Math.min(stkOf(e), n.arr + n.cut); need += n0; mm += n0 * e.len; ord += Math.round(n.ord * f); arr += Math.round((n.arr + n.cut - s0) * f); sk += Math.round(s0 * f); }
-    const {no, pk} = grpPend(xs); if (!no && !MATF.all) continue; shown++;
-    const op = MATOP.has(g) || !!q, st = !pk ? "none" : pk >= no ? "all" : "part", g0 = xs[0].e, isA = MATF.by === "asm";
+    const {no, pk} = grpPend(xs); if ((!no && !MATF.all) || (MATF.only && !pk)) continue; shown++;
+    const op = MATOP.has(g) || !!q || pk > 0, st = !pk ? "none" : pk >= no ? "all" : "part", g0 = xs[0].e, isA = MATF.by === "asm";
     h += `<tr class="mt-g${pk ? " on" : ""}${op ? " op" : ""}" data-mtg="${esc(g)}"><td class="c">${no && canWrite ? `<button class="mt-cbb" data-mtgc="${esc(g)}" aria-label="${esc(g)}">${cb(st)}</button>` : pk ? cb(st) : ""}</td>
       <td><div class="mt-pc"><svg class="gchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>${MATF.by === "pf" ? profSvg(g, 26) : ""}${isA && dwgOf(g) ? `<button class="dwg mt-dw" data-mtdw="${esc(g)}" data-w="a" aria-label="${es ? "Plano" : "Drawing"}">${DOC}</button>` : ""}<b>${esc(g)}</b><small>${isA ? esc(g0.lines.find((x) => x.l.mark === g)?.l.m.group || "") + " · " : ""}${xs.length} ${es ? "piezas distintas" : "different pieces"}</small></div></td><td class="n">${need}</td><td class="n">${m1(mm)}</td><td class="n">${pill(no, "no")}</td><td class="n">${pill(ord, "ord")}</td><td class="n">${pill(arr, "arr")}</td><td class="n">${pill(sk, "stk")}</td><td class="n">${pk ? `<b class="mt-in">${pk}</b>` : ""}</td></tr>`;
-    if (op) for (const {e, q: n0} of xs) { const n = matNumP(e), nn = Math.min(n0, n.no); if (!nn && !MATF.all) continue; const on = MATP.has(e.k), qn = MATP.get(e.k) || 0, f = n0 / e.need, s0 = Math.min(stkOf(e), n.arr + n.cut);
+    if (op) for (const {e, q: n0} of xs) { const n = matNumP(e), nn = Math.min(n0, n.no); if ((!nn && !MATF.all) || (MATF.only && !MATP.has(e.k))) continue; const on = MATP.has(e.k), qn = MATP.get(e.k) || 0, f = n0 / e.need, s0 = Math.min(stkOf(e), n.arr + n.cut);
       h += `<tr class="mt-p${on ? " on" : ""}"${n.no ? ` data-mtp="${esc(e.k)}"` : ""}><td class="c">${n.no && canWrite ? cb(on ? (qn >= n.no ? "all" : "part") : "none") : ""}</td>
         <td><div class="mt-pc">${dwgOf(e.pm) ? `<button class="dwg mt-dw" data-mtdw="${esc(e.pm)}" aria-label="${es ? "Plano" : "Drawing"}">${DOC}</button>` : `<span class="mt-dw0"></span>`}<b>${esc(e.pm)}</b><span class="mt-d">${esc(MATF.by === "pf" ? e.grp : e.pf)} · ${Math.round(e.len)} mm${ncTag(e)}${M.sections.length > 1 && !SEC ? " · " + esc(e.sec) : ""}</span></div></td>
         <td class="n">${n0}</td><td class="n">${m1(n0 * e.len)}</td><td class="n">${pill(nn, "no")}</td><td class="n">${pill(Math.round(n.ord * f), "ord")}</td><td class="n">${pill(Math.round((n.arr + n.cut - s0) * f), "arr")}</td><td class="n">${pill(Math.round(s0 * f), "stk")}</td>
         <td class="n">${on ? `<input class="bm-q" type="number" min="1" max="${n.no}" value="${qn}" data-mtq="${esc(e.k)}" aria-label="${esc(e.pm)}">` : ""}</td></tr>`; } }
   h += `</tbody></table>`;
-  if (!shown) h += `<div class="blempty">${es ? "Todo pedido" : "All ordered"}</div>`;
+  if (!shown) h += `<div class="blempty">${MATF.only ? (es ? "La lista está vacía" : "The list is empty") : (es ? "Todo pedido" : "All ordered")}</div>`;
   $("#rows").innerHTML = h + `<div class="mact mt-foot"><span>${nsel ? `${es ? "En la lista" : "In the list"}: <b>${nsel}</b> ${es ? "piezas" : "pieces"} · ${MATP.size} ${es ? "marcas" : "marks"} · ${m1(msel)} m` : (es ? "La lista está vacía" : "The list is empty")}</span>${nsel ? `<button data-mtclr="1">${es ? "Vaciar" : "Clear"}</button>` : ""}<button class="go" data-mstep="2"${nsel ? "" : " disabled"}>${es ? "Optimizar" : "Optimise"} →</button></div>`;
   matFoot();
   const qi = $("#mtq"); if (MATF.focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); MATF.focusQ = false; } }
@@ -573,7 +578,7 @@ document.addEventListener("click", (e) => { if (MODE !== "mat" || BLMODE) return
   if (b.dataset.mtpdf) { matPdf(); return; }
   if (b.dataset.mtnew) { ordDlg(); return; }
   if (b.dataset.mtby) { MATF.by = b.dataset.mtby; MATOP.clear(); render(); return; }
-  if (b.dataset.mtshow) { MATF.all = b.dataset.mtshow === "1"; render(); return; }
+  if (b.dataset.mtshow) { MATF.all = b.dataset.mtshow === "1"; MATF.only = b.dataset.mtshow === "L"; render(); return; }
   if (b.dataset.mtgc) { grpToggle(b.dataset.mtgc); render(); return; }
   if (b.dataset.mtstk) { if (!canWrite || !MATP.size) return; if (MATF.sure !== "stk") { MATF.sure = "stk"; render(); setTimeout(() => { if (MATF.sure === "stk") { MATF.sure = null; render(); } }, 4000); return; }
     MATF.sure = null; const n = [...MATP.values()].reduce((a, x) => a + x, 0), ch = matStock(now); if (ch.length) put(ch, `${n} ${es ? "piezas: de stock" : "pieces: from stock"}`); return; }
@@ -598,8 +603,8 @@ function matTap(ray) {                                         // a tap in the 3
   if (!hit) { if (MATP.size) { MATP.clear(); render(); } return; }   // a tap on empty space: nothing picked
   const l = hit.object.userData, f = hit.faceIndex * 3, pp = l.m.pp || {}, PM = matPartsMap();
   let pm = null; for (const [k, r] of Object.entries(pp)) { for (let i = 0; i < r.length; i += 2) if (f >= r[i] && f < r[i] + r[i + 1]) { pm = k; break; } if (pm) break; }
-  if (MATF.by === "asm") { let k = 0; for (const [p2, pf2, , , n2] of l.m.kit || []) { if (PLRE.test(pf2)) continue; const x = PM.get(mpk(l.sec, p2, pf2)); if (!x) continue; const nn = matNumP(x).no, cur = MATP.get(x.k) || 0; if (cur < nn) { MATP.set(x.k, Math.min(nn, cur + n2)); k++; } }
-    MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; render(); if (!k) toast(`${l.mark}: ${L === "es" ? "ya está todo pedido o en la lista" : "all ordered or in the list"}`); listTo(`[data-mtg="${CSS.escape(l.mark)}"]`); return; }
+  if (MATF.by === "asm") { const r = asmToggle([l], true), es = L === "es"; MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; render();
+    if (r && r.out) toast(`${l.mark}: ${es ? "sacado de la lista" : "taken out of the list"}`); else if (!r || !r.k) toast(`${l.mark}: ${es ? "ya está todo pedido" : "all ordered"}`); listTo(`[data-mtg="${CSS.escape(l.mark)}"]`); return; }
   if (!pm) pm = (l.m.kit || [[l.mark]])[0][0]; const x = PM.get(mpk(l.sec, pm, ((l.m.kit || []).find((y) => y[0] === pm) || [])[1])); if (!x) return;
   const n = matNumP(x).no; if (n <= 0) { toast(`${x.pm}: ${L === "es" ? "ya está pedida" : "already ordered"}`); return; }
   MATF.st = null; if (MATP.has(x.k)) MATP.delete(x.k); else MATP.set(x.k, 1); MATOP.add(gkey(x)); MATSTEP = 1; render(); matFx(x.k); listTo(`[data-mtp="${CSS.escape(x.k)}"]`); }   // the piece tapped: one; the row: all that are left
@@ -866,10 +871,8 @@ document.addEventListener("click", async (e) => { const md = e.target.closest("#
 // ---------- DEMO: Assemblies - "Steel to order" / "Steel ordered" on an assembly puts its material in the steel list (no direct marking any more) ----------
 document.addEventListener("click", (e) => { if (MODE !== "asm" || BLMODE || !canWrite) return; const b = e.target.closest('#rows [data-a="pip"]'); if (!b || +b.dataset.i > 1) return;
   const row = b.closest("[data-k]"), id = row && row.dataset.k, v0 = id && (LN.find((x) => x.id === id) || (typeof VMAP !== "undefined" && VMAP.get(id))); if (!v0) return;
-  const ls = v0.mem || [v0], l = ls[0], PM = matPartsMap(), es = L === "es"; let k = 0, any = false;
-  for (const ln of ls) for (const [p2, pf2, , , n2] of ln.m.kit || []) { if (PLRE.test(pf2)) continue; const x = PM.get(mpk(ln.sec, p2, pf2)); if (!x) continue; any = true;
-    const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = Math.min(nn, cur + n2 * ln.q); if (v > cur) { MATP.set(x.k, v); k += v - cur; } }
-  if (!any) return; e.stopPropagation(); e.preventDefault();
-  if (!k) { toast(`${l.mark}: ${es ? "su material ya está pedido o en la lista" : "its steel is already ordered or in the list"}`); return; }
+  const ls = v0.mem || [v0], l = ls[0], es = L === "es", r = asmToggle(ls, false); if (!r) return; e.stopPropagation(); e.preventDefault();
+  if (r.out) { toast(`${l.mark}: ${-r.k} ${es ? "piezas sacadas de la lista de acero" : "pieces taken out of the steel list"}`); render(); return; }
+  const k = r.k; if (!k) { toast(`${l.mark}: ${es ? "su material ya está pedido" : "its steel is already ordered"}`); return; }
   MATF.by = "asm"; MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; const tb = document.querySelector('[data-m="mat"]'); if (tb) tb.click(); else render();
   toast(`${l.mark}: ${k} ${es ? "piezas agregadas a la lista de acero" : "pieces added to the steel list"}`); setTimeout(() => listTo(`[data-mtg="${CSS.escape(l.mark)}"]`), 300); }, true);
