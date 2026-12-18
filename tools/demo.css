@@ -208,3 +208,11 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 .cncb .cnt{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}.cncb .cnt th{text-align:left;background:#EAF7E3;padding:6px 8px;font:700 12px Montserrat,'Segoe UI',sans-serif}
 .cncb .cnt td{padding:6px 8px;border-bottom:1px solid #EEE}.cncb tr.ok td:first-child{border-left:4px solid #2F6FD6}.cncb tr.ov td:first-child{border-left:4px solid #D9534F}
 .cncb .cnov{color:#D9534F;font-weight:700;margin-left:6px}
+.mt-nc{font-style:normal;font-size:10.5px;font-weight:800;background:#FFF1D6;color:#8A4B00;border-radius:4px;padding:1px 5px;margin-left:4px;cursor:help}
+.lg.mt-ml.good{background:#EAF7E3;color:#1F6B2A;border-color:#19D42F88}.lg.mt-ml.warn{background:#FFF1D6;color:#8A4B00;border-color:#E6A23C}
+.lg.mt-ml b{background:#E6A23C;color:#fff}
+.mt-stkb{background:#fff;border:1px solid #8E5BD0;color:#6B3FB0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}.mt-stkb.sure{background:#8E5BD0;color:#fff}
+.mt-h small{display:block;font-size:11.5px;color:var(--grey);font-weight:400;margin-top:2px}.mt-h2{padding:10px 14px 4px;font:700 12px Montserrat,sans-serif;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.mt-wn{color:#B26A00;font-style:normal;font-weight:700}.mt-ok{color:#1F8A2E;font-style:normal;font-weight:700}.mt-mlr[data-mlk]{cursor:pointer}
+.lg.mt-ml b{background:#E6A23C;color:#fff;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px;line-height:18px}
+.mt-r em.mt-wn{background:#FFF1D6;color:#8A4B00}.mt-r em.mt-ok{background:#EAF7E3;color:#1F8A2E}
