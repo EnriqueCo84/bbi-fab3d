@@ -581,7 +581,7 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 </head>
 <body>
 <div id="gate"><div class="box"><img src="logo.png" alt="Blackbird Industries"><h1>Fabrication 3D</h1><p id="gmsg">Sign in with your Blackbird Microsoft account.</p><button id="signin">Sign in</button><br><button id="demo" style="margin-top:12px;background:none;color:var(--ink);border:1px solid var(--line)">Test without sign-in</button><input id="demofile" type="file" accept=".json" hidden><p style="font-size:12px;margin-top:18px">v102</p></div></div>
-<div class="dmb">DEMO · versión 18/12 17:38 · what you load here does not change the real app</div>
+<div class="dmb">DEMO · versión 18/12 17:45 · what you load here does not change the real app</div>
 <header>
   <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">
   <div class="pick"><select id="job" aria-label="Job"></select><span id="mdate" class="mdate"></span></div>
@@ -2595,7 +2595,8 @@ function matPaint1(me, icOff) {                                 // Steel to orde
   const PM = matPartsMap(), pp = l.m.pp || {}, by = new Map(); me.material = P.st;
   for (const [pm, pf] of (l.m.kit || []).map((x) => [x[0], x[1]])) { if (PLRE.test(pf)) continue; const e = PM.get(mpk(l.sec, pm, pf)); if (!e) continue;
     if (MATF.ty && blFam(e.pf) !== MATF.ty) continue; const n = matNumP(e); if (MATF.st && MATF.st !== "chk" && !n[MATF.st]) continue;
-    const c = MATP.has(e.k) ? 0xA43BD6 : MATSTEP === 2 && !MATF.st ? null : MATF.st ? (n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5) : n.no ? 0x5C5C5B : 0x9CC7F5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
+    const pick = MATP.has(e.k) && (MATPA.has(l.id) || !MATPA.size || MATP.get(e.k) >= matNumP(e).no || !e.lines.some((x) => MATPA.has(x.l.id)));
+    const c = pick ? 0xA43BD6 : MATSTEP === 2 && !MATF.st ? null : MATF.st ? (n.no ? 0x5C5C5B : n.ord ? 0xE0529C : n.arr ? 0x13A89E : 0x7FB2E5) : n.no ? 0x5C5C5B : 0x9CC7F5, r = pp[pm] || (l.m.kit[0][0] === pm ? l.m.br : null);
     if (c == null) continue;
     if (!r || !r.length) continue; if (!by.has(c)) by.set(c, []); by.get(c).push(...r); }
   plOv(me, [...by].map(([c, r]) => [c, r])); }
@@ -2709,7 +2710,7 @@ function matOrderParts(po, now) {                              // "mark as order
     e2o.set(e, o); if (sk) e2a.set(e, cur.a + sk); }
   const c1 = matSync(e2o, now, 1); ch.push(...c1);
   if (e2a.size) { const keep = ch.map(([k]) => [k, st[k]]); for (const [k, v] of ch) st[k] = v; try { for (const c of matSync(e2a, now, 2)) ch.push(c); } finally { for (const [k, v] of keep) { if (v) st[k] = v; else delete st[k]; } } }
-  MATP.clear(); MATL.clear(); MATSTK = {}; return ch; }
+  MATP.clear(); MATL.clear(); MATSTK = {}; MATPA.clear(); return ch; }
 let MATSTK = {};                                               // bars the workshop already has, per material and length: {pf: {mm: n}}
 function stkPieces() {                                         // the pieces that come out of the stock bars: "pf|len" -> how many
   const m = new Map(); for (const r of matData().out) { const s = MATSTK[r.pf]; if (!s || !r.n) continue; const used = {};
@@ -2775,10 +2776,12 @@ function matGroups(q) {                                      // the list's group
   if (MATF.by === "asm") { for (const e of ls) for (const {l, n} of e.lines) if (hit(e, l.mark)) add(l.mark, e, n * l.q); }
   else for (const e of ls) { const g = gkey(e); if (hit(e, g) || e.lines.some((x) => x.l.mark.toLowerCase().includes(q))) add(g, e, e.need); }
   return [...G].map(([g, m]) => [g, [...m].map(([e, n]) => ({e, q: n}))]).sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true})); }
+const MATPA = new Set();                                       // assemblies (line ids) whose material was put in the list as a whole
 function asmToggle(ls, per) {                                   // an assembly tapped: its bars into the list; tapped again (all already in): out of the list. per = one assembly (3D) or all of them
   const PM = matPartsMap(), it = []; for (const ln of ls) for (const [p2, pf2, , , n2] of ln.m.kit || []) { if (PLRE.test(pf2)) continue; const x = PM.get(mpk(ln.sec, p2, pf2)); if (x) it.push([x, n2 * (per ? 1 : ln.q)]); }
   if (!it.length) return null; const inAll = it.every(([x, n]) => (MATP.get(x.k) || 0) >= Math.min(matNumP(x).no, n) && (matNumP(x).no === 0 || MATP.has(x.k))); let k = 0;
   for (const [x, n] of it) { const nn = matNumP(x).no, cur = MATP.get(x.k) || 0, v = inAll ? cur - n : Math.min(nn, cur + n); if (v > 0) MATP.set(x.k, v); else MATP.delete(x.k); k += v - cur; }
+  for (const ln of ls) inAll ? MATPA.delete(ln.id) : MATPA.add(ln.id);
   return {k, out: inAll && it.some(([x]) => matNumP(x).no > 0)}; }
 function grpPend(xs) { let no = 0, pk = 0; for (const {e, q} of xs) { const n = Math.min(q, matNumP(e).no); no += n; pk += Math.min(n, MATP.get(e.k) || 0); } return {no, pk}; }
 function grpToggle(g) {                                         // the box of a group: all of it into the list (and open it), or all of it out
@@ -2878,7 +2881,7 @@ document.addEventListener("click", (e) => { if (MODE !== "mat" || BLMODE) return
   const b = e.target.closest("#mttop [data-mtst],#mttop [data-mtty],#rows [data-mtclr],#rows [data-mtk],#rows [data-mtp],#rows [data-mtg],#rows [data-mtall],#rows [data-mtnone],#rows [data-mtarr],#rows [data-mtarr1],#rows [data-mtstk],#rows [data-mlk],#rows [data-mtgc],#rows [data-mtby],#rows [data-mtshow],#rows [data-mtdw],#rows [data-mtpdf],#rows [data-mtnew]"); if (!b) return; e.stopPropagation();
   const PM = matPartsMap(), now = new Date().toISOString(), es = L === "es";
   if (b.dataset.mtall || b.dataset.mtnone) { const g = b.dataset.mtall || b.dataset.mtnone; for (const x of matLines()) if (x.grp === g && (!MATF.ty || blFam(x.pf) === MATF.ty)) { const n = matNumP(x).no; if (b.dataset.mtall && n > 0) MATP.set(x.k, n); else MATP.delete(x.k); } MATOP.add(g); render(); return; }
-  if (b.dataset.mtclr) { MATP.clear(); render(); return; }
+  if (b.dataset.mtclr) { MATP.clear(); MATPA.clear(); render(); return; }
   if (b.dataset.mtdw) { openDwg(b.dataset.mtdw, b.dataset.w || "d"); return; }
   if (b.dataset.mtpdf) { matPdf(); return; }
   if (b.dataset.mtnew) { ordDlg(); return; }
@@ -3179,8 +3182,8 @@ document.addEventListener("click", (e) => { if (MODE !== "asm" || BLMODE || !can
   const ls = v0.mem || [v0], l = ls[0], es = L === "es", r = asmToggle(ls, false); if (!r) return; e.stopPropagation(); e.preventDefault();
   if (r.out) { toast(`${l.mark}: ${-r.k} ${es ? "piezas sacadas de la lista de acero" : "pieces taken out of the steel list"}`); render(); return; }
   const k = r.k; if (!k) { toast(`${l.mark}: ${es ? "su material ya está pedido" : "its steel is already ordered"}`); return; }
-  MATF.by = "asm"; MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; const tb = document.querySelector('[data-m="mat"]'); if (tb) tb.click(); else render();
-  toast(`${l.mark}: ${k} ${es ? "piezas agregadas a la lista de acero" : "pieces added to the steel list"}`); setTimeout(() => listTo(`[data-mtg="${CSS.escape(l.mark)}"]`), 300); }, true);
+  MATF.st = null; MATOP.add(l.mark); MATSTEP = 1; render();
+  toast(`${l.mark}: ${k} ${es ? "piezas a la lista de acero" : "pieces to the steel list"} · ${es ? "en total" : "in total"} ${[...MATP.values()].reduce((a, n) => a + n, 0)} · ${es ? "tocá de nuevo para sacarlas" : "tap again to take them out"}`); }, true);
 // ---------- Plasma programs (.CNC, ProNest / Hypertherm): drop the programs you cut, the plates of the job are marked Cut ----------
 // Read what was cut: every "(Seq n - <name>)" is one piece, except common-cut blocks (pairs, grids) - those are counted by
 // their cells. The nest GUID stops a program being counted twice. Pieces not in the model (dealer brackets) are listed apart.
