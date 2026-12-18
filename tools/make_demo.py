@@ -42,6 +42,7 @@ drep("  const job = JOB.job, o = {}, idx = {};", "  const job = JOB.job, o = {},
 drep("  if (JOB.job !== job) return;\n  for (const [k, v] of Object.entries(o))", "  if (JOB.job !== job) return; Object.assign(o, od);   // DEMO: what was loaded here wins over the real state\n  for (const [k, v] of Object.entries(o))")
 drep('const demoKey = () => "bbi-fab-demo-" + JOB.job;', 'const demoKey = () => "bbi-fab-demo2-" + JOB.job;')
 
+drep('EA: [7.5, 9, 12], UEA: [7.5, 9, 12], RHS:', 'EA: [7.5, 9, 12], UEA: [7.5, 9, 12], UA: [7.5, 9, 12], L: [7.5, 9, 12], RHS:')   # DEMO: unequal angles (UA) and L angles are bought like EA
 # home screen + demo banner + a home button in the header
 rep('<header>\n  <img src="logo.png" alt="Blackbird Industries">',
     ('' if LIVE else '<div class="dmb">DEMO · '+__import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Australia/Adelaide")).strftime("versión %d/%m %H:%M")+' · what you load here does not change the real app</div>\n')+'<header>\n  <button class="ib hmb" id="hmb" title="Home">⌂</button><img src="logo.png" alt="Blackbird Industries">')
@@ -60,7 +61,7 @@ a = s.index("function blRender(keep3d) {"); b = s.index("// ---- the 3D of the N
 s = s[:a] + open(root / "tools" / "demo_bl.js", encoding="utf-8").read() + s[b:]
 # the beamline tab: the same screen, its own list and its own colours
 rep("  PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + \"|\" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }\n",
-    "  PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + \"|\" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }\n  matTop();\n  if (BLMODE) { blList(); paint(); return; }\n  if (MODE === \"mat\" && MATF.st) { matStList(); paint(); return; }\n  if (MODE === \"mat\" && MATSTEP === 1) { matPartsList(); paint(); return; }   // DEMO: steel tab, what is ordered   // DEMO: beamline tab\n")
+    "  PLBY = new Map(); for (const p of PLA) if (!p.moved) for (const a of Object.keys(p.asm || {})) { const k = p.sec + \"|\" + a; if (!PLBY.has(k)) PLBY.set(k, []); PLBY.get(k).push(p); }\n  matTop();\n  if (BLMODE) { blList(); paint(); return; }\n  if (MODE === \"mat\" && MATF.st) { matStList(); paint(); return; }\n  if (MODE === \"mat\" && MATSTEP === 1) { matPartsList(); paint(); return; }\n  if (MODE === \"mat\") { matOpt(); paint(); return; }   // DEMO: stage 2, optimise and order   // DEMO: steel tab, what is ordered   // DEMO: beamline tab\n")
 rep("  for (const l of LN) { if (BLSEC && l.sec !== BLSEC) continue; const kit = l.m.kit || [];", "  for (const l of LN) { if (BLSEC && l.sec !== BLSEC) continue; if (blSkip(l)) continue; const kit = l.m.kit || [];")   # DEMO: no handrails on the beamline
 rep("function blCut(P, n) {", "function blCut(P, n) { if (BLMODE && blCutDemo(P, n)) return;")   # DEMO: keep which piece was cut
 rep('if (ref === l.mark || BARRE.test(pf) || !PLRE.test(pf) || have.has(l.sec + "|" + ref)) continue;', 'if ((ref === l.mark && !PLRE.test(pf)) || BARRE.test(pf) || !PLRE.test(pf) || have.has(l.sec + "|" + ref)) continue;   /* DEMO: a plate that is the main part (checker plate, steps, stringers) is a plate too */')

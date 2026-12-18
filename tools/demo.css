@@ -216,3 +216,18 @@ body.cncdrag .cncbar{border-color:var(--green,#19D42F);background:#EAF7E3}
 .mt-wn{color:#B26A00;font-style:normal;font-weight:700}.mt-ok{color:#1F8A2E;font-style:normal;font-weight:700}.mt-mlr[data-mlk]{cursor:pointer}
 .lg.mt-ml b{background:#E6A23C;color:#fff;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px;line-height:18px}
 .mt-r em.mt-wn{background:#FFF1D6;color:#8A4B00}.mt-r em.mt-ok{background:#EAF7E3;color:#1F8A2E}
+.mt-stg{margin:8px 12px}.mt-stg b{background:#A43BD6;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+.mt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 12px}.mt-bar input{flex:1;min-width:140px}
+.mt-tab{width:calc(100% - 24px);margin:6px 12px 90px;border-collapse:collapse;background:var(--card);font-size:14px}
+.mt-tab th{background:#EAF7E3;color:var(--char);font:700 12px Montserrat,'Segoe UI',sans-serif;text-align:left;padding:8px 6px;border-bottom:2px solid #19D42F;position:sticky;top:0;z-index:1}
+.mt-tab td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.mt-tab .n{text-align:right;white-space:nowrap}.mt-tab .c{width:34px;text-align:center}
+.mt-tab tr.mt-g{cursor:pointer;background:#fff}.mt-tab tr.mt-g td{font-size:14.5px}.mt-tab tr.mt-g small{color:var(--grey);font-weight:400}
+.mt-tab tr.mt-g .gchev{width:14px;height:14px;vertical-align:-2px;margin-right:6px;transition:transform .15s}.mt-tab tr.mt-g.op .gchev{transform:rotate(90deg)}
+.mt-tab tr.mt-p{cursor:pointer;background:#FAFAF8}.mt-tab tr.mt-p td:nth-child(2){padding-left:28px}.mt-d{color:var(--grey);font-size:12.5px}
+.mt-tab tr.on td{background:#F4E8FB}.mt-tab tr.mt-g.on td{background:#EEDCF8}
+.mt-cbb{border:0;background:none;padding:4px;cursor:pointer}.mt-cb{display:inline-flex;width:20px;height:20px;border:2px solid #A9A9A9;border-radius:5px;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;box-sizing:border-box;background:#fff}
+.mt-cb.all,.mt-cb.part{background:#A43BD6;border-color:#A43BD6}
+.mt-pl{display:inline-block;min-width:28px;text-align:center;border-radius:99px;padding:1px 8px;font-size:12.5px;font-weight:700}.mt-pl.no{background:#ECECEA;color:#3A3A3A}.mt-pl.ord{background:#FBE3EF;color:#9C2361}.mt-pl.arr{background:#DDF3F0;color:#0C6B63}
+.mt-0{color:#C4C4C4}.mt-in{color:#A43BD6}.mt-tab .bm-q{width:64px}
+.mt-w{font-weight:700;color:#1F8A2E}.mt-w.md{color:#B26A00}.mt-w.hi{color:#C0392B}.mt-star{color:#E6A23C;font-size:16px}
+.mt-opt tr.mdet td{background:#FBFBFA;padding:6px 12px 12px}.mt-tot{margin:-80px 12px 90px;font-size:14px;text-align:right}
